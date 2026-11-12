@@ -15,7 +15,7 @@ class DataHolder:
     test.read_data(paths) # mutate data
     ```
     """
-    def __init__(self, paths:str|list[str]):
+    def __init__(self):
 
         self._filemode: Literal["single","multi"]
         self.data: XasMeasurement
@@ -26,8 +26,6 @@ class DataHolder:
         self.x: ndarray[tuple[Any], dtype[float64]]
         self.y: ndarray[tuple[Any, ...], dtype[float64]]
 
-        self.read_data(paths)
-
     @property
     def paths(self):
         return self._paths
@@ -37,9 +35,7 @@ class DataHolder:
         """
         Trigger file reading to be done every time paths are changed.
         """
-        print("checking paths")
         valid_paths = self.check_paths(paths)
-        print("filemode=", self._filemode)
         if self._filemode == "single":
             self.read_single_file(valid_paths)
         else:
@@ -47,7 +43,7 @@ class DataHolder:
 
         self._paths = valid_paths
 
-    def read_data(self, paths):
+    def read_data(self, paths:str|list[str]):
         self.paths = paths
 
     def check_paths(self, paths:str|list[str]):
