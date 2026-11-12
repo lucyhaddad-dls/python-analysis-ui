@@ -1,9 +1,8 @@
 # obj for storing info on the stack.
 from xas_toolbox.io import XasMeasurement, read_data
 from .__xas_toolbox import align_stack
-from typing import Literal, Any
+from typing import Literal
 from pathlib import Path
-from numpy import ndarray, dtype, float64
 import logging
 
 log = logging.getLogger(__name__)
@@ -21,14 +20,13 @@ class DataHolder:
     """
     def __init__(self):
 
+        self.status: Literal["ready", "stack", "add"]
         self._filemode: Literal["single","multi"]
         self.data: XasMeasurement
         self._paths: str | list[str]
         self.available_measurements: list[tuple[Literal["transmission", "fluorescence", "reference"], int]]
 
         self._mode: Literal["transmission", "fluorescence", "reference"]|None = None
-        self.x: ndarray[tuple[Any], dtype[float64]]
-        self.y: ndarray[tuple[Any, ...], dtype[float64]]
 
     @property
     def paths(self):
@@ -144,14 +142,16 @@ class DataHolder:
         To be used after mode has been set to get (energy, mu) as attributes
         `x` and `y`.
         """
-        xdata = self.data.energy
-        ydata = self.data.mu
-
-        if ydata.ndim == 1:
-            raise ValueError("More data needs to be read in.")
-
-        self.x = xdata
-        self.y = ydata
+        if self.data.mu.ndim == 1:
+            self.status = "add"
+            log.warning("More data needs to be read in.")
+        elif self.data.energy.ndim > 1:
+            self.status = "stack"
+            log.warning("Data needs to be stacked.")
+        else:
+            log.info("Data ready for processing.")
+            self.status = "ready"
+        
 
     def align_and_stack(self):
         """

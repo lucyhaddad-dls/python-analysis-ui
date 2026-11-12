@@ -39,14 +39,11 @@ class TestDataHolder:
         nxs_path = "/example_data/b18/692313_ZnO_crystal_2.nxs"
         
         self.holder.read_data(xdi_path)
-        with pytest.raises(ValueError) as info:
-            self.holder.check_xy_data()
-        assert str(info.value) == "More data needs to be read in."
-
+        self.holder.check_xy_data()
+        assert self.holder.status == "add"
+  
         self.holder.read_data(nxs_path)
-        with pytest.raises(ValueError) as info:
-            self.holder.check_xy_data()
-        assert str(info.value) == "More data needs to be read in."
+        assert self.holder.status == "add"
 
     def test_multi_file_reading_xdi(self):
 
@@ -67,8 +64,8 @@ class TestDataHolder:
             assert len(val[-1]) == 2
 
         self.holder.check_xy_data()
-        assert hasattr(self.holder, "x")
-        assert hasattr(self.holder, "y")
+
+        assert self.holder.status == "stack"
 
     def test_multi_file_reading_nxs(self):
         fnames = ['692313_ZnO_crystal_2.nxs', '692314_ZnO_crystal_3.nxs', '692312_ZnO_crystal_1.nxs']
@@ -84,5 +81,4 @@ class TestDataHolder:
             assert len(val[-1]) == 2
 
         self.holder.check_xy_data()
-        assert hasattr(self.holder, "x")
-        assert hasattr(self.holder, "y")
+        assert self.holder.status == "stack"
