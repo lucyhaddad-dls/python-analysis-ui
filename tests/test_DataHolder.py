@@ -1,5 +1,6 @@
 from python_analysis_ui.utils.data import DataHolder
 import pytest
+from numpy import ndarray
 
 class TestDataHolder:
 
@@ -9,7 +10,6 @@ class TestDataHolder:
         with pytest.raises(FileNotFoundError):
             self.holder.read_data(paths="a path")
             self.holder.read_data(paths=["/data", "/my-data"])
-
 
     def test_single_file_reading(self):
         xdi_path = "/example_data/bmm_standards/As/As-K-ArsenicPentoxide.xdi"
@@ -82,3 +82,33 @@ class TestDataHolder:
 
         self.holder.check_xy_data()
         assert self.holder.status == "stack"
+
+    def test_stacking_data_nxs(self):
+        fnames = ['692313_ZnO_crystal_2.nxs', '692314_ZnO_crystal_3.nxs', '692312_ZnO_crystal_1.nxs']
+        paths = [f"/example_data/b18/{f}" for f in fnames]
+        self.holder.read_data(paths)
+
+        self.holder.check_xy_data()
+        assert self.holder.status == "stack"
+
+        self.holder.align_and_stack()
+        assert self.holder.status == "ready"
+        assert self.holder.data.energy.ndim == 1
+        assert self.holder.data.mu.ndim > 1
+        assert isinstance(self.holder.data.mu, ndarray)
+        assert isinstance(self.holder.data.energy, ndarray)
+
+    def test_stacking_data_xdi(self):
+        fnames = ["Eu-L1-Eu2Ti2O7.xdi", "Eu-L1-Eu2TiO5.xdi", "Eu-L1-EuTiO3.xdi"]
+        paths = [f"/example_data/bmm_standards/Eu/{f}" for f in fnames]
+        self.holder.read_data(paths)
+
+        self.holder.check_xy_data()
+        assert self.holder.status == "stack"
+
+        self.holder.align_and_stack()
+        assert self.holder.status == "ready"
+        assert self.holder.data.energy.ndim == 1
+        assert self.holder.data.mu.ndim > 1
+        assert isinstance(self.holder.data.mu, ndarray)
+        assert isinstance(self.holder.data.energy, ndarray)

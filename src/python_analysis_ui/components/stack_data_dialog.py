@@ -1,9 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
-                               QListView, QListWidget, QListWidgetItem, QTreeWidgetItem, QTreeWidget,
+                            QTreeWidgetItem, QTreeWidget,
                                QPushButton, QDialog, QDialogButtonBox, )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QStandardItemModel, QStandardItem
-from typing import Literal
 from python_analysis_ui.utils.data import DataHolder
 
 class ModeDialog(QDialog):

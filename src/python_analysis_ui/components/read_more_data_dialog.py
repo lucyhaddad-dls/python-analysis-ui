@@ -18,7 +18,6 @@ class FileReadDialog(QWidget):
         layout.addWidget(button)
         button.clicked.connect(self.load_files)
         self.setLayout(layout)
-        
 
     def load_files(self):
         filenames, _ = QFileDialog.getOpenFileNames(parent=self, caption="Select File(s)",
