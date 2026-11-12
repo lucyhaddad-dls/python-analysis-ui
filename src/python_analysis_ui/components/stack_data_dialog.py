@@ -74,7 +74,12 @@ class StackPopUp(QWidget):
         dialog = ModeDialog(mode=selected)
         if dialog.exec():
             self.data_holder.mode = selected
-            self.stack_button.setDisabled(False)
+
+            if self.data_holder.status != "ready":
+                self.stack_button.setDisabled(False)
+            else:
+                print("data ready, closing dialog.")
+                self.close()
         else:
             self.stack_button.setDisabled(True)
 

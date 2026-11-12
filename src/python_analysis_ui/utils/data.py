@@ -139,19 +139,18 @@ class DataHolder:
 
     def check_xy_data(self):
         """
-        To be used after mode has been set to get (energy, mu) as attributes
-        `x` and `y`.
+        To be used after mode has been set to check if the data is
+        suitable for pre-processing.
         """
         if self.data.mu.ndim == 1:
             self.status = "add"
-            log.warning("More data needs to be read in.")
+            log.info("More data needs to be read in.")
         elif self.data.energy.ndim > 1:
             self.status = "stack"
-            log.warning("Data needs to be stacked.")
+            log.info("Data needs to be stacked.")
         else:
             log.info("Data ready for processing.")
             self.status = "ready"
-        
 
     def align_and_stack(self):
         """
@@ -160,4 +159,4 @@ class DataHolder:
         """
         # am using this until the old routine is added:
         self.data = align_stack(self.data)
-
+        self.status = "ready"
