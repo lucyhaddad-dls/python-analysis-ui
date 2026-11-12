@@ -1,0 +1,15 @@
+[project]
+name = "mcr-gui"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pymcr>=0.5.1",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.11.2",
+    "xas-toolbox",
+]
+
+[tool.uv.sources]
+xas-toolbox = { git = "https://github.com/DiamondLightSource/xas_toolbox", branch = "main" }

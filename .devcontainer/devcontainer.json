@@ -1,0 +1,19 @@
+{
+    "name":"Analysis UI",
+    "build":
+    {"dockerfile": "../Dockerfile"},
+"runArgs": ["--security-opt=label=type:container_runtime_t"],
+    "remoteEnv": {
+        "HOME": ""
+    },
+    "remoteUser": "root",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+				"ms-python.python",
+				"ms-python.vscode-pylance"
+            ]
+        }
+    },
+    "mounts": ["type=bind,source=/dls/,destination=/dls,bind-propagation=rslave"]
+}
