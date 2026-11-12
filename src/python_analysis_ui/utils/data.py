@@ -3,6 +3,9 @@ from xas_toolbox.io import XasMeasurement, read_data
 from typing import Literal, Any
 from pathlib import Path
 from numpy import ndarray, dtype, float64
+import logging
+
+log = logging.getLogger(__name__)
 
 class DataHolder:
     """
@@ -22,7 +25,7 @@ class DataHolder:
         self._paths: str | list[str]
         self.available_measurements: list[tuple[Literal["transmission", "fluorescence", "reference"], int]]
 
-        self.mode: Literal["transmission", "fluorescence", "reference"]|None = None
+        self._mode: Literal["transmission", "fluorescence", "reference"]|None = None
         self.x: ndarray[tuple[Any], dtype[float64]]
         self.y: ndarray[tuple[Any, ...], dtype[float64]]
 
@@ -43,6 +46,21 @@ class DataHolder:
 
         self._paths = valid_paths
 
+
+    @property
+    def mode(self):
+        return self._mode
+
+    @mode.setter
+    def mode(self, value:Literal["transmission", "fluorescence", "reference"]):
+        if value in self.available_measurements:
+            self._mode = value
+            if mode != "reference":
+                self.data.mode = self._mode
+            else: self.data.mu = self.data.refData.murefer
+        else:
+            raise AttributeError(f"Mode not available (choose from {self.available_measurements})")
+
     def read_data(self, paths:str|list[str]):
         self.paths = paths
 
@@ -51,23 +69,25 @@ class DataHolder:
         Set `self._paths` based on if the inut path(s) exist.<br/>
         `self._filemode` is then set based on the final length of `self._paths`.
         """
+
         if isinstance(paths, str):
-            if Path(paths).exists():
+            if Path(paths).is_file():
                 valid_paths = paths
+                self._filemode = "single"
+            else:
+                raise FileNotFoundError("Selected path unable to be read.")
         else:
             valid_paths = []
-
             for path in paths:
-                if Path(path).exists():
+                if Path(path).is_file():
                     valid_paths.append(path)
+                else: log.warning(f"{path} unable to be read.")
 
-        if isinstance(valid_paths, list):
-            if len(valid_paths) == 1: self._filemode = "single"
-            if len(valid_paths) > 1: self._filemode = "multi"
-        elif isinstance(valid_paths, str):
-            self._filemode = "single"
+                if len(valid_paths) == 1: self._filemode = "single"
+                if len(valid_paths) > 1: self._filemode = "multi"
+
         if len(valid_paths) == 0:
-            raise FileNotFoundError("No selected paths exist.")
+            raise FileNotFoundError("Selected paths all unable to be read.")
         
         return valid_paths
 
@@ -118,20 +138,6 @@ class DataHolder:
         
         self.available_measurements = available
 
-    def set_mode(self, mode:Literal["transmission", "fluorescence", "reference"]):
-        # reset the mode each time this is called.
-        self.mode = None
-        if mode in self.available_measurements:
-            self.mode = mode
-
-            # can't imagine why this would happen but just in case !
-            if mode != "reference":
-                self.data.mode = mode
-            else:
-                self.data.mu = self.data.refData.murefer
-        else:
-            raise AttributeError(f"Mode not available (choose from {self.available_measurements})")
-
     def check_xy_data(self):
         """
         To be used after mode has been set to get (energy, mu) as attributes
@@ -145,5 +151,4 @@ class DataHolder:
 
         self.x = xdata
         self.y = ydata
-
 
