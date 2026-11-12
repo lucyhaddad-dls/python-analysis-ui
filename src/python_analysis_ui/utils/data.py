@@ -46,7 +46,6 @@ class DataHolder:
 
         self._paths = valid_paths
 
-
     @property
     def mode(self):
         return self._mode

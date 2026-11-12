@@ -28,5 +28,6 @@ class FileReader(QWidget):
                 file_paths = [str(f) for f in filenames]
 
             self.parent.data_holder.read_data(file_paths)
+            self.parent.file_info.on_read_data()
         else:
             raise FileNotFoundError("No files selected/file dialog did not execute.")
