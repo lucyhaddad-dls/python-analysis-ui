@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QMainWindow, QHBoxLayout, QWidget, QVBoxLayout
-from components.file_reader import FileReader
-from utils.data import DataHolder
-from components.file_info_viewer import FileInfoViewer
+from python_analysis_ui.components.file_reader import FileReader
+from python_analysis_ui.utils.data import DataHolder
+from python_analysis_ui.components.file_info_viewer import FileInfoPanel
 
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder):
@@ -23,7 +23,7 @@ class MainTab(QWidget):
         self.data_holder = data_holder # all child widgets can call parent.data_holder to access data.
 
         self.file_reader = FileReader(self)
-        self.file_info = FileInfoViewer(self)
+        self.file_info = FileInfoPanel(self)
         file_layout = QVBoxLayout()
         file_layout.addWidget(self.file_reader)
         file_layout.addWidget(self.file_info)

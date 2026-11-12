@@ -1,5 +1,6 @@
 # obj for storing info on the stack.
 from xas_toolbox.io import XasMeasurement, read_data
+from .__xas_toolbox import align_stack
 from typing import Literal, Any
 from pathlib import Path
 from numpy import ndarray, dtype, float64
@@ -52,9 +53,10 @@ class DataHolder:
 
     @mode.setter
     def mode(self, value:Literal["transmission", "fluorescence", "reference"]):
-        if value in self.available_measurements:
+        available = [a[0] for a in self.available_measurements]
+        if value in available:
             self._mode = value
-            if mode != "reference":
+            if value != "reference":
                 self.data.mode = self._mode
             else: self.data.mu = self.data.refData.murefer
         else:
@@ -150,4 +152,12 @@ class DataHolder:
 
         self.x = xdata
         self.y = ydata
+
+    def align_and_stack(self):
+        """
+        For data with many-dim x and y, interpolate and stack
+        datasets so that the same energy axis can be used.
+        """
+        # am using this until the old routine is added:
+        self.data = align_stack(self.data)
 

@@ -1,7 +1,7 @@
 import sys
-from windows.main_window import MainWindow
+from python_analysis_ui.windows.main_window import MainWindow
 from PySide6.QtWidgets import QApplication
-from utils.data import DataHolder
+from python_analysis_ui.utils.data import DataHolder
 
 def run():
     app = QApplication(sys.argv)
