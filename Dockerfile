@@ -1,6 +1,8 @@
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm
 
-RUN apt-get update && apt-get install -y git 
+RUN apt-get update && apt-get install -y git
+
+RUN apt-get install -y libxcb-cursor0
 
 RUN apt install -y qt6-base-dev && apt-get install -y libxcb-cursor-dev
 

@@ -1,11 +1,13 @@
 {
     "name":"Analysis UI",
     "build":
-    {"dockerfile": "../Dockerfile"},
+    {
+        "dockerfile": "../Dockerfile"
+    },
 "runArgs": ["--security-opt=label=type:container_runtime_t"],
     "remoteEnv": {
         "HOME": ""
-    },
+        },
     "remoteUser": "root",
     "customizations": {
         "vscode": {
@@ -15,8 +17,9 @@
             ]
         }
     },
-    "mounts": ["type=bind,source=/dls,destination=/dls,bind-propagation=rslave",
-            "type=bind,source=/dls/science/groups/das/ExampleData/b18/lucy,destination=/example_data/b18,bind-propagation=rslave",
-            "type=bind,source=/scratch/tutorials_examples/data-sciencey/2025/research/data_generation/Data,destination=/example_data/bmm_standards,bind-propagation=rslave"
-            ]
+    "mounts": [
+        "type=bind,source=/dls,destination=/dls,bind-propagation=rslave",
+        "type=bind,source=/dls/science/groups/das/ExampleData/b18/lucy,destination=/example_data/b18,bind-propagation=rslave",
+        "type=bind,source=/scratch/tutorials_examples/data-sciencey/2025/research/data_generation/Data,destination=/example_data/bmm_standards,bind-propagation=rslave"
+    ]
 }
