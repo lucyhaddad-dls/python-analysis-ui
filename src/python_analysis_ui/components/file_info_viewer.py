@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QWidget,QHBoxLayout, QVBoxLayout, QLabel)
 from .stack_data_dialog import StackPopUp
-            
+from .read_more_data_dialog import FileReadDialog            
 
 class FileInfoPanel(QWidget):
     def __init__(self, parent=None):
@@ -22,8 +22,12 @@ class FileInfoPanel(QWidget):
         if self.parent.data_holder.status == "stack":
             self.pop_up = StackPopUp(self.parent.data_holder, self)
             self.pop_up.show()
+            
         elif self.parent.data_holder.status == "add":
-            print("open a read data dialog")
+            path = self.parent.data_holder.data.meta.path
+            self.pop_up = FileReadDialog(path, self.parent.data_holder, self)
+            self.pop_up.show()
+
         elif self.parent.data_holder.status == "ready":
             print("data ready ")
  
