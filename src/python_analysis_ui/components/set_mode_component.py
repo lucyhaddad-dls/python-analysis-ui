@@ -1,6 +1,4 @@
 from PySide6.QtWidgets import *
-from PySide6.QtCore import Qt
-from python_analysis_ui.utils.data import DataHolder
 from .CheckableComboBox import CheckableComboBox
 
 
@@ -31,6 +29,7 @@ class SetModeWidget(QWidget):
         dialog = ModeDialog(mode=selected)
         if dialog.exec():
             self.parent.data_holder.mode = selected
+            self.parent.update_mode()
 
          
 class ModeDialog(QDialog):

@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QMainWindow, QHBoxLayout, QWidget, QVBoxLayout
 from python_analysis_ui.components.file_reader import FileReader
 from python_analysis_ui.utils.data import DataHolder
+from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataViewer
 from python_analysis_ui.components.set_mode_component import SetModeWidget
 
 from python_analysis_ui.components.full_dataset_viewer import FullDatasetView
@@ -26,6 +27,9 @@ class MainTab(QWidget):
         self.file_reader = FileReader(self)
         self.mode_select = SetModeWidget(self)
         self.data_view = FullDatasetView(self)
+        self.pre_data_view = PreprocessDataViewer(self)
+
+        split_layout = QVBoxLayout()
 
         file_layout = QVBoxLayout()
 
@@ -34,7 +38,11 @@ class MainTab(QWidget):
 
         file_layout.addLayout(hlayout)
         file_layout.addWidget(self.data_view)
-        layout.addLayout(file_layout)
+
+        split_layout.addLayout(file_layout)
+        split_layout.addWidget(self.pre_data_view)
+
+        layout.addLayout(split_layout)
 
         self.setLayout(layout)
 
@@ -42,3 +50,6 @@ class MainTab(QWidget):
         self.data_holder.read_data(paths)
         self.data_view.display_data()
         self.mode_select.update_options()
+
+    def update_mode(self):
+        self.pre_data_view.update_view()
