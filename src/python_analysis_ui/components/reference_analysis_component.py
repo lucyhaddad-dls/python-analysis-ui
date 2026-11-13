@@ -1,10 +1,25 @@
 # use edge analysis methods + have an align option.
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                               QLineEdit)
+                               QLineEdit, QDialog, QDialogButtonBox)
 from python_analysis_ui.utils.plotting import Canvas1d
 from python_analysis_ui.utils.__xas_toolbox import compare_e0s
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode, guess_edge_meta
 import numpy as np
+
+class ShiftDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Shift Data")
+        button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
+        button_box = QDialogButtonBox(button)
+        button_box.accepted.connect(self.accept)
+        button_box.rejected.connect(self.reject)
+
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Shift Data by Calculated Values?"))
+        layout.addWidget(button_box)
+        self.setLayout(layout)
+    
 
 class RefAnalysisWidget(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
@@ -15,6 +30,13 @@ class RefAnalysisWidget(QWidget):
         self.xdata = self.data_holder.data.energy
         self.ydata = self.data_holder.data.refData.murefer
         self.mode = get_xy_mode(self.xdata, self.ydata)
+
+        if self.mode == "single":
+            self.Eshifts = 0
+        if self.mode == "multi":
+            self.Eshifts = np.zeros(len(self.xdata))
+        if self.mode == "stack": # disable the energy shift option.?
+            self.Eshifts = np.zeros(self.ydata.shape[0])
 
         self.setWindowTitle("Reference Data Analysis")
 
@@ -73,6 +95,16 @@ class RefAnalysisWidget(QWidget):
         tmp_layout = QVBoxLayout()
         self.edge_info_tmp = QLabel("Edge info: ")
         tmp_layout.addWidget(self.edge_info_tmp)
+
+        button_layout = QHBoxLayout()
+        self.shift_button = QPushButton("Apply delE0 shift?")
+        close_button = QPushButton("Close")
+        self.shift_button.setDisabled(True)
+        [button_layout.addWidget(w) for w in [self.shift_button, close_button]]
+        self.shift_button.clicked.connect(self.on_shift_data)
+        close_button.clicked.connect(self.close)
+
+        tmp_layout.addLayout(button_layout)
         layout.addLayout(tmp_layout)
 
 
@@ -97,6 +129,7 @@ class RefAnalysisWidget(QWidget):
              MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
             
         self.get_e0_shifts()
+        self.shift_button.setDisabled(False)
 
     def plot_xy_data(self):
         self.plot.ax.cla()
@@ -130,8 +163,8 @@ class RefAnalysisWidget(QWidget):
             self.del_e0_plot.ax.plot(self.xdata[_idxp], self.ydata[_idxp], "bx",
                                           label=r"$e0_{pred}$")
             self.del_e0_plot.ax.annotate(f"$\Delta E_0 = {round(e0_pred - e0_calc, 5)} eV$",
-                                         xytext=(self.xdata[lo + 5], self.ydata[lo + 10]), 
-                                         xy = (self.xdata[lo + 5], self.ydata[lo + 10]))
+                                         xytext=(np.mean(self.xdata[lo:hi]), np.mean(self.ydata[lo:hi])), 
+                                         xy = (np.mean(self.xdata[lo:hi]), np.mean(self.ydata[lo:hi])))
                 
         if self.mode == "stack":
             _idxe = np.where(self.xdata >= e0_calc)[0][0]
@@ -177,8 +210,14 @@ class RefAnalysisWidget(QWidget):
         if isinstance(e0_pred, list) and isinstance(e0_calc, list):
             _e0_pred = [f"{e}, " for e in e0_pred]; _e0_calc = [f"{e}, " for e in e0_calc]
             self.edge_info_tmp.setText(f"Edge info:<br/>pred: {_e0_pred}<br/>calc:{_e0_calc}")
-
         else:
-
             self.edge_info_tmp.setText(f"Edge info:<br/>pred: {e0_pred}<br/>calc:{e0_calc}")
+        # get delE values.
         self.plot_e0_data(e0_calc, e0_pred)
+
+    def on_shift_data(self):
+        dialog = ShiftDialog()
+        if dialog.exec():
+            print("Going to shift data")
+        else:
+            print("cancelled")
