@@ -68,7 +68,6 @@ class DataHolder:
         Set `self._paths` based on if the inut path(s) exist.<br/>
         `self._filemode` is then set based on the final length of `self._paths`.
         """
-
         if isinstance(paths, str):
             if Path(paths).is_file():
                 valid_paths = paths
@@ -163,18 +162,19 @@ class DataHolder:
 
     def check_available_datasets(self, 
         dset_name:Literal["transmission", "fluorescence", "reference",
-                          "auxillary"])->list[tuple[str, tuple[int,...]]]|None:
-            if dset_name == "transmission":
-                data = self.data.transData
-            if dset_name == "fluorescence":
-                data = self.data.fluorData
-            if dset_name == "reference":
-                data = self.data.refData
-            if dset_name == "auxillary":
-                data = self.data.auxData
-            if data is not None:
-                available = [(d, data._get_value(d).shape) for d in dir(data) if d[0] != "_" and
-                        data._get_value(d) is not None]
+                          "auxillary"]|None)->list[tuple[str, tuple[int,...]]]|None:
+            if dset_name:
+                if dset_name == "transmission":
+                    data = self.data.transData
+                if dset_name == "fluorescence":
+                    data = self.data.fluorData
+                if dset_name == "reference":
+                    data = self.data.refData
+                if dset_name == "auxillary":
+                    data = self.data.auxData
+                if data is not None:
+                    available = [(d, data._get_value(d).shape) for d in dir(data) if d[0] != "_" and
+                            data._get_value(d) is not None]
                 return available
             else:
                 return None

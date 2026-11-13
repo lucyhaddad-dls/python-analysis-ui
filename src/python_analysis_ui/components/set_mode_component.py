@@ -23,8 +23,8 @@ class SetModeWidget(QWidget):
         self.combo.clear()
         if hasattr(self.parent.data_holder, "data"):
             available = self.parent.data_holder.available_measurements
-            self.combo.addItems([a[0] for a in available])
-
+            self.combo.addItems([a[0] for a in available if a[0] != "reference"])
+      
     def set_principal_mode(self):
         selected = self.combo.getCheckedItems()
         if len(selected) > 0:

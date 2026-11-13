@@ -6,4 +6,69 @@
 
 # stack data if mu values don't match energy/another aux measurement.
 
+from PySide6.QtWidgets import *
+from pathlib import Path, PosixPath
+
+class PreprocessOptions(QWidget):
+    def __init__(self, parent=None):
+        super().__init__()
+        self.parent = parent
+
+        layout = QVBoxLayout()
+        self.setLayout(layout)
+
+        title = QLabel("Preprocessing Options")
+        layout.addWidget(title)
+
+        hlayout = QHBoxLayout()
+        label = QLabel("Read in More Data")
+        button = QPushButton("Run")
+        button.clicked.connect(self.on_read_data)
+        [hlayout.addWidget(w) for w in [label, button]]
+        layout.addLayout(hlayout)
+
+        hlayout = QHBoxLayout()
+        label = QLabel("Reference Dataset Analysis")
+        # set disabled by default.
+        self.ref_button = QPushButton("Run")
+        self.ref_button.setDisabled(True)
+        [hlayout.addWidget(w) for w in [label, self.ref_button]]
+        layout.addLayout(hlayout)
+
+        hlayout = QHBoxLayout()
+        label = QLabel("Stack to One Energy Axis")
+        button = QPushButton("Run")
+        [hlayout.addWidget(w) for w in [label, button]]
+        layout.addLayout(hlayout)
+
+
+    def on_read_data(self):
+        init_path = self.parent.data_holder.data.meta.path
+        filenames, _ = QFileDialog.getOpenFileNames(parent=self, caption="Select File(s)",
+                                                    dir="/example_data")
+        if filenames is None:
+            raise RuntimeError("File Dialog did not execute.")
+        
+        if isinstance(init_path, Path) or isinstance(init_path, PosixPath):
+            init_path = str(init_path)
+        else:
+            init_path = [str(i) for i in init_path]
+
+        if isinstance(filenames, list) and len(filenames) == 1:
+                filenames = filenames[0]
+
+        if isinstance(filenames, str):
+            if isinstance(init_path, str):
+                init_path = [init_path, filenames]
+            else:
+                init_path.append(filenames)
+
+        if isinstance(filenames, list):
+            if isinstance(init_path, str):
+               filenames.insert(0, init_path)
+               init_path = filenames
+            else:
+                init_path.extend(filenames)
+
+        self.parent.read_data(init_path)
 

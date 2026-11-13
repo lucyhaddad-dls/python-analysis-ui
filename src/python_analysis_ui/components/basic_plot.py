@@ -10,10 +10,10 @@ class BasicPlot(QWidget):
         self.setLayout(layout)
 
         self.canvas = Canvas1d(self,)
-        layout.addWidget(self.canvas)
         toolbar = NavigationToolbar2QT(self.canvas)
         layout.addWidget(toolbar)
-
+        layout.addWidget(self.canvas)
+        
         self.plot()
 
     def clear(self):
