@@ -7,7 +7,7 @@ from python_analysis_ui.utils.data import DataHolder, get_xy_mode, guess_edge_me
 import numpy as np
 
 class ShiftDialog(QDialog):
-    def __init__(self):
+    def __init__(self, shifts:float|list[float]):
         super().__init__()
         self.setWindowTitle("Shift Data")
         button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
@@ -16,7 +16,13 @@ class ShiftDialog(QDialog):
         button_box.rejected.connect(self.reject)
 
         layout = QVBoxLayout()
-        layout.addWidget(QLabel("Shift Data by Calculated Values?"))
+        if isinstance(shifts, float):
+            tmp = round(shifts, 5)
+        else:
+            tmp = [round(s, 5) for s in shifts]
+            tmp = [f"{str(s)}, " for s in tmp]
+
+        layout.addWidget(QLabel(f"Shift Data by Calculated Values? ({tmp} eV)"))
         layout.addWidget(button_box)
         self.setLayout(layout)
     
@@ -162,7 +168,7 @@ class RefAnalysisWidget(QWidget):
                                           label = r"$e0_{calc}$")
             self.del_e0_plot.ax.plot(self.xdata[_idxp], self.ydata[_idxp], "bx",
                                           label=r"$e0_{pred}$")
-            self.del_e0_plot.ax.annotate(f"$\Delta E_0 = {round(e0_pred - e0_calc, 5)} eV$",
+            self.del_e0_plot.ax.annotate(f"$\Delta E_0 = {round(self.Eshifts, 5)} eV$",
                                          xytext=(np.mean(self.xdata[lo:hi]), np.mean(self.ydata[lo:hi])), 
                                          xy = (np.mean(self.xdata[lo:hi]), np.mean(self.ydata[lo:hi])))
                 
@@ -176,7 +182,7 @@ class RefAnalysisWidget(QWidget):
 
             self.del_e0_plot.ax.cla()
             self.del_e0_plot.ax.set_title(r"$\Delta E_0$")
-            self.del_e0_plot.ax.plot(e0_pred - e0_calc, "o-")
+            self.del_e0_plot.ax.plot(self.Eshifts, "o-")
             self.del_e0_plot.ax.set_xlabel("Scan Index")
             self.del_e0_plot.ax.set_ylabel(r"$E0_{pred} - E0_{calc} (eV)")
          
@@ -189,8 +195,7 @@ class RefAnalysisWidget(QWidget):
                 self.plot.ax.plot(self.xdata[i,_idxp], self.ydata[i, _idxp], "bx",
                                   label=r"$e0_{pred}$")
                 self.del_e0_plot.ax.set_title(r"$\Delta E_0$")
-                self.del_e0_plot.ax.plot(np.array(e0_pred) - np.array(e0_calc), "o-"
-                )
+                self.del_e0_plot.ax.plot(self.Eshifts, "o-")
                 self.del_e0_plot.ax.set_xlabel("Scan Index")
                 self.del_e0_plot.ax.set_ylabel(r"$E0_{pred} - E0_{calc} (eV)$")
                 
@@ -212,11 +217,16 @@ class RefAnalysisWidget(QWidget):
             self.edge_info_tmp.setText(f"Edge info:<br/>pred: {_e0_pred}<br/>calc:{_e0_calc}")
         else:
             self.edge_info_tmp.setText(f"Edge info:<br/>pred: {e0_pred}<br/>calc:{e0_calc}")
-        # get delE values.
+        # get delE values.#
+        if self.mode == "single":
+            self.Eshifts = e0_pred - e0_calc
+        if self.mode == "multi" or self.mode == "stack":
+            self.Eshifts = np.array(e0_pred) - np.array(e0_calc)
+
         self.plot_e0_data(e0_calc, e0_pred)
 
     def on_shift_data(self):
-        dialog = ShiftDialog()
+        dialog = ShiftDialog(shifts = self.Eshifts)
         if dialog.exec():
             print("Going to shift data")
         else:
