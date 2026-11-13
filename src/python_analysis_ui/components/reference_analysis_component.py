@@ -230,6 +230,7 @@ class RefAnalysisWidget(QWidget):
         if dialog.exec():
             self.data_holder.shift_to_reference(self.Eshifts)
             self.xdata = self.data_holder.data.energy
+            # change multi -> stack and choose one energy axis.
         
             self.del_e0_plot.ax.cla()
             self.plot_xy_data()
