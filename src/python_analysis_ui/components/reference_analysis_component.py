@@ -2,10 +2,13 @@
 from PySide6.QtWidgets import *
 from python_analysis_ui.utils.plotting import Canvas1d
 from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol
+
 class RefAnalysisWidget(QWidget):
     def __init__(self, data_holder, parent=None):
         super().__init__()
         self.setGeometry(500, 100, 600, 600)
+
+        self.setWindowTitle("Reference Data Analysis")
 
         self.refdata = data_holder.data.refData
         self.auxdata = data_holder.data.auxData
@@ -17,12 +20,12 @@ class RefAnalysisWidget(QWidget):
         layout.addWidget(title)
         self.setLayout(layout)
 
-        tmp_layout = QHBoxLayout()
+        plot_layout = QHBoxLayout()
         self.plot = Canvas1d()
         self.plot_xy_data()
-        tmp_layout.addWidget(self.plot)
-        tmp_layout.addSpacing(20)
-        layout.addLayout(tmp_layout)
+        plot_layout.addWidget(self.plot)
+        plot_layout.addSpacing(20)
+        
 
         # display info:
         tmp_layout = QHBoxLayout()
@@ -45,6 +48,8 @@ class RefAnalysisWidget(QWidget):
         [tmp_layout.addWidget(w) for w in [label, self.edge_label]]
         layout.addLayout(tmp_layout)
 
+        layout.addLayout(plot_layout)
+
     def get_diagnostics(self):
         pass
 
@@ -59,6 +64,7 @@ class RefAnalysisWidget(QWidget):
             else:
                 atsyms = list(set([o[0] for o in out]))
                 edge = list(set([e[1] for e in out]))
+                if len(edge) == 1: edge = edge[0]
                 if len(atsyms) == 1:
                     self.absorber_field.setText(f"<font color='black'>{atsyms[0]}</font>")
                 else:
@@ -71,16 +77,14 @@ class RefAnalysisWidget(QWidget):
             self.edge_label.setText(f"<font color='black'>{edge}</b></font>")
         else:
             label = [f"{e}, " for e in edge]
-            # if edge is a list get some red text and warn!
             self.edge_label.setText(f"<font color='red'><b>WARNING: MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
-            self.edge_label.setTextFormat()
 
     def plot_xy_data(self):
         self.plot.ax.cla()
         if self.auxdata.energy.ndim == 1 and self.refdata.murefer.ndim > 1:
                 self.ax.plot(self.auxdata.energy, self.refdata.murefer.T)
         else:
-            self.plot.ax.plot(self.auxdata.energy, self.refdata.murefer)
+            self.plot.ax.plot(self.auxdata.energy.T, self.refdata.murefer.T)
         self.plot.draw_idle()
 
     def plot_detected_edge(self):

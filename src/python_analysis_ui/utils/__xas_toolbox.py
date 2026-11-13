@@ -24,13 +24,19 @@ def get_edge_symbol(x:np.ndarray, y:np.ndarray, symbol:str=None)-> str|list[str]
     if symbol is not None:
         out = edge_from_symbol_wrapper(x, y, symbol)
     else:
-        e0, idx, no = calc_e0(x, y)
         if x.ndim == 1:
+            e0, idx, no = calc_e0(x, y)
             if isinstance(e0, list):
                 out = guess_edge(e0[0])
             else: out = guess_edge(e0)
         else:
-            out = [guess_edge(i) for i in e0]
+            out = []
+            for i in range(x.shape[0]):
+                e0, idx, no = calc_e0(x[i,:], y[i,:])
+                if isinstance(e0, list):
+                    out.append(guess_edge(e0[0]))
+                else:
+                    out.append(guess_edge(e0))
     return out
         
                 
