@@ -56,7 +56,7 @@ def edge_from_symbol(x: np.ndarray, y: np.ndarray, symbol: str) -> str:
     """
     Z = SymbolToAtomicNumber(symbol)  # noqa: N806
     e0, ec, eno = calc_e0(x, y)
-    e0s = np.array([EdgeEnergy(Z, i) for i in range(len(_edges))])
+    e0s = np.array([EdgeEnergy(Z, i) for i in range(len(_edges[:5]))])
     diffs = np.abs(e0s - e0[0])
     edge = _edges[np.where(diffs == diffs.min())[0][0]]
     return edge

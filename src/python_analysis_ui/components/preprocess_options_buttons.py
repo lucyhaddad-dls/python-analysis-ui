@@ -1,11 +1,3 @@
-# options for pre-pre-processing.
-
-# load more data if not enough files.
-
-# if reference detected do a drift analysis.
-
-# stack data if mu values don't match energy/another aux measurement.
-
 from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, 
                                QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
@@ -23,15 +15,6 @@ class PreprocessOptions(QWidget):
         layout.addWidget(title)
 
         hlayout = QHBoxLayout()
-        label = QLabel("Read in More Data")
-        self.read_button = QPushButton("Run")
-        # set disbled by default.
-        self.read_button.setDisabled(True)
-        self.read_button.clicked.connect(self.on_read_data)
-        [hlayout.addWidget(w) for w in [label, self.read_button]]
-        layout.addLayout(hlayout)
-
-        hlayout = QHBoxLayout()
         label = QLabel("Reference Dataset Analysis")
         # set disabled by default.
         self.ref_button = QPushButton("Run")
@@ -46,6 +29,16 @@ class PreprocessOptions(QWidget):
         self.stack_button.setDisabled(True)
         [hlayout.addWidget(w) for w in [label, self.stack_button]]
         layout.addLayout(hlayout)
+
+        hlayout = QHBoxLayout()
+        label = QLabel("Read in More Data")
+        self.read_button = QPushButton("Run")
+        # set disbled by default.
+        self.read_button.setDisabled(True)
+        self.read_button.clicked.connect(self.on_read_data)
+        [hlayout.addWidget(w) for w in [label, self.read_button]]
+        layout.addLayout(hlayout)
+
 
 
     def on_read_data(self):
