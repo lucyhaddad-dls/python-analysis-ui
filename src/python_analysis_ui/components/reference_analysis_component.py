@@ -228,6 +228,9 @@ class RefAnalysisWidget(QWidget):
     def on_shift_data(self):
         dialog = ShiftDialog(shifts = self.Eshifts)
         if dialog.exec():
-            print("Going to shift data")
-        else:
-            print("cancelled")
+            self.data_holder.shift_to_reference(self.Eshifts)
+            self.xdata = self.data_holder.data.energy
+        
+            self.del_e0_plot.ax.cla()
+            self.plot_xy_data()
+            self.get_e0_shifts()

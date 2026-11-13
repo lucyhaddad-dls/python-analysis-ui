@@ -20,6 +20,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 # edge meta guesses:
+
 def get_edge_symbol(x:np.ndarray, y:np.ndarray, symbol:str=None)-> str|list[str]:
     if symbol is not None:
         out = edge_from_symbol_wrapper(x, y, symbol)
@@ -39,8 +40,6 @@ def get_edge_symbol(x:np.ndarray, y:np.ndarray, symbol:str=None)-> str|list[str]
                     out.append(guess_edge(e0))
     return out
         
-                
-
 def edge_from_symbol(x: np.ndarray, y: np.ndarray, symbol: str) -> str:
     """
     Get absorption edge label for a sample with unkown edge but
@@ -100,6 +99,19 @@ def compare_e0s(x: np.ndarray, y: np.ndarray, symbol: str | None = None, edge: s
         return e0_pred, e0_calc
     else:
         raise ValueError("Not able to find e0 for dataset.")    
+
+# alighment (old)
+def shift_to_iref(energy:np.ndarray, del_e:float|np.ndarray)->np.ndarray:
+    """
+    Shift energy array by vector given from *get_iref_shift()*.
+    """
+    en_out = np.empty_like(energy)
+    if len(energy.shape) != 1:
+        for m in range(energy.shape[0]):
+            en_out[m,:] = energy[m,:] + del_e[m]
+    else:
+        en_out = energy + del_e
+    return en_out
 
       
 

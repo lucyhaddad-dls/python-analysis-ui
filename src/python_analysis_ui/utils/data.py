@@ -5,7 +5,7 @@ from typing import Literal
 from pathlib import Path
 import logging
 
-from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol
+from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol, shift_to_iref
 import numpy as np
 
 log = logging.getLogger(__name__)
@@ -165,6 +165,10 @@ class DataHolder:
             else:
                 return None
 
+    def shift_to_reference(self, del_e:float|np.ndarray):
+        new = shift_to_iref(self.data.energy, del_e)
+        self.data.energy = new
+        self.data.auxData.energy = new
 
 def get_xy_mode(x:np.ndarray, y:np.ndarray)->Literal["multi", "stack", "single"]:
     if x.ndim > 1:
