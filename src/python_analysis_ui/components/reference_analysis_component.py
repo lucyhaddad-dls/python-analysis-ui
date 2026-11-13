@@ -1,8 +1,7 @@
 # use edge analysis methods + have an align option.
 from PySide6.QtWidgets import *
 from python_analysis_ui.utils.plotting import Canvas1d
-from python_analysis_ui.utils.__xas_toolbox import edge_from_symbol_wrapper
-
+from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol
 class RefAnalysisWidget(QWidget):
     def __init__(self, data_holder, parent=None):
         super().__init__()
@@ -20,6 +19,7 @@ class RefAnalysisWidget(QWidget):
 
         tmp_layout = QHBoxLayout()
         self.plot = Canvas1d()
+        self.plot_xy_data()
         tmp_layout.addWidget(self.plot)
         tmp_layout.addSpacing(20)
         layout.addLayout(tmp_layout)
@@ -32,8 +32,6 @@ class RefAnalysisWidget(QWidget):
         self.absorber_field.setMaximumWidth(50)
         self.absorber_field.setMaximumHeight(50)
         self.meta_button = QPushButton("Set")
-        self.meta_button.setDisabled(True)
-        self.absorber_field.textChanged.connect(self.check_atsym)
         self.meta_button.clicked.connect(self.get_meta_diagnostics)
         self.meta_button.setMaximumWidth(100)
         [tmp_layout.addWidget(w) for w in [label, self.absorber_field, self.meta_button]]
@@ -50,17 +48,25 @@ class RefAnalysisWidget(QWidget):
     def get_diagnostics(self):
         pass
 
-    def check_atsym(self):
-        val = self.absorber_field.toPlainText()
-        if len(val) == 0 or len(val) > 2:
-            self.meta_button.setDisabled(True)
-        else:
-            self.meta_button.setDisabled(False)
-
     def get_meta_diagnostics(self):
         atsym = self.absorber_field.toPlainText()
-        edge = edge_from_symbol_wrapper(self.auxdata.energy, self.refdata.murefer, atsym)
-        
+        if len(atsym) == 0:
+            out = get_edge_symbol(self.auxdata.energy, self.refdata.murefer)
+            if isinstance(out, tuple):
+                atsym = out[0]
+                self.absorber_field.setText(atsym)
+                edge = out[-1]
+            else:
+                atsyms = list(set([o[0] for o in out]))
+                edge = list(set([e[1] for e in out]))
+                if len(atsyms) == 1:
+                    self.absorber_field.setText(f"<font color='black'>{atsyms[0]}</font>")
+                else:
+                    label = [f"{a}, " for a in atsyms]
+                    self.absorber_field.setText(f"<font color='red'><b>WARNING: MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
+        else:
+            edge = get_edge_symbol(self.auxdata.energy, self.refdata.murefer, atsym)
+
         if isinstance(edge, str):
             self.edge_label.setText(f"<font color='black'>{edge}</b></font>")
         else:
@@ -68,3 +74,14 @@ class RefAnalysisWidget(QWidget):
             # if edge is a list get some red text and warn!
             self.edge_label.setText(f"<font color='red'><b>WARNING: MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
             self.edge_label.setTextFormat()
+
+    def plot_xy_data(self):
+        self.plot.ax.cla()
+        if self.auxdata.energy.ndim == 1 and self.refdata.murefer.ndim > 1:
+                self.ax.plot(self.auxdata.energy, self.refdata.murefer.T)
+        else:
+            self.plot.ax.plot(self.auxdata.energy, self.refdata.murefer)
+        self.plot.draw_idle()
+
+    def plot_detected_edge(self):
+        ...

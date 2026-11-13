@@ -10,6 +10,7 @@ import numpy as np
 from xas_toolbox.utils.maths.interpolate import interpolate_with_bounds
 from xas_toolbox.utils.maths.interpolate import interpolate_data
 from xas_toolbox.xas.edges import calc_e0
+from xraydb import guess_edge
 from xas_toolbox.utils.xray import _edges
 from xraylib import EdgeEnergy, SymbolToAtomicNumber
 from xas_toolbox.io import XasMeasurement
@@ -19,6 +20,21 @@ import logging
 logger = logging.getLogger(__name__)
 
 # edge meta guesses:
+def get_edge_symbol(x:np.ndarray, y:np.ndarray, symbol:str=None)-> str|list[str]:
+    if symbol is not None:
+        out = edge_from_symbol_wrapper(x, y, symbol)
+    else:
+        e0, idx, no = calc_e0(x, y)
+        if x.ndim == 1:
+            if isinstance(e0, list):
+                out = guess_edge(e0[0])
+            else: out = guess_edge(e0)
+        else:
+            out = [guess_edge(i) for i in e0]
+    return out
+        
+                
+
 def edge_from_symbol(x: np.ndarray, y: np.ndarray, symbol: str) -> str:
     """
     Get absorption edge label for a sample with unkown edge but
@@ -49,6 +65,37 @@ def edge_from_symbol_wrapper(x:np.ndarray, y:np.ndarray, symbol:str)->str|list[s
         if len(edge) == 1:
             edge = edge[0]
     return edge
+
+def compare_e0s(x: np.ndarray, y: np.ndarray, symbol: str | None = None, edge: str | None = None):
+    """
+    Get a tabulated e0 value from either sample metadata for absorbing atom + edge
+    or guess these values.
+
+    Arguments:
+        x (np.ndarray): (1d) Array of energy values.
+        y (np.ndarray): (1d) Array of absorption values.
+        symbol (str | None, Optional): Absorbing atom (set to `None` if not known).
+        edge (str | None, Optional): Absorbing edge (set to `None` if not known).
+
+    Returns:
+        tuple (tuple): Tuple containing:
+            e0_pred (float): Tabulated e0 from given/prediced `symbol` and `edge`.
+            e0_calc (float): Calcuated e0 from `x` and `y`.
+    """
+    e0_calc, idx, no = calc_e0(x, y)
+    e0_calc = e0_calc[0]
+    if edge is None:
+        symbol, edge = guess_edge(e0_calc)
+    else:
+        edge = edge_from_symbol_wrapper(x, y, symbol)
+
+    e0_pred = EdgeEnergy(SymbolToAtomicNumber(symbol), _edges.index(edge.upper()))*1e3
+    if e0_calc is not None:
+        return e0_pred, e0_calc
+    else:
+        raise ValueError("Not able to find e0 for dataset.")    
+
+      
 
 # cropping
 
