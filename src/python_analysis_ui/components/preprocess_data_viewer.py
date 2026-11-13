@@ -11,12 +11,9 @@ class PreprocessDataViewer(QWidget):
         self.parent = parent
         self.data_holder = parent.data_holder
         layout = QVBoxLayout()
-        title = QLabel("Principal XY Data")
         self.subtitle = QLabel(f"Mode = {self.data_holder.mode}")
-        layout.addWidget(title)
         layout.addWidget(self.subtitle)
-
-        # mode to Hlayout?
+        
         hlayout = QHBoxLayout()
         auxlabel = QLabel("Aux. Data")
         vlayout = QVBoxLayout()

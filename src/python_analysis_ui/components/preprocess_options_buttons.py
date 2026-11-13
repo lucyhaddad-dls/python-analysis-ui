@@ -6,8 +6,10 @@
 
 # stack data if mu values don't match energy/another aux measurement.
 
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, 
+                               QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
+from .reference_analysis_component import RefAnalysisWidget
 
 class PreprocessOptions(QWidget):
     def __init__(self, parent=None):
@@ -34,13 +36,15 @@ class PreprocessOptions(QWidget):
         # set disabled by default.
         self.ref_button = QPushButton("Run")
         self.ref_button.setDisabled(True)
+        self.ref_button.clicked.connect(self.on_ref_analysis)
         [hlayout.addWidget(w) for w in [label, self.ref_button]]
         layout.addLayout(hlayout)
 
         hlayout = QHBoxLayout()
         label = QLabel("Stack to One Energy Axis")
-        button = QPushButton("Run")
-        [hlayout.addWidget(w) for w in [label, button]]
+        self.stack_button = QPushButton("Run")
+        self.stack_button.setDisabled(True)
+        [hlayout.addWidget(w) for w in [label, self.stack_button]]
         layout.addLayout(hlayout)
 
 
@@ -77,10 +81,15 @@ class PreprocessOptions(QWidget):
     def refresh_view(self):
         if hasattr(self.parent.data_holder, "data"):
             self.read_button.setDisabled(False)
+            self.stack_button.setDisabled(False)
             if "reference" in [a[0] for a in self.parent.data_holder.available_measurements]:
                 self.ref_button.setDisabled(False)
             else:
                 self.ref_button.setDisabled(True)
         else:
             self.read_button.setDisabled(True)
+            self.stack_button.setDisabled(True)
 
+    def on_ref_analysis(self):
+        self.window = RefAnalysisWidget(self.parent.data_holder, self)
+        self.window.show()

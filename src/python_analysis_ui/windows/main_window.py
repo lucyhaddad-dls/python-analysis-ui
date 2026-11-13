@@ -28,9 +28,13 @@ class MainTab(QWidget):
 
         self.file_reader = FileReader(self)
         self.mode_select = SetModeWidget(self)
+        self.file_reader.setMaximumHeight(100)
+        self.mode_select.setMaximumHeight(100)
 
         self.plot = BasicPlot(self)
         self.pre_data_view = PreprocessDataViewer(self)
+        self.pre_data_view.setMaximumHeight(250)
+
         self.pre_options = PreprocessOptions(self)
 
         split_layout = QVBoxLayout()
