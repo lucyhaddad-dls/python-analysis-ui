@@ -111,13 +111,28 @@ class RefAnalysisWidget(QWidget):
 
     def plot_e0_data(self, e0_calc:list|float, e0_pred:list|float):
         self.del_e0_plot.ax.cla()
+
         if self.mode == "single":
-            _idx = np.where(self.xdata >= e0_calc)[0][0]
-            self.plot.ax.plot(self.xdata[_idx], self.ydata[_idx], "rx",
+            _idxe = np.where(self.xdata >= e0_calc)[0][0]
+            self.plot.ax.plot(self.xdata[_idxe], self.ydata[_idxe], "rx",
                               label = r"$e0_{calc}$")
-            _idx = np.where(self.xdata >= e0_pred)[0][0]
-            self.plot.ax.plot(self.xdata[_idx], self.ydata[_idx], "bx",
+            _idxp = np.where(self.xdata >= e0_pred)[0][0]
+            self.plot.ax.plot(self.xdata[_idxp], self.ydata[_idxp], "bx",
                               label=r"$e0_{pred}$")
+
+            minE = np.min([e0_calc, e0_pred])
+            maxE = np.max([e0_calc, e0_pred])
+            lo = np.where(self.xdata >= minE - 100)[0][0]
+            hi = np.where(self.xdata >= maxE + 100)[0][0]
+            self.del_e0_plot.ax.plot(self.xdata[lo:hi], self.ydata[lo:hi])
+            self.del_e0_plot.ax.plot(self.xdata[_idxe], self.ydata[_idxe], "rx",
+                                          label = r"$e0_{calc}$")
+            self.del_e0_plot.ax.plot(self.xdata[_idxp], self.ydata[_idxp], "bx",
+                                          label=r"$e0_{pred}$")
+            self.del_e0_plot.ax.annotate(f"$\Delta E_0 = {round(e0_pred - e0_calc, 5)} eV$",
+                                         xytext=(self.xdata[lo + 5], self.ydata[lo + 10]), 
+                                         xy = (self.xdata[lo + 5], self.ydata[lo + 10]))
+                
         if self.mode == "stack":
             _idxe = np.where(self.xdata >= e0_calc)[0][0]
             _idxp = np.where(self.xdata >= e0_pred)[0][0]
