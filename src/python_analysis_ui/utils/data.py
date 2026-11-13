@@ -5,6 +5,9 @@ from typing import Literal
 from pathlib import Path
 import logging
 
+from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol
+import numpy as np
+
 log = logging.getLogger(__name__)
 
 class DataHolder:
@@ -20,7 +23,6 @@ class DataHolder:
     """
     def __init__(self):
 
-        self.status: Literal["ready", "stack", "add"]
         self._filemode: Literal["single","multi"]
         self.data: XasMeasurement
         self._paths: str | list[str]
@@ -136,21 +138,6 @@ class DataHolder:
         
         self.available_measurements = available
 
-    def check_xy_data(self):
-        """
-        To be used after mode has been set to check if the data is
-        suitable for pre-processing.
-        """
-        if self.data.mu.ndim == 1:
-            self.status = "add"
-            log.info("More data needs to be read in.")
-        elif self.data.energy.ndim > 1:
-            self.status = "stack"
-            log.info("Data needs to be stacked.")
-        else:
-            log.info("Data ready for processing.")
-            self.status = "ready"
-
     def align_and_stack(self):
         """
         For data with many-dim x and y, interpolate and stack
@@ -158,7 +145,6 @@ class DataHolder:
         """
         # am using this until the old routine is added:
         self.data = align_stack(self.data)
-        self.status = "ready"
 
     def check_available_datasets(self, 
         dset_name:Literal["transmission", "fluorescence", "reference",
@@ -178,4 +164,38 @@ class DataHolder:
                 return available
             else:
                 return None
-            
+
+
+def get_xy_mode(x:np.ndarray, y:np.ndarray)->Literal["multi", "stack", "single"]:
+    if x.ndim > 1:
+        mode = "multi"
+    else:
+        if y.ndim > 1:
+            mode = "stack"
+        else:
+            mode = "single"
+    return mode
+
+def guess_edge_meta(x:np.ndarray, y:np.ndarray, symbol:str|None)-> tuple[str|list[str], str|list[str],bool]:
+        mode = get_xy_mode(x, y)
+        error = False
+
+        if len(symbol) == 0 or symbol is None:
+            out = get_edge_symbol(x, y)
+            if mode == "single":
+                symbols = out[0]
+                edge = out[-1]
+            else:
+                symbols = list(set([o[0] for o in out]))
+                edge = list(set(o[1] for o in out))
+                if len(edge) == 1: edge = edge[0]
+                if len(symbols) == 1:
+                    symbols = symbols[0]
+                else: error = True
+        else:
+            edge = get_edge_symbol(x, y, symbol)
+            symbols = symbol
+
+        if not isinstance(edge, str): error = True
+
+        return edge, symbols, error

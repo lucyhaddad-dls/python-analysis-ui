@@ -1,68 +1,22 @@
 # use edge analysis methods + have an align option.
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
+                               QLineEdit)
 from python_analysis_ui.utils.plotting import Canvas1d
-from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol
-
-from xas_toolbox.io.measurement_types import XasMeta
+from python_analysis_ui.utils.__xas_toolbox import compare_e0s
+from python_analysis_ui.utils.data import DataHolder, get_xy_mode, guess_edge_meta
 import numpy as np
 
-class RefDataHelper:
-    def __init__(self, xdata:np.ndarray, ydata:np.ndarray, meta:XasMeta):
-
-        # add edge and atsym attrs!?
-
-        self.xdata = xdata
-        self.ydata = ydata
-        self.meta = meta
-
-        if self.xdata.ndim > 1:
-            self.mode = "multi"
-        else:
-            if self.ydata.ndim > 1:
-                self.mode = "stack"
-            else:
-                self.mode = "single"
-
-    def guess_edge_values(self, symbol:str|None=None)->tuple[str|list[str],
-                                                        str|list[str],
-                                                        bool]:
-        error = False
-        if len(symbol) == 0 or symbol is None:
-            out = get_edge_symbol(self.xdata, self.ydata)
-            if self.mode == "single":
-                symbols = out[0]
-                edge = out[-1]
-            else:
-                symbols = list(set([o[0] for o in out]))
-                edge = list(set(o[1] for o in out))
-                if len(edge) == 1: edge = edge[0]
-                if len(symbols) == 1:
-                    symbols = symbols[0]
-                else: error = True
-        else:
-            edge = get_edge_symbol(self.xdata, self.ydata, symbol)
-            symbols = symbol
-
-        if not isinstance(edge, str): error = True
-
-        self.meta.ref_edge = edge
-        self.meta.ref_symbol = symbols
-
-        return error
-
-
 class RefAnalysisWidget(QWidget):
-    def __init__(self, data_holder, parent=None):
+    def __init__(self, data_holder:DataHolder, parent=None):
         super().__init__()
         self.setGeometry(500, 100, 600, 600)
 
-        self.setWindowTitle("Reference Data Analysis")
+        self.data_holder = data_holder
+        self.xdata = self.data_holder.data.energy
+        self.ydata = self.data_holder.data.refData.murefer
+        self.mode = get_xy_mode(self.xdata, self.ydata)
 
-        # do i want some state to hold the analysis outcomes from this?
-        # it would need: if data stack/multi/single, detected e0, e0_idx and e_no values, delta e0 values.
-        self.data_help = RefDataHelper(data_holder.data.auxData.energy,
-                                       data_holder.data.refData.murefer,
-                                       data_holder.data.meta)
+        self.setWindowTitle("Reference Data Analysis")
 
         layout = QVBoxLayout()
         self.setMaximumWidth(1000)
@@ -73,15 +27,20 @@ class RefAnalysisWidget(QWidget):
 
         plot_layout = QHBoxLayout()
         self.plot = Canvas1d()
+        self.del_e0_plot = Canvas1d()
         self.plot_xy_data()
-        plot_layout.addWidget(self.plot)
+        plot_layout.addSpacing(20)
+
+        tmp_layout = QVBoxLayout()
+        [tmp_layout.addWidget(w) for w in [self.plot, self.del_e0_plot]]
+        plot_layout.addLayout(tmp_layout)
         plot_layout.addSpacing(20)
         
         tmp_layout = QHBoxLayout()
         label = QLabel("Set Absorbing Atom: ")
         label.setMaximumWidth(150)
         self.absorber_label = QLabel("")
-        self.absorber_field = QTextEdit()
+        self.absorber_field = QLineEdit()
         self.absorber_field.setMaximumWidth(50)
         self.absorber_field.setMaximumHeight(50)
         self.meta_button = QPushButton("Set")
@@ -108,16 +67,21 @@ class RefAnalysisWidget(QWidget):
 
         layout.addLayout(plot_layout)
 
-    def get_diagnostics(self):
-        pass
+
+        tmp_layout = QVBoxLayout()
+        self.edge_info_tmp = QLabel("Edge info: ")
+        tmp_layout.addWidget(self.edge_info_tmp)
+        layout.addLayout(tmp_layout)
+
 
     def get_meta_diagnostics(self):
-        atsym = self.absorber_field.toPlainText()
+        atsym = self.absorber_field.text()
 
-        error = self.data_help.guess_edge_values(atsym)
-        atsyms = self.data_help.meta.ref_symbol
-        edge = self.data_help.meta.ref_edge
-        # change this to use the scanMeta values!
+        edge, atsyms, error = guess_edge_meta(self.xdata, self.ydata,
+                                                               atsym)
+        self.data_holder.data.meta.ref_edge = edge
+        self.data_holder.data.meta.ref_symbol = atsyms
+
         if error is False:
             self.absorber_label.setText(f"<font color='black'>{atsyms}</font>")
             self.edge_label.setText(f"<font color='black'>{edge}</b></font>")
@@ -129,18 +93,64 @@ class RefAnalysisWidget(QWidget):
             label = [f"{e}, " for e in edge]
             self.edge_label.setText(f"<font color='red'><b>WARNING:\
              MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
+            
+        self.get_e0_shifts()
 
     def plot_xy_data(self):
         self.plot.ax.cla()
-
-        if self.data_help.mode == "stack":
-            self.plot.ax.plot(self.data_help.xdata, self.data_help.ydata.T)
-        if self.data_help.mode == "single":
-            self.plot.ax.plot(self.data_help.xdata, self.data_help.ydata)
-        if self.data_help.mode == "multi":
-            self.plot.ax.plot(self.data_help.xdata.T, self.data_help.ydata.T)
+        if self.mode == "stack":
+            self.plot.ax.plot(self.xdata, self.ydata.T)
+        if self.mode == "single":
+            self.plot.ax.plot(self.xdata, self.ydata)
+        if self.mode == "multi":
+            self.plot.ax.plot(self.xdata.T, self.ydata.T)
 
         self.plot.draw_idle()
 
-    def plot_detected_edge(self):
-        ...
+    def plot_e0_data(self, e0_calc:list|float, e0_pred:list|float):
+        self.del_e0_plot.ax.cla()
+        if self.mode == "single":
+            _idx = np.where(self.xdata >= e0_calc)[0][0]
+            self.plot.ax.plot(self.xdata[_idx], self.ydata[_idx], "rx",
+                              label = r"$e0_{calc}$")
+            _idx = np.where(self.xdata >= e0_pred)[0][0]
+            self.plot.ax.plot(self.xdata[_idx], self.ydata[_idx], "bx",
+                              label=r"$e0_{pred}$")
+        if self.mode == "stack":
+            _idxe = np.where(self.xdata >= e0_calc)[0][0]
+            _idxp = np.where(self.xdata >= e0_pred)[0][0]
+            self.plot.ax.plot(self.xdata[_idxe], self.ydata[:,_idxe].T, "rx",
+                                          label = r"$e0_{calc}$")
+            self.plot.ax.plot(self.xdata[_idxp], self.ydata[:,_idxp].T, "bx",
+                                          label=r"$e0_{pred}$")
+            # update del_e0 figure too!
+
+        if self.mode == "multi":
+            for i in range(len(e0_calc)):
+                _idxe = np.where(self.xdata[i,:] >= e0_calc[i])[0][0]
+                _idxp = np.where(self.xdata[i,:] >= e0_pred[i])[0][0]
+                self.plot.ax.plot(self.xdata[i,_idxe], self.ydata[i, _idxe], "rx", 
+                                  label=r"$e0_{calc}$")
+                self.plot.ax.plot(self.xdata[i,_idxp], self.ydata[i, _idxp], "bx",
+                                  label=r"$e0_{pred}$")
+            # update del_e0 figure
+        self.plot.ax.legend()
+        self.plot.draw_idle()
+
+    def get_e0_shifts(self):
+        meta = self.data_holder.data.meta
+        if self.mode != "multi":
+            e0_pred, e0_calc = compare_e0s(self.xdata, self.ydata, meta.ref_symbol)
+        else:
+            e0_pred, e0_calc = [], []
+            for i in range(self.xdata.shape[0]):
+                e0p, e0c = compare_e0s(self.xdata[i,:], self.ydata[i,:], meta.ref_symbol)
+                e0_calc.append(e0c); e0_pred.append(e0p)
+        if isinstance(e0_pred, list) and isinstance(e0_calc, list):
+            _e0_pred = [f"{e}, " for e in e0_pred]; _e0_calc = [f"{e}, " for e in e0_calc]
+            self.edge_info_tmp.setText(f"Edge info:<br/>pred: {_e0_pred}<br/>calc:{_e0_calc}")
+
+        else:
+
+            self.edge_info_tmp.setText(f"Edge info:<br/>pred: {e0_pred}<br/>calc:{e0_calc}")
+        self.plot_e0_data(e0_calc, e0_pred)
