@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import (QComboBox, QLabel, QWidget)
+from PySide6.QtWidgets import (QComboBox)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 from typing import Literal

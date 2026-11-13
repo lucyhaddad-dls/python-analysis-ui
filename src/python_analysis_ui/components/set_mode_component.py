@@ -1,4 +1,5 @@
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QDialog, 
+                               QDialogButtonBox, QLabel)
 from .CheckableComboBox import CheckableComboBox
 
 

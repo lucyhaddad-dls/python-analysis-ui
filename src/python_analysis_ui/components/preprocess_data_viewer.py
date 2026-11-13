@@ -2,7 +2,8 @@
 # the principal data (mu) + aux data to this.
 # this is the dataset that analysis should be done on.
 from typing import Literal
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
+                               QListWidget)
 
 class PreprocessDataViewer(QWidget):
     def __init__(self, parent=None):

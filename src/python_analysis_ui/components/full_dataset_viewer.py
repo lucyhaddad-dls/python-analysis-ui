@@ -1,6 +1,6 @@
 # display the datasets available, as well as shapes.
 
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QTreeWidgetItem, QTreeWidget)
 from python_analysis_ui.utils.data import DataHolder
 from PySide6.QtCore import Qt
 
