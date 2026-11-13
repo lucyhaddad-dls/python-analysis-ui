@@ -1,8 +1,9 @@
 from PySide6.QtWidgets import QMainWindow, QHBoxLayout, QWidget, QVBoxLayout
 from python_analysis_ui.components.file_reader import FileReader
 from python_analysis_ui.utils.data import DataHolder
-from python_analysis_ui.components.file_info_viewer import FileInfoPanel
+from python_analysis_ui.components.set_mode_component import SetModeWidget
 
+from python_analysis_ui.components.full_dataset_viewer import FullDatasetView
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder):
         super().__init__()
@@ -23,10 +24,21 @@ class MainTab(QWidget):
         self.data_holder = data_holder # all child widgets can call parent.data_holder to access data.
 
         self.file_reader = FileReader(self)
-        self.file_info = FileInfoPanel(self)
+        self.mode_select = SetModeWidget(self)
+        self.data_view = FullDatasetView(self)
+
         file_layout = QVBoxLayout()
-        file_layout.addWidget(self.file_reader)
-        file_layout.addWidget(self.file_info)
+
+        hlayout = QHBoxLayout()
+        [hlayout.addWidget(w) for w in [self.file_reader, self.mode_select]]
+
+        file_layout.addLayout(hlayout)
+        file_layout.addWidget(self.data_view)
         layout.addLayout(file_layout)
 
         self.setLayout(layout)
+
+    def read_data(self, paths:list[str]|str):
+        self.data_holder.read_data(paths)
+        self.data_view.display_data()
+        self.mode_select.update_options()

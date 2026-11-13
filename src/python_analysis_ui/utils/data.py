@@ -58,7 +58,7 @@ class DataHolder:
                 self.data.mode = self._mode
             else: self.data.mu = self.data.refData.murefer
         else:
-            raise AttributeError(f"Mode not available (choose from {self.available_measurements})")
+            raise AttributeError(f"Mode not available (choose from {available})")
 
     def read_data(self, paths:str|list[str]):
         self.paths = paths
@@ -160,3 +160,22 @@ class DataHolder:
         # am using this until the old routine is added:
         self.data = align_stack(self.data)
         self.status = "ready"
+
+    def check_available_datasets(self, 
+        dset_name:Literal["transmission", "fluorescence", "reference",
+                          "auxillary"])->list[tuple[str, tuple[int,...]]]|None:
+            if dset_name == "transmission":
+                data = self.data.transData
+            if dset_name == "fluorescence":
+                data = self.data.fluorData
+            if dset_name == "reference":
+                data = self.data.refData
+            if dset_name == "auxillary":
+                data = self.data.auxData
+            if data is not None:
+                available = [(d, data._get_value(d).shape) for d in dir(data) if d[0] != "_" and
+                        data._get_value(d) is not None]
+                return available
+            else:
+                return None
+            

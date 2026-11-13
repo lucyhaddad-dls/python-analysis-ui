@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
 from PySide6.QtCore import Qt
 from python_analysis_ui.utils.data import DataHolder
 
+# to delete.
 class ModeDialog(QDialog):
     def __init__(self, mode:str):
         super().__init__()

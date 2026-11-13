@@ -27,7 +27,7 @@ class FileReader(QWidget):
             else: #expecting many single scans / many stacks. open a window for interpolating + stacking the data.
                 file_paths = [str(f) for f in filenames]
 
-            self.parent.data_holder.read_data(file_paths)
-            self.parent.file_info.on_read_data()
+            self.parent.read_data(file_paths)
+
         else:
             raise FileNotFoundError("No files selected/file dialog did not execute.")
