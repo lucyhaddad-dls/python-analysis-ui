@@ -22,9 +22,11 @@ class PreprocessOptions(QWidget):
 
         hlayout = QHBoxLayout()
         label = QLabel("Read in More Data")
-        button = QPushButton("Run")
-        button.clicked.connect(self.on_read_data)
-        [hlayout.addWidget(w) for w in [label, button]]
+        self.read_button = QPushButton("Run")
+        # set disbled by default.
+        self.read_button.setDisabled(True)
+        self.read_button.clicked.connect(self.on_read_data)
+        [hlayout.addWidget(w) for w in [label, self.read_button]]
         layout.addLayout(hlayout)
 
         hlayout = QHBoxLayout()
@@ -71,4 +73,14 @@ class PreprocessOptions(QWidget):
                 init_path.extend(filenames)
 
         self.parent.read_data(init_path)
+
+    def refresh_view(self):
+        if hasattr(self.parent.data_holder, "data"):
+            self.read_button.setDisabled(False)
+            if "reference" in [a[0] for a in self.parent.data_holder.available_measurements]:
+                self.ref_button.setDisabled(False)
+            else:
+                self.ref_button.setDisabled(True)
+        else:
+            self.read_button.setDisabled(True)
 

@@ -11,6 +11,7 @@ class SetModeWidget(QWidget):
         layout = QVBoxLayout()
         self.combo = CheckableComboBox(mode="Radio")
         self.button = QPushButton("Set Prinicpal Measurement")
+        self.button.setDisabled(True)
         [layout.addWidget(w) for w in [self.combo, self.button]]
 
         self.setLayout(layout)
@@ -22,8 +23,11 @@ class SetModeWidget(QWidget):
     def update_options(self):
         self.combo.clear()
         if hasattr(self.parent.data_holder, "data"):
+            self.button.setDisabled(False)
             available = self.parent.data_holder.available_measurements
             self.combo.addItems([a[0] for a in available if a[0] != "reference"])
+        else:
+            self.button.setDisabled(True)
       
     def set_principal_mode(self):
         selected = self.combo.getCheckedItems()

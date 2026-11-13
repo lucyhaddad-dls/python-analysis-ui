@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QTreeWidgetItem, QTreeWidge
 from python_analysis_ui.utils.data import DataHolder
 from PySide6.QtCore import Qt
 
+# to delete
 class FullDatasetView(QWidget):
     def __init__(self, parent=None):
         super().__init__()

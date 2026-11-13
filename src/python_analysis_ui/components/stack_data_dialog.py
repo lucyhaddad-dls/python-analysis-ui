@@ -19,6 +19,7 @@ class ModeDialog(QDialog):
         layout.addWidget(button_box)
         self.setLayout(layout)
 
+# to delete
 class StackPopUp(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
         super().__init__()
