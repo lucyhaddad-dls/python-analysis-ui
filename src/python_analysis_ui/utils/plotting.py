@@ -8,9 +8,9 @@ class Canvas1d(FigureCanvasQTAgg):
     """
     Matplotlib canvas using Qt5Agg backend
     """
-    def __init__(self, parent=None, width=300, height=300):
+    def __init__(self, parent=None):
 
-        self.fig = Figure(figsize=(width, height))
+        self.fig = Figure()
 
         self.ax = self.fig.add_subplot()
         super().__init__(self.fig)

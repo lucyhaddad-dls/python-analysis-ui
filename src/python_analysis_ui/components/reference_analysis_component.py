@@ -32,7 +32,9 @@ class RefAnalysisWidget(QWidget):
         plot_layout.addSpacing(20)
 
         tmp_layout = QVBoxLayout()
+        tmp_layout.addSpacing(20)
         [tmp_layout.addWidget(w) for w in [self.plot, self.del_e0_plot]]
+        tmp_layout.addSpacing(20)
         plot_layout.addLayout(tmp_layout)
         plot_layout.addSpacing(20)
         
@@ -123,8 +125,13 @@ class RefAnalysisWidget(QWidget):
                                           label = r"$e0_{calc}$")
             self.plot.ax.plot(self.xdata[_idxp], self.ydata[:,_idxp].T, "bx",
                                           label=r"$e0_{pred}$")
-            # update del_e0 figure too!
 
+            self.del_e0_plot.ax.cla()
+            self.del_e0_plot.ax.set_title(r"$\Delta E_0$")
+            self.del_e0_plot.ax.plot(e0_pred - e0_calc, "o-")
+            self.del_e0_plot.ax.set_xlabel("Scan Index")
+            self.del_e0_plot.ax.set_ylabel(r"$E0_{pred} - E0_{calc} (eV)")
+         
         if self.mode == "multi":
             for i in range(len(e0_calc)):
                 _idxe = np.where(self.xdata[i,:] >= e0_calc[i])[0][0]
@@ -133,8 +140,14 @@ class RefAnalysisWidget(QWidget):
                                   label=r"$e0_{calc}$")
                 self.plot.ax.plot(self.xdata[i,_idxp], self.ydata[i, _idxp], "bx",
                                   label=r"$e0_{pred}$")
-            # update del_e0 figure
+                self.del_e0_plot.ax.set_title(r"$\Delta E_0$")
+                self.del_e0_plot.ax.plot(np.array(e0_pred) - np.array(e0_calc), "o-"
+                )
+                self.del_e0_plot.ax.set_xlabel("Scan Index")
+                self.del_e0_plot.ax.set_ylabel(r"$E0_{pred} - E0_{calc} (eV)$")
+                
         self.plot.ax.legend()
+        self.del_e0_plot.draw_idle()
         self.plot.draw_idle()
 
     def get_e0_shifts(self):
