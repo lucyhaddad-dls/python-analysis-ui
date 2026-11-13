@@ -85,4 +85,3 @@ class StackPopUp(QWidget):
     def on_select_stack(self):
         self.data_holder.align_and_stack()
         self.close()
-        # update the parent FileInfoPanel!

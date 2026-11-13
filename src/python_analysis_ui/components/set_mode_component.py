@@ -26,12 +26,15 @@ class SetModeWidget(QWidget):
             self.combo.addItems([a[0] for a in available])
 
     def set_principal_mode(self):
-        selected = self.combo.getCheckedItems()[0].text()
-        dialog = ModeDialog(mode=selected)
-        if dialog.exec():
-            self.parent.data_holder.mode = selected
-            self.parent.update_mode()
-
+        selected = self.combo.getCheckedItems()
+        if len(selected) > 0:
+            selected = self.combo.getCheckedItems()[0].text()
+            dialog = ModeDialog(mode=selected)
+            if dialog.exec():
+                self.parent.data_holder.mode = selected
+                self.parent.update_mode()
+        else:
+            return
          
 class ModeDialog(QDialog):
     def __init__(self, mode:str):

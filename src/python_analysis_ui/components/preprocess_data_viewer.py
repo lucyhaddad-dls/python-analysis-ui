@@ -17,10 +17,20 @@ class PreprocessDataViewer(QWidget):
         layout.addWidget(self.subtitle)
 
         # mode to Hlayout?
+        hlayout = QHBoxLayout()
+        auxlabel = QLabel("Aux. Data")
+        vlayout = QVBoxLayout()
         self.aux_list_view = QListWidget()
+        [vlayout.addWidget(w) for w in [auxlabel, self.aux_list_view]]
+        hlayout.addLayout(vlayout)
+
+        vlayout = QVBoxLayout()
+        princplabel = QLabel("Primary Data")
         self.princp_list_view = QListWidget()
-        layout.addWidget(self.aux_list_view)
-        layout.addWidget(self.princp_list_view)
+        [vlayout.addWidget(w) for w in [princplabel, self.princp_list_view]]
+        hlayout.addLayout(vlayout)
+
+        layout.addLayout(hlayout)
 
         self.setLayout(layout)
 
