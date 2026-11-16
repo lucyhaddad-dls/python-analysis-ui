@@ -100,20 +100,6 @@ def compare_e0s(x: np.ndarray, y: np.ndarray, symbol: str | None = None, edge: s
     else:
         raise ValueError("Not able to find e0 for dataset.")    
 
-# alighment (old)
-def shift_to_iref(energy:np.ndarray, del_e:float|np.ndarray)->np.ndarray:
-    """
-    Shift energy array by vector given from *get_iref_shift()*.
-    """
-    en_out = np.empty_like(energy)
-    if len(energy.shape) != 1:
-        for m in range(energy.shape[0]):
-            en_out[m,:] = energy[m,:] + del_e[m]
-    else:
-        en_out = energy + del_e
-    return en_out
-
-      
 
 # cropping
 
@@ -369,68 +355,4 @@ def interpolate_fit_data(
 
     return dtmp, ctmp
 
-
-# (old) align
-
-def get_target_energy(x: np.ndarray) -> np.ndarray:
-    """
-    Given nscans * npoints energy axis, find min, max and npoints
-    for each scan. <b>This is meant for use with scans that are
-    close in energy-range but just have some small differences.</b>
-
-    Args:
-        x (np.ndarray): nd array of energy values for a series of scans.
-
-    Returns:
-        x_t (np.ndarray): 1d array of energy spanning min. range shared by all `x` and with
-                          energy resolution matching lowest value in the set `x`.
-    """  # noqa: E501
-    startvals = np.nanmin(x, axis=1)
-    endvals = np.nanmax(x, axis=1)
-    e_start = np.max(startvals)
-    e_stop = np.min(endvals)
-
-    if e_stop <= e_start:
-        raise ValueError("Scans too dissimilar to correct energy axis.")
-
-    Edensity = 0  # noqa: N806
-    for i in range(x.shape[0]):
-        masked = np.ma.masked_invalid(x[i, :]).compressed()
-
-        density = (masked[-1] - masked[0]) / len(masked)
-        if density >= Edensity:
-            Edensity = density  # noqa: N806
-
-    npts = int((e_stop - e_start) / Edensity)
-    x_t = np.linspace(e_start, e_stop, npts)
-
-    return x_t
-
-
-def interp_stack(
-    xval: np.ndarray, yval: np.ndarray | None, x_t: np.ndarray
-) -> np.ndarray | None:
-    """
-    Interpolate a stack of x and y data onto target axis (assumes that
-    fill value for differently sized elements of x and y is `NaN`).
-
-    Arguments:
-        xval (np.ndarray): (nd) Array of x (energy) values.
-        yval (np.ndarray): (nd) Array of y (absorption) values.
-        x_t (np.ndarray): 1d x-array to interpolate the data onto.
-
-    Returns:
-        y_out (np.ndarray|None): The interpolated y data.
-    """
-    if yval is None:
-        return
-
-    y_out = np.empty((yval.shape[0], len(x_t)))
-
-    for i in range(yval.shape[0]):
-        xtmp = np.ma.masked_invalid(xval[i, :]).compressed()
-        ytmp = np.ma.masked_invalid(yval[i, :]).compressed()
-        interp_tmp = interpolate_data(xtmp, ytmp, x_t)
-        y_out[i, :] = interp_tmp
-    return y_out
 

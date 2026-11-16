@@ -5,9 +5,15 @@ from pathlib import Path
 import logging
 
 from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol, shift_to_iref
+
+
+from larch.xafs import rebin_xafs
+from larch import Group
+
 import numpy as np
 
 from xas_toolbox.xas.alignment import align_stack
+from xas_toolbox.xas.edges import calc_e0
 
 log = logging.getLogger(__name__)
 
@@ -150,6 +156,19 @@ class DataHolder:
         datasets so that the same energy axis can be used.
         """
         data = align_stack(self.data)
+
+        ####
+        # in order to avoid this step use index values in the toolbox align_stack function !!
+        group = Group()
+        e0, _, _ = calc_e0(data.energy, data.mu)
+        mu = []
+        for i in range(data.mu.shape[0]):
+            rebin_xafs(energy=data.energy, mu=data.mu[i,:], group=group, e0=e0[0])
+            mu.append(group.rebinned.mu)
+        data.mu = np.array(mu)
+        data.energy = group.rebinned.energy
+        ####
+
         data.auxData.energy = data.energy
         if self.mode == "fluorescence":
             data.fluorData.mufluor = data.mu
