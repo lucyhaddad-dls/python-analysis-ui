@@ -42,8 +42,6 @@ class PreprocessOptions(QWidget):
         [hlayout.addWidget(w) for w in [label, self.read_button]]
         layout.addLayout(hlayout)
 
-
-
     def on_read_data(self):
         init_path = self.parent.data_holder.data.meta.path
         filenames, _ = QFileDialog.getOpenFileNames(parent=self, caption="Select File(s)",

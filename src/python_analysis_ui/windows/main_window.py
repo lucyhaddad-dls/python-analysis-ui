@@ -5,7 +5,7 @@ from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataV
 from python_analysis_ui.components.set_mode_component import SetModeWidget
 from python_analysis_ui.components.preprocess_options_buttons import PreprocessOptions
 from python_analysis_ui.components.roi_plot import RoiPlot
-
+from python_analysis_ui.components.processing_options_buttons import ProcessingOptions
 
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder):
@@ -32,11 +32,11 @@ class MainTab(QWidget):
         self.mode_select.setMaximumHeight(100)
 
         self.plot = RoiPlot(self.data_holder, self)
-        # self.plot = DataPlotter(self.data_holder, self)
         self.pre_data_view = PreprocessDataViewer(self)
         self.pre_data_view.setMaximumHeight(250)
 
         self.pre_options = PreprocessOptions(self)
+        self.proc_options = ProcessingOptions(self)
 
         split_layout = QVBoxLayout()
 
@@ -50,6 +50,7 @@ class MainTab(QWidget):
         split_layout.addLayout(file_layout)
         split_layout.addWidget(self.pre_data_view)
         split_layout.addWidget(self.pre_options)
+        split_layout.addWidget(self.proc_options)
 
         layout.addLayout(split_layout)
 
@@ -63,9 +64,11 @@ class MainTab(QWidget):
         self.mode_select.update_options()
         self.pre_data_view.update_view()
         self.pre_options.refresh_view()
+        self.proc_options.refresh_view()
         self.plot.set_data()
 
     def update_mode(self):
         self.pre_data_view.update_view()
         self.pre_options.refresh_view()
+        self.proc_options.refresh_view()
         self.plot.set_data()
