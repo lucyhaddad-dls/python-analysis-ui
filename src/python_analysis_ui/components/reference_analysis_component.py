@@ -1,7 +1,7 @@
 # use edge analysis methods + have an align option.
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QLineEdit, QDialog, QDialogButtonBox)
-from python_analysis_ui.utils.plotting import Canvas1d
+from python_analysis_ui.utils.plotting import MplCanvas
 from python_analysis_ui.utils.__xas_toolbox import compare_e0s
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode, guess_edge_meta
 import numpy as np
@@ -55,8 +55,8 @@ class RefAnalysisWidget(QWidget):
         self.setLayout(layout)
 
         plot_layout = QHBoxLayout()
-        self.plot = Canvas1d()
-        self.del_e0_plot = Canvas1d()
+        self.plot = MplCanvas()
+        self.del_e0_plot = MplCanvas()
         self.plot_xy_data()
         plot_layout.addSpacing(20)
 

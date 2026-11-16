@@ -4,7 +4,7 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg, NavigationTool
 from matplotlib.figure import Figure
 
 
-class Canvas1d(FigureCanvasQTAgg):
+class MplCanvas(FigureCanvasQTAgg):
     """
     Matplotlib canvas using Qt5Agg backend
     """

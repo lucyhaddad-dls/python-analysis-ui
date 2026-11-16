@@ -3,10 +3,10 @@ from python_analysis_ui.components.file_reader import FileReader
 from python_analysis_ui.utils.data import DataHolder
 from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataViewer
 from python_analysis_ui.components.set_mode_component import SetModeWidget
-from python_analysis_ui.components.basic_plot import DataPlotter
 from python_analysis_ui.components.preprocess_options_buttons import PreprocessOptions
 from python_analysis_ui.components.roi_plot import RoiPlot
-# from python_analysis_ui.components.full_dataset_viewer import FullDatasetView
+
+
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder):
         super().__init__()

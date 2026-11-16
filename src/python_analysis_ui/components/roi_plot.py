@@ -2,7 +2,7 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QCheckBox, QComboBox, QHBoxLayout, QVBoxLayout,
                                QStackedWidget)
 from PySide6.QtCore import Qt
-from python_analysis_ui.utils.plotting import Canvas1d
+from python_analysis_ui.utils.plotting import MplCanvas
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode
 from .CheckableComboBox import CheckableComboBox
 import numpy as np
@@ -47,7 +47,6 @@ class RoiPlot(QWidget):
                 self.stacked.setCurrentIndex(1)
                 self.currentIndex = 1
             
-
     def on_xdata_change(self):
         xlabel = self.xcombo.getCheckedItems()
         if len(xlabel) < 1:
@@ -95,7 +94,7 @@ class Plot1d(QWidget):
         self.xdata = None
         self.ydata = None
         layout = QVBoxLayout()
-        self.line_plot = Canvas1d(self)
+        self.line_plot = MplCanvas(self)
         layout.addWidget(self.line_plot)
         self.setLayout(layout)
 
@@ -122,8 +121,8 @@ class PlotNd(QWidget):
         self.mode = mode
 
         layout = QHBoxLayout()
-        self.line_plot = Canvas1d(self)
-        self.img_plot = Canvas1d(self)
+        self.line_plot = MplCanvas(self)
+        self.img_plot = MplCanvas(self)
         [layout.addWidget(w) for w in [self.img_plot, self.line_plot]]
         self.setLayout(layout)
 
