@@ -5,6 +5,7 @@ from python_analysis_ui.utils.data import DataHolder, get_xy_mode
 from .CheckableComboBox import CheckableComboBox
 from PySide6.QtCore import Qt
 import numpy as np
+from matplotlib import ticker as tk
 
 class DataPlotter(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
@@ -36,10 +37,10 @@ class DataPlotter(QWidget):
 
 
     def on_plot_image(self):
-        if self.image_checkbox.checkState == Qt.CheckState.Checked:
-            self.plot_image = True
+        if self.image_checkbox.checkState() == Qt.CheckState.Checked:
+            self._plot_image = True
         else:
-            self.plot_image = False 
+            self._plot_image = False 
         self.plot()
 
     def set_data(self):
@@ -60,7 +61,6 @@ class DataPlotter(QWidget):
         self.xcombo.model().item(idx).setCheckState(Qt.CheckState.Checked)
 
         self.xcombo.setCurrentIndex(idx)
-
         self.ydata = self.data_holder.data.mu
         self.xdata = self.data_holder.data.energy
         mode = get_xy_mode(self.xdata, self.ydata)
@@ -72,9 +72,13 @@ class DataPlotter(QWidget):
         self.plot()
 
     def on_xdata_change(self):
-        xlabel = self.xcombo.getCheckedItems()[0].text()
-        self.xdata = self.data_holder.data.auxData._get_value(xlabel)
-        self.plot()
+        xlabel = self.xcombo.getCheckedItems()
+        if len(xlabel) < 1:
+            self.clear_plot()
+        else:
+            xlabel = xlabel[0].text()
+            self.xdata = self.data_holder.data.auxData._get_value(xlabel)
+            self.plot()
 
     def plot(self):
         self.clear_plot()
@@ -82,11 +86,15 @@ class DataPlotter(QWidget):
         if mode == "single": self.plot_1d()
         if mode == "multi": self.plot_multi()
         else:
-            if self._plot_image == False: self.plot_stack()
-            else: self.plot_image()
-
+            if self._plot_image == False:
+                self.plot_stack()
+            else:
+                self.plot_image()
+    
     def clear_plot(self):
         self.canvas.ax.clear()
+        # self.canvas.fig.clear()
+        # self.canvas.ax = self.canvas.fig.add_subplot(111)
 
     def plot_1d(self):
         self.canvas.ax.plot(self.xdata, self.ydata)
@@ -102,6 +110,9 @@ class DataPlotter(QWidget):
         self.canvas.draw_idle()
 
     def plot_image(self):
-        self.canvas.ax.imshow(np.vstack(self.xdata, self.ydata.T).T)
+        self.canvas.ax.imshow(np.vstack((self.xdata, self.ydata)), 
+                    vmin=self.ydata.min(), vmax=self.ydata.max(),
+                    aspect="auto")
+        self.canvas.ax.yaxis.set_major_locator(tk.MultipleLocator(self.ydata.shape[0]/10))
         self.canvas.draw_idle()
             

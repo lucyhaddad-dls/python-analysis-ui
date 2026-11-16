@@ -1,12 +1,13 @@
 # obj for storing info on the stack.
 from xas_toolbox.io import XasMeasurement, read_data
-from .__xas_toolbox import align_stack
 from typing import Literal
 from pathlib import Path
 import logging
 
 from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol, shift_to_iref
 import numpy as np
+
+from xas_toolbox.xas.alignment import align_stack
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +59,12 @@ class DataHolder:
             self._mode = value
             if value != "reference":
                 self.data.mode = self._mode
-            else: self.data.mu = self.data.refData.murefer
+                if value == "transmission":
+                    self.data.mu = self.data.transData.mutrans
+                if value == "fluorescence":
+                    self.data.mu = self.data.fluorData.mufluor
+            else:
+                self.data.mu = self.data.refData.murefer
         else:
             raise AttributeError(f"Mode not available (choose from {available})")
 
@@ -143,8 +149,14 @@ class DataHolder:
         For data with many-dim x and y, interpolate and stack
         datasets so that the same energy axis can be used.
         """
-        # am using this until the old routine is added:
-        self.data = align_stack(self.data)
+        data = align_stack(self.data)
+        data.auxData.energy = data.energy
+        if self.mode == "fluorescence":
+            data.fluorData.mufluor = data.mu
+        if self.mode == "transmission":
+            data.transData.mutrans = data.mu
+
+        self.data = data
 
     def check_available_datasets(self, 
         dset_name:Literal["transmission", "fluorescence", "reference",
@@ -159,7 +171,7 @@ class DataHolder:
                 if dset_name == "auxillary":
                     data = self.data.auxData
                 if data is not None:
-                    available = [(d, data._get_value(d).shape) for d in dir(data) if d[0] != "_" and
+                    available = [(d, getattr(data, d).shape) for d in dir(data) if d[0] != "_" and
                             data._get_value(d) is not None]
                 return available
             else:

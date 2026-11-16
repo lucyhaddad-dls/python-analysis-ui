@@ -22,7 +22,8 @@ class ShiftDialog(QDialog):
             tmp = [round(s, 5) for s in shifts]
             tmp = [f"{str(s)}, " for s in tmp]
 
-        layout.addWidget(QLabel(f"Shift Data by Calculated Values? ({tmp} eV)"))
+        # layout.addWidget(QLabel(f"Shift Data by Calculated Values? ({tmp} eV)"))
+        layout.addWidget(QLabel(f"Shift Data by Calculated Values?"))
         layout.addWidget(button_box)
         self.setLayout(layout)
     
@@ -31,7 +32,7 @@ class RefAnalysisWidget(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
         super().__init__()
         self.setGeometry(500, 100, 600, 600)
-
+        self.parent = parent
         self.data_holder = data_holder
         self.xdata = self.data_holder.data.energy
         self.ydata = self.data_holder.data.refData.murefer
@@ -223,6 +224,8 @@ class RefAnalysisWidget(QWidget):
         if self.mode == "multi" or self.mode == "stack":
             self.Eshifts = np.array(e0_pred) - np.array(e0_calc)
 
+        self.data_holder.data.meta.energy_shift = self.Eshifts
+
         self.plot_e0_data(e0_calc, e0_pred)
 
     def on_shift_data(self):
@@ -235,3 +238,4 @@ class RefAnalysisWidget(QWidget):
             self.del_e0_plot.ax.cla()
             self.plot_xy_data()
             self.get_e0_shifts()
+            self.parent.update_view()

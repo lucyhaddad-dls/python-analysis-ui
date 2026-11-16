@@ -2,6 +2,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout,
                                QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
 from .reference_analysis_component import RefAnalysisWidget
+from .stack_data_popup import StackDialog
 
 class PreprocessOptions(QWidget):
     def __init__(self, parent=None):
@@ -27,6 +28,7 @@ class PreprocessOptions(QWidget):
         label = QLabel("Stack to One Energy Axis")
         self.stack_button = QPushButton("Run")
         self.stack_button.setDisabled(True)
+        self.stack_button.clicked.connect(self.on_stack_data)
         [hlayout.addWidget(w) for w in [label, self.stack_button]]
         layout.addLayout(hlayout)
 
@@ -84,5 +86,12 @@ class PreprocessOptions(QWidget):
             self.stack_button.setDisabled(True)
 
     def on_ref_analysis(self):
-        self.window = RefAnalysisWidget(self.parent.data_holder, self)
+        self.window = RefAnalysisWidget(self.parent.data_holder, self,)
         self.window.show()
+
+    def on_stack_data(self):
+        self.window = StackDialog(self.parent.data_holder, self)
+        self.window.show()
+
+    def update_view(self):
+        self.parent.update_mode()
