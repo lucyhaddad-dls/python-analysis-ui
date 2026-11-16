@@ -5,7 +5,7 @@ from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataV
 from python_analysis_ui.components.set_mode_component import SetModeWidget
 from python_analysis_ui.components.basic_plot import DataPlotter
 from python_analysis_ui.components.preprocess_options_buttons import PreprocessOptions
-
+from python_analysis_ui.components.roi_plot import RoiPlot
 # from python_analysis_ui.components.full_dataset_viewer import FullDatasetView
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder):
@@ -31,7 +31,8 @@ class MainTab(QWidget):
         self.file_reader.setMaximumHeight(100)
         self.mode_select.setMaximumHeight(100)
 
-        self.plot = DataPlotter(self.data_holder, self)
+        self.plot = RoiPlot(self.data_holder, self)
+        # self.plot = DataPlotter(self.data_holder, self)
         self.pre_data_view = PreprocessDataViewer(self)
         self.pre_data_view.setMaximumHeight(250)
 
