@@ -100,7 +100,18 @@ def compare_e0s(x: np.ndarray, y: np.ndarray, symbol: str | None = None, edge: s
     else:
         raise ValueError("Not able to find e0 for dataset.")    
 
-
+# alighment (old)
+def shift_to_iref(energy:np.ndarray, del_e:float|np.ndarray)->np.ndarray:
+    """
+    Shift energy array by vector given from *get_iref_shift()*.
+    """
+    en_out = np.empty_like(energy)
+    if len(energy.shape) != 1:
+        for m in range(energy.shape[0]):
+            en_out[m,:] = energy[m,:] + del_e[m]
+    else:
+        en_out = energy + del_e
+    return en_out
 # cropping
 
 def crop_xy(

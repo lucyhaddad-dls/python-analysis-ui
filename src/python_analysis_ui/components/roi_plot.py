@@ -6,6 +6,7 @@ from python_analysis_ui.utils.plotting import MplCanvas
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode
 from .CheckableComboBox import CheckableComboBox
 import numpy as np
+from matplotlib.widgets import RectangleSelector
 from matplotlib import ticker as tk
 
 class RoiPlot(QWidget):
@@ -31,6 +32,7 @@ class RoiPlot(QWidget):
         [self.stacked.addWidget(w) for w in self.plots]
 
         self.xcombo = CheckableComboBox(mode="Radio")
+        self.xcombo.setDisabled(True)
         layout.addWidget(self.xcombo)
         self.setLayout(layout)
 
@@ -42,10 +44,12 @@ class RoiPlot(QWidget):
             if mode == "single":
                 self.stacked.setCurrentIndex(0)
                 self.currentIndex = 0
+                self.xcombo.setDisabled(False)
             else:
                 self.plots[1].mode = mode
                 self.stacked.setCurrentIndex(1)
                 self.currentIndex = 1
+                self.xcombo.setDisabled(True)
             
     def on_xdata_change(self):
         xlabel = self.xcombo.getCheckedItems()
@@ -124,7 +128,23 @@ class PlotNd(QWidget):
         self.line_plot = MplCanvas(self)
         self.img_plot = MplCanvas(self)
         [layout.addWidget(w) for w in [self.img_plot, self.line_plot]]
+
+        self.roi_select = RectangleSelector(ax=self.img_plot.ax, onselect= self.on_roi_select,
+                                        useblit=True, minspanx=1, minspany=1, spancoords="data",
+                                        interactive=True, props={"edgecolor":"red", "alpha":0.2, "fill":False})
+
         self.setLayout(layout)
+
+    def on_roi_select(self, eclick, erelease):
+        y1, x1 = int(eclick.xdata), int(eclick.ydata)
+        y2, x2 = int(erelease.xdata), int(erelease.ydata)
+
+        if self.mode == "stack":
+            xdata = self.xdata[x1:x2]
+        else:
+            xdata = self.xdata[y1:y2, x1:x2]
+        ydata = self.ydata[y1:y2,x1:x2]
+        self.plot_line_data(xdata, ydata)
 
     def clear_plot(self):
         self.line_plot.ax.clear()
@@ -140,16 +160,30 @@ class PlotNd(QWidget):
         if self.xdata is None or self.ydata is None:
             return
 
-        self.img_plot.ax.imshow(np.vstack((self.xdata, self.ydata)),
+        self.img_plot.ax.imshow(np.vstack((self.xdata, self.ydata)).T,
                                         vmin=self.ydata.min(), vmax=self.ydata.max(),
                                         aspect = "auto")
-        self.img_plot.ax.yaxis.set_major_locator(tk.MultipleLocator(self.ydata.shape[0]/10))
+        
 
         if self.mode == "stack":
             self.line_plot.ax.plot(self.xdata, self.ydata.T)
         if self.mode == "multi":
+
             for i in range(self.xdata.shape[0]):
                 self.line_plot.ax.plot(self.xdata[i,:], self.ydata[i,:])
 
+
         self.line_plot.draw_idle()
         self.img_plot.draw_idle()
+
+    def plot_line_data(self, xdata, ydata):
+        self.line_plot.ax.clear()
+        if xdata is None or ydata is None: return
+
+        if self.mode == "stack":
+            self.line_plot.ax.plot(xdata, ydata.T)
+        if self.mode == "multi":
+            for i in range(xdata.shape[0]):
+                self.line_plot.ax.plot(xdata[i,:], ydata[i,:])
+
+        self.line_plot.draw_idle()
