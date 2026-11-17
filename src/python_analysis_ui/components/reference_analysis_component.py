@@ -2,7 +2,7 @@
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QLineEdit, QDialog, QDialogButtonBox)
 from python_analysis_ui.utils.plotting import MplCanvas
-from python_analysis_ui.utils.__xas_toolbox import compare_e0s
+from xas_toolbox.xas.edges.find_e0 import compare_e0s
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode, guess_edge_meta
 import numpy as np
 
@@ -21,8 +21,7 @@ class ShiftDialog(QDialog):
         else:
             tmp = [round(s, 5) for s in shifts]
             tmp = [f"{str(s)}, " for s in tmp]
-
-        # layout.addWidget(QLabel(f"Shift Data by Calculated Values? ({tmp} eV)"))
+            
         layout.addWidget(QLabel(f"Shift Data by Calculated Values?"))
         layout.addWidget(button_box)
         self.setLayout(layout)

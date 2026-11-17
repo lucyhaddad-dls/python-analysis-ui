@@ -4,8 +4,8 @@ from typing import Literal
 from pathlib import Path
 import logging
 
-from python_analysis_ui.utils.__xas_toolbox import get_edge_symbol, shift_to_iref
-
+from xas_toolbox.xas.edges.find_e0 import get_edge_symbol
+from xas_toolbox.xas.alignment.align_stack import shift_to_iref
 
 from larch.xafs import rebin_xafs
 from larch import Group

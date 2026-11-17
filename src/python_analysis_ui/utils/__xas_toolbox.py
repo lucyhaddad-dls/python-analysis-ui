@@ -8,111 +8,11 @@ Data processing required to be ran fitting is done.
 
 import numpy as np
 from xas_toolbox.utils.maths.interpolate import interpolate_with_bounds
-from xas_toolbox.utils.maths.interpolate import interpolate_data
-from xas_toolbox.xas.edges import calc_e0
-from xraydb import guess_edge
-from xas_toolbox.utils.xray import _edges
-from xraylib import EdgeEnergy, SymbolToAtomicNumber
-from xas_toolbox.io import XasMeasurement
 import logging
 
 
 logger = logging.getLogger(__name__)
 
-# edge meta guesses:
-
-def get_edge_symbol(x:np.ndarray, y:np.ndarray, symbol:str=None)-> str|list[str]:
-    if symbol is not None:
-        out = edge_from_symbol_wrapper(x, y, symbol)
-    else:
-        if x.ndim == 1:
-            e0, idx, no = calc_e0(x, y)
-            if isinstance(e0, list):
-                out = guess_edge(e0[0])
-            else: out = guess_edge(e0)
-        else:
-            out = []
-            for i in range(x.shape[0]):
-                e0, idx, no = calc_e0(x[i,:], y[i,:])
-                if isinstance(e0, list):
-                    out.append(guess_edge(e0[0]))
-                else:
-                    out.append(guess_edge(e0))
-    return out
-        
-def edge_from_symbol(x: np.ndarray, y: np.ndarray, symbol: str) -> str:
-    """
-    Get absorption edge label for a sample with unkown edge but
-    known absorbing atom.
-
-    Args:
-        x (np.ndarray): (1d) Array of energy values.
-        y (np.ndarray): (1d) Array of absorption values.
-        symbol (str): Absorbing atom label.
-
-    Returns:
-        edge (str): Absorption edge label.
-    """
-    Z = SymbolToAtomicNumber(symbol)  # noqa: N806
-    e0, ec, eno = calc_e0(x, y)
-    e0s = np.array([EdgeEnergy(Z, i) for i in range(len(_edges[:5]))])
-    diffs = np.abs(e0s - e0[0])
-    edge = _edges[np.where(diffs == diffs.min())[0][0]]
-    return edge
-
-def edge_from_symbol_wrapper(x:np.ndarray, y:np.ndarray, symbol:str)->str|list[str]:
-    if x.ndim > 1:
-        for i in range(x.shape[0]):
-            edge = edge_from_symbol(x[i,:], y[i,:], symbol=symbol)
-    else:
-        edge = edge_from_symbol(x, y, symbol)
-        edge = list(set(edge))
-        if len(edge) == 1:
-            edge = edge[0]
-    return edge
-
-def compare_e0s(x: np.ndarray, y: np.ndarray, symbol: str | None = None, edge: str | None = None):
-    """
-    Get a tabulated e0 value from either sample metadata for absorbing atom + edge
-    or guess these values.
-
-    Arguments:
-        x (np.ndarray): (1d) Array of energy values.
-        y (np.ndarray): (1d) Array of absorption values.
-        symbol (str | None, Optional): Absorbing atom (set to `None` if not known).
-        edge (str | None, Optional): Absorbing edge (set to `None` if not known).
-
-    Returns:
-        tuple (tuple): Tuple containing:
-            e0_pred (float): Tabulated e0 from given/prediced `symbol` and `edge`.
-            e0_calc (float): Calcuated e0 from `x` and `y`.
-    """
-    e0_calc, idx, no = calc_e0(x, y)
-    e0_calc = e0_calc[0]
-    if edge is None:
-        symbol, edge = guess_edge(e0_calc)
-    else:
-        edge = edge_from_symbol_wrapper(x, y, symbol)
-
-    e0_pred = EdgeEnergy(SymbolToAtomicNumber(symbol), _edges.index(edge.upper()))*1e3
-    if e0_calc is not None:
-        return e0_pred, e0_calc
-    else:
-        raise ValueError("Not able to find e0 for dataset.")    
-
-# alighment (old)
-def shift_to_iref(energy:np.ndarray, del_e:float|np.ndarray)->np.ndarray:
-    """
-    Shift energy array by vector given from *get_iref_shift()*.
-    """
-    en_out = np.empty_like(energy)
-    if len(energy.shape) != 1:
-        for m in range(energy.shape[0]):
-            en_out[m,:] = energy[m,:] + del_e[m]
-    else:
-        en_out = energy + del_e
-    return en_out
-# cropping
 
 def crop_xy(
     x,

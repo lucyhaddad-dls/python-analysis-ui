@@ -86,7 +86,7 @@ class PreEdgeParams(QWidget):
         
         layout_00 = QHBoxLayout()
         layout_00.addWidget(QLabel("Pre Edge/Normalisation"))
-        pixmapi = getattr(QStyle, "SP_TitleBarShadeButton")
+        pixmapi = getattr(QStyle, "SP_TitleBarUnshadeButton")
         self.view_button = QPushButton( icon=self.style().standardIcon(pixmapi),
         flat=True)
         self.view_button.clicked.connect(self.change_current_view)
@@ -104,11 +104,11 @@ class PreEdgeParams(QWidget):
     def change_current_view(self):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
-            pixmapi = getattr(QStyle, "SP_TitleBarUnshadeButton")
+            pixmapi = getattr(QStyle, "SP_TitleBarShadeButton")
             self.view_button.setIcon(self.style().standardIcon(pixmapi))
         else:
             self.stackview.setCurrentIndex(0)
-            pixmapi = getattr(QStyle, "SP_TitleBarShadeButton")
+            pixmapi = getattr(QStyle, "SP_TitleBarUnshadeButton")
             self.view_button.setIcon(self.style().standardIcon(pixmapi))
 
     def refresh_view(self):
