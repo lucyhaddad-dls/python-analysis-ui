@@ -36,7 +36,7 @@ class PreEdgePlot(QWidget):
         self.plots[self.stacked.currentIndex()].plot_data()
 
         save_button = QPushButton("Accept Current Data")
-        
+
         close_button = QPushButton("Close and Edit")
         close_button.clicked.connect(self.close)
         b_layout = QHBoxLayout()
@@ -63,18 +63,29 @@ class Plot1d(QWidget):
         self.setLayout(layout)
 
     def clear_plot(self):
-        self.line_plot.ax.clear()
+        self.line_plot.fig.clear()
 
     def plot_data(self):
         self.clear_plot()
+    
         if self.data is not None:
+            subfigs = self.line_plot.fig.subfigures(1, 2, wspace=0.07, hspace=0.07,
+                                                     width_ratios=[1.5, 1])
+            ax = subfigs[0].subplots(1)
+            ax1 = subfigs[1].subplots(2, 1)
+
             x = self.data["x"]; y = self.data["y"]
             pre = self.data["pre"]; post = self.data["post"]
-            self.line_plot.ax.plot(x, y, label="$\mu(E)$")
-            self.line_plot.ax.plot(x, pre, label="\mu_{pre}(E)")
-            self.line_plot.ax.plot(x, post, label="\mu_{post}(E)")
-            self.line_plot.ax.set_title(f"Pre Edge, Step = {self.data['step']}")
-            self.line_plot.ax.legend()
+            ax.plot(x, y, label="$\mu(E)$")
+            ax.plot(x, pre, "--", label="$\mu_{pre}(E)$")
+            ax.plot(x, post, "--", label="$\mu_{post}(E)$")
+            ax.set_title(f"Calculated Edge-Step = {round(self.data['step'], 3)}")
+            ax.legend()
+
+            ax1[0].set_title("$\mu_{norm}(E)$")
+            ax1[0].plot(x, self.data["norm"])
+            ax1[1].set_title("$\mu_{flat}(E)$")
+            ax1[1].plot(x, self.data["flat"])
 
         self.line_plot.draw_idle()
 
