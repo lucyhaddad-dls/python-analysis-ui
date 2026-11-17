@@ -11,24 +11,21 @@ class ProcessingOptions(QWidget):
         layout.addWidget(QLabel("Processing Options"))
 
         vlayout = QVBoxLayout()
-        hlayout = QHBoxLayout()
 
-        pre_edge_params = PreEdgeParams(self)
+        pre_edge_params = PreEdgeParams(self.parent.data_holder, self)
         vlayout.addWidget(pre_edge_params)
         layout.addLayout(vlayout)
 
-        hlayout = QHBoxLayout()
-        label = QLabel("Crop Dataset")
-        crop_button = QPushButton("Run")
-        crop_button.setDisabled(True)
-        [hlayout.addWidget(w) for w in [label, crop_button]]
-        layout.addLayout(hlayout)
+        self.widgets = [pre_edge_params,]
 
-        self.all_buttons = [crop_button]
+        # hlayout = QHBoxLayout()
+        # label = QLabel("Crop Dataset")
+        # crop_button = QPushButton("Run")
+        # crop_button.setDisabled(True)
+        # [hlayout.addWidget(w) for w in [label, crop_button]]
+        # layout.addLayout(hlayout)
+
+        # self.all_buttons = [crop_button]
 
     def refresh_view(self):
-        data_holder = self.parent.data_holder
-        if hasattr(data_holder, "data"):
-            [button.setDisabled(False) for button in self.all_buttons]
-        else:
-            [button.setDisabled(True) for button in self.all_buttons]
+        [w.refresh_view() for w in self.widgets]
