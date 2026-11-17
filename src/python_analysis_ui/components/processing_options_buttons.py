@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout, 
                                QPushButton,)
-
+from .pre_edge_params import PreEdgeParams
 class ProcessingOptions(QWidget):
     def __init__(self, parent=None):
         super().__init__()
@@ -10,12 +10,12 @@ class ProcessingOptions(QWidget):
         self.setLayout(layout)
         layout.addWidget(QLabel("Processing Options"))
 
+        vlayout = QVBoxLayout()
         hlayout = QHBoxLayout()
-        label = QLabel("Normalisation/Pre-edge")
-        norm_button = QPushButton("Run")
-        norm_button.setDisabled(True)
-        [hlayout.addWidget(w) for w in [label, norm_button]]
-        layout.addLayout(hlayout)
+
+        pre_edge_params = PreEdgeParams(self)
+        vlayout.addWidget(pre_edge_params)
+        layout.addLayout(vlayout)
 
         hlayout = QHBoxLayout()
         label = QLabel("Crop Dataset")
@@ -24,7 +24,7 @@ class ProcessingOptions(QWidget):
         [hlayout.addWidget(w) for w in [label, crop_button]]
         layout.addLayout(hlayout)
 
-        self.all_buttons = [norm_button, crop_button]
+        self.all_buttons = [crop_button]
 
     def refresh_view(self):
         data_holder = self.parent.data_holder
