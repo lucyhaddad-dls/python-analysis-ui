@@ -1,9 +1,58 @@
 
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, 
                                QComboBox, QPushButton, QLabel,
-                               QStackedWidget, QStyle, )
+                               QStackedWidget, QStyle, QDialog,
+                               QDialogButtonBox, QTextEdit)
 from python_analysis_ui.utils.data import DataHolder
 from .empty_widget import EmptyWidget
+
+class EnergyCropDialog(QDialog):
+    def __init__(self, data_holder:DataHolder, parent=None):
+        super().__init__()
+        self.setGeometry(300, 500, 500, 80)
+        self.setWindowTitle("Crop by Energy")
+        self.parent = parent
+        self.data_holder = data_holder
+
+        layout = QVBoxLayout()
+        self.setLayout(layout)
+        layout.addWidget(QLabel("Crop by Energy"))
+
+        minmaxlayout = QHBoxLayout()
+
+        minE = round(self.data_holder.data.energy.min(), 3)
+        maxE = round(self.data_holder.data.energy.max(), 3)
+        tmp_layout = QHBoxLayout()
+        tmp_layout.addWidget(QLabel("Min. Energy"))
+        min_comp = QTextEdit(str(minE))
+        min_comp.setMaximumHeight(20)
+        tmp_layout.addWidget(min_comp)
+        minmaxlayout.addLayout(tmp_layout)
+
+        tmp_layout = QHBoxLayout()
+        tmp_layout.addWidget(QLabel("Max. Energy"))
+        max_comp = QTextEdit(str(maxE))
+        max_comp.setMaximumHeight(20)
+        tmp_layout.addWidget(max_comp)
+        minmaxlayout.addLayout(tmp_layout)
+
+        layout.addLayout(minmaxlayout)
+
+        self.range_widgets = [min_comp, max_comp]
+
+        button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
+        buttons = QDialogButtonBox(button)
+        buttons.rejected.connect(self.reject)
+        buttons.accepted.connect(self._accept)
+        layout.addWidget(buttons)
+        
+    def _accept(self):
+        minE = float(self.range_widgets[0].toPlainText())
+        maxE = float(self.range_widgets[1].toPlainText())
+        print("crop between ", minE, maxE)
+        self.accept()
+
+
 
 class CropViewWidget(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
@@ -12,18 +61,25 @@ class CropViewWidget(QWidget):
 
         layout = QHBoxLayout()
         self.setLayout(layout)
-        combo = QComboBox()
-        combo.addItems(["Crop to Energy Values", "Crop by Plot"])
-        layout.addWidget(combo)
+        self.combo = QComboBox()
+        self.combo.addItems(["Crop to Energy Values", "Crop by Plot"])
+        # have a "remove scans" option?
+        layout.addWidget(self.combo)
         self.button = QPushButton("Crop")
         self.button.setDisabled(True)
         layout.addWidget(self.button)
+        self.button.clicked.connect(self.on_button_press)
 
     def refresh_view(self):
         if hasattr(self.data_holder, "data") and self.data_holder.data is not None:
             self.button.setDisabled(False)
         else:
             self.button.setDisabled(True)
+
+    def on_button_press(self):
+        if "Energy Values" in self.combo.currentText():
+            self.win = EnergyCropDialog(self.data_holder, self)
+            self.win.show()
 
 class CropView(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
