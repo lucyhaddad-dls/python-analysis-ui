@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QDialog, 
                                QDialogButtonBox, QLabel)
 from .CheckableComboBox import CheckableComboBox
+from PySide6.QtCore import Qt
 
 
 class SetModeWidget(QWidget):
@@ -26,6 +27,13 @@ class SetModeWidget(QWidget):
             self.button.setDisabled(False)
             available = self.parent.data_holder.available_measurements
             self.combo.addItems([a[0] for a in available if a[0] != "reference"])
+            if hasattr(self.parent.data_holder.data, "mode"):
+                _text = self.parent.data_holder.data.mode
+                for row in range(self.combo.model().rowCount()):
+                    if self.combo.model().item(row).text() == _text:
+                        self.combo.setCurrentIndex(row)
+                        self.combo.model().item(row).setCheckState(Qt.CheckState.Checked)
+                        break      
         else:
             self.button.setDisabled(True)
       

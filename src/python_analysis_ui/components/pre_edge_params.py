@@ -3,6 +3,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
 from .CheckableComboBox import CheckableComboBox
 from python_analysis_ui.utils.data import DataHolder
 from .pre_edge_plot import PreEdgePlot
+from PySide6.QtCore import Qt
 
 class PreEdgeView(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
@@ -18,6 +19,9 @@ class PreEdgeView(QWidget):
         hlayout.addWidget(QLabel("Pre edge order"))
         pre_combo = CheckableComboBox(mode="Radio")
         pre_combo.addItems(["0", "1", "2", "3"])
+        pre_combo.setCurrentIndex(1)
+        pre_combo.model().item(1).setCheckState(Qt.CheckState.Checked)
+        
         pre_combo.currentIndexChanged.connect(self.on_param_change)
         hlayout.addWidget(pre_combo)
         layout.addLayout(hlayout)
@@ -26,6 +30,8 @@ class PreEdgeView(QWidget):
         hlayout.addWidget(QLabel("Post-edge order"))
         post_combo = CheckableComboBox(mode="Radio")
         post_combo.addItems(["0", "1", "2", "3"])
+        post_combo.setCurrentIndex(2)
+        post_combo.model().item(2).setCheckState(Qt.CheckState.Checked)
         post_combo.currentIndexChanged.connect(self.on_param_change)
         hlayout.addWidget(post_combo)
         layout.addLayout(hlayout)
