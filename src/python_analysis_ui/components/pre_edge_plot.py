@@ -1,10 +1,10 @@
 # plot to show pre-edge bkg + detected edge-jumps for data.
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
+                               QStackedWidget, QPushButton)
 from python_analysis_ui.utils.plotting import MplCanvas
 import numpy as np
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode
 from xas_toolbox.xas.corrections import pre_edge
-from xas_toolbox.xas.edges import calc_e0
 from matplotlib.widgets import RectangleSelector
 
 class PreEdgePlot(QWidget):

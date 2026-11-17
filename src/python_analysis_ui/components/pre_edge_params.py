@@ -1,8 +1,9 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
-                               QPushButton, QStackedWidget, QStyle)
-from .CheckableComboBox import CheckableComboBox
+                               QPushButton, QStackedWidget, QStyle, QComboBox)
+
 from python_analysis_ui.utils.data import DataHolder
 from .pre_edge_plot import PreEdgePlot
+from .empty_widget import EmptyWidget
 from PySide6.QtCore import Qt
 
 class PreEdgeView(QWidget):
@@ -12,15 +13,12 @@ class PreEdgeView(QWidget):
 
         layout = QHBoxLayout()
         self.setLayout(layout)
-        layout_01 = QHBoxLayout()
-        layout.addLayout(layout_01)
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Pre edge order"))
-        pre_combo = CheckableComboBox(mode="Radio")
+        pre_combo = QComboBox()
         pre_combo.addItems(["0", "1", "2", "3"])
         pre_combo.setCurrentIndex(1)
-        pre_combo.model().item(1).setCheckState(Qt.CheckState.Checked)
         
         pre_combo.currentIndexChanged.connect(self.on_param_change)
         hlayout.addWidget(pre_combo)
@@ -28,10 +26,9 @@ class PreEdgeView(QWidget):
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Post-edge order"))
-        post_combo = CheckableComboBox(mode="Radio")
+        post_combo = QComboBox()
         post_combo.addItems(["0", "1", "2", "3"])
         post_combo.setCurrentIndex(2)
-        post_combo.model().item(2).setCheckState(Qt.CheckState.Checked)
         post_combo.currentIndexChanged.connect(self.on_param_change)
         hlayout.addWidget(post_combo)
         layout.addLayout(hlayout)
@@ -43,17 +40,9 @@ class PreEdgeView(QWidget):
         self.run_button.clicked.connect(self.run_pre_edge)
 
     def on_param_change(self):
-        pre_param = self.params[0].getCheckedItems()
-        post_param = self.params[1].getCheckedItems()
+        pre_param = int(self.params[0].currentText())
+        post_param = int(self.params[1].currentText())
 
-        if len(pre_param) >= 1:
-            pre_param = int(pre_param[0].text())
-        else:
-            pre_param = None
-        if len(post_param) >=1:
-            post_param = int(post_param[0].text())
-        else:
-            post_param = None
         return pre_param, post_param
 
     def run_pre_edge(self):
@@ -67,13 +56,6 @@ class PreEdgeView(QWidget):
             self.run_button.setDisabled(False)
         else:
             self.run_button.setDisabled(True)
-
-
-class EmptyView(QWidget):
-    def __init__(self, parent=None):
-        super().__init__()
-        layout = QHBoxLayout()
-        self.setLayout(layout)
     
 
 class PreEdgeParams(QWidget):
@@ -94,7 +76,7 @@ class PreEdgeParams(QWidget):
         layout.addLayout(layout_00)
         layout.addWidget(self.stackview)
 
-        widget_0 = EmptyView(self)
+        widget_0 = EmptyWidget(self)
         widget_1 = PreEdgeView(data_holder, self)
         self.stackview.addWidget(widget_0)
         self.stackview.addWidget(widget_1)
