@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout,
                                QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
 from .reference_analysis_component import RefAnalysisWidget
-from .stack_data_popup import StackDialog
+from ..stack_data_popup import StackDialog
 from python_analysis_ui.utils.data import get_xy_mode
 
 class PreprocessOptions(QWidget):

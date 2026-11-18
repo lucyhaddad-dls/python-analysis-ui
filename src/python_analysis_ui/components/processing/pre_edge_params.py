@@ -1,13 +1,12 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
                                QPushButton, QStackedWidget, QStyle, QComboBox)
 
-from python_analysis_ui.utils.data import DataHolder
-from .pre_edge_plot import PreEdgePlot
-from .empty_widget import EmptyWidget
-from PySide6.QtCore import Qt
+from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
+from python_analysis_ui.components.plotting.pre_edge_plot import PreEdgeWidget
+from ..empty_widget import EmptyWidget
 
 class PreEdgeView(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
         self.data_holder = data_holder
 
@@ -47,7 +46,7 @@ class PreEdgeView(QWidget):
 
     def run_pre_edge(self):
         pre, post = self.on_param_change()
-        self.win = PreEdgePlot(data_holder=self.data_holder, parent=self,
+        self.win = PreEdgeWidget(data_holder=self.data_holder, parent=self,
                                pre_order=pre, post_order=post)
         self.win.show()
 
@@ -59,7 +58,7 @@ class PreEdgeView(QWidget):
     
 
 class PreEdgeParams(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
         self.parent = parent
 
@@ -77,7 +76,7 @@ class PreEdgeParams(QWidget):
         layout.addWidget(self.stackview)
 
         widget_0 = EmptyWidget(self)
-        widget_1 = PreEdgeView(data_holder, self)
+        widget_1 = PreEdgeView(data_holder, proc_data, self)
         self.stackview.addWidget(widget_0)
         self.stackview.addWidget(widget_1)
 
