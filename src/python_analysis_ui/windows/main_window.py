@@ -3,9 +3,9 @@ from python_analysis_ui.components.file_reader import FileReader
 from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
 from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataViewer
 from python_analysis_ui.components.set_mode_component import SetModeWidget
-from python_analysis_ui.components.preprocess_options_buttons import PreprocessOptions
-from python_analysis_ui.components.processing_options_buttons import ProcessingOptions
-from python_analysis_ui.plotting.data_plot import DataPlot
+from python_analysis_ui.components.processing.preprocess_options_buttons import PreprocessOptions
+from python_analysis_ui.components.processing.processing_options_buttons import ProcessingOptions
+from python_analysis_ui.components.plotting.data_plot import DataPlot
 
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder):
@@ -35,6 +35,8 @@ class MainTab(QWidget):
         self.plot = DataPlot(self.data_holder, self)
         self.pre_data_view = PreprocessDataViewer(self)
         self.pre_data_view.setMaximumHeight(250)
+
+        # want to add a proc_data_view too.
 
         self.pre_options = PreprocessOptions(self)
         self.proc_options = ProcessingOptions(self)

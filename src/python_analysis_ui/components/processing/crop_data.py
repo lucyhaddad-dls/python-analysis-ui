@@ -4,9 +4,9 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QStackedWidget, QStyle, QDialog,
                                QDialogButtonBox, QTextEdit)
 from python_analysis_ui.utils.data import DataHolder, ProcDataHolder, make_new_spectrum
-from .empty_widget import EmptyWidget
+from ..empty_widget import EmptyWidget
 from python_analysis_ui.utils.__xas_toolbox import crop_xy # hack for now.
-from .save_data_dialog import NameSampleDialog
+from ..save_data_dialog import NameSampleDialog
 
 class EnergyCropDialog(QDialog):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):

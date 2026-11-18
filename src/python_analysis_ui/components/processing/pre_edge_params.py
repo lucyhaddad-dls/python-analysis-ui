@@ -2,8 +2,8 @@ from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
                                QPushButton, QStackedWidget, QStyle, QComboBox)
 
 from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
-from python_analysis_ui.plotting.pre_edge_plot import PreEdgeWidget
-from .empty_widget import EmptyWidget
+from python_analysis_ui.components.plotting.pre_edge_plot import PreEdgeWidget
+from ..empty_widget import EmptyWidget
 
 class PreEdgeView(QWidget):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):

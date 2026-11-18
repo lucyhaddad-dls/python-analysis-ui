@@ -86,7 +86,7 @@ class PreEdgeWidget(QWidget):
         self.plots[self.stackview.currentIndex()].plot_data(self.data)
 
 
-from python_analysis_ui.plotting.mpl_canvas import MplCanvas
+from python_analysis_ui.components.plotting.mpl_canvas import MplCanvas
 
 class PrePlot1d(QWidget):
     def __init__(self):
