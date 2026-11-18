@@ -3,19 +3,21 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QComboBox, QPushButton, QLabel,
                                QStackedWidget, QStyle, QDialog,
                                QDialogButtonBox, QTextEdit)
-from python_analysis_ui.utils.data import DataHolder, ProcDataHolder, make_new_spectrum
+from python_analysis_ui.utils.data import make_new_spectrum
 from ..empty_widget import EmptyWidget
 from python_analysis_ui.utils.__xas_toolbox import crop_xy # hack for now.
 from ..save_data_dialog import NameSampleDialog
 
 class EnergyCropDialog(QDialog):
-    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
+    def __init__(self, parent=None, base=None):
         super().__init__()
         self.setGeometry(300, 500, 500, 80)
         self.setWindowTitle("Crop by Energy")
         self.parent = parent
-        self.data_holder = data_holder
-        self.proc_data = proc_data
+        self.base = base
+        self.data_holder = base.data_holder
+        self.proc_data = base.proc_data
+        self.update_parent_view = base.update_widgets
 
         layout = QVBoxLayout()
         self.setLayout(layout)
@@ -57,7 +59,8 @@ class EnergyCropDialog(QDialog):
                        (minE, maxE),  mode="value")
 
         self.new_measurement = make_new_spectrum(x=x, y=y, original_data=self.data_holder.data)
-        self.window = NameSampleDialog(on_save=self.on_save, parent=self)
+        self.window = NameSampleDialog(on_save=self.on_save, 
+                                       parent=self, update_view=self.update_parent_view)
         self.window.show()
         self.accept()
 
@@ -66,10 +69,12 @@ class EnergyCropDialog(QDialog):
         # print("added: ", self.proc_data.saved_names)
 
 class CropViewWidget(QWidget):
-    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
+    def __init__(self, parent=None, base=None):
         super().__init__()
-        self.data_holder = data_holder
-        self.proc_data = proc_data
+        self.parent = parent
+        self.base = base
+        self.data_holder = base.data_holder
+        self.proc_data = base.proc_data
 
         layout = QHBoxLayout()
         self.setLayout(layout)
@@ -83,20 +88,22 @@ class CropViewWidget(QWidget):
         self.button.clicked.connect(self.on_button_press)
 
     def update_view(self):
-        if hasattr(self.data_holder, "data") and self.data_holder.data is not None:
+        if hasattr(self.data_holder, "data") and \
+        self.data_holder.data is not None:
+            
             self.button.setDisabled(False)
         else:
             self.button.setDisabled(True)
 
     def on_button_press(self):
         if "Energy Values" in self.combo.currentText():
-            self.win = EnergyCropDialog(self.data_holder, self.proc_data, self)
+            self.win = EnergyCropDialog(self, self.base)
             self.win.show()
 
 class CropView(QWidget):
-    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
+    def __init__(self, parent=None, base=None):
         super().__init__()
-        self.data_holder = data_holder
+        self.data_holder = base.data_holder
 
         layout = QVBoxLayout()
         self.setLayout(layout)
@@ -114,10 +121,9 @@ class CropView(QWidget):
         layout.addWidget(self.stackview)
 
         widget0 = EmptyWidget(self)
-        widget1 = CropViewWidget(self.data_holder, proc_data, self)
+        widget1 = CropViewWidget(self, base)
         [self.stackview.addWidget(w) for w in [widget0, widget1]]
         self.setLayout(layout)
-        
 
 
     def change_current_view(self):

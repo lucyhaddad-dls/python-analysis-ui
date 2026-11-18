@@ -3,11 +3,12 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QTextEdit,
 
 
 class NameSampleDialog(QDialog):
-    def __init__(self, on_save, parent):
+    def __init__(self, on_save, parent, update_view):
         super().__init__()
         self.setGeometry(350, 500, 400, 70)
         self.setWindowTitle("Save Processed")
         self.parent = parent
+        self.update_view = update_view
         layout = QVBoxLayout()
         self.setLayout(layout)
         layout.addWidget(QLabel("Name: "))
@@ -24,4 +25,5 @@ class NameSampleDialog(QDialog):
     def _accept(self):
         name = self.text.toPlainText()
         self.on_save(name)
+        self.update_view()
         self.accept()

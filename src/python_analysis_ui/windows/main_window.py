@@ -6,6 +6,7 @@ from python_analysis_ui.components.set_mode_component import SetModeWidget
 from python_analysis_ui.components.processing.preprocess_options_buttons import PreprocessOptions
 from python_analysis_ui.components.processing.processing_options_buttons import ProcessingOptions
 from python_analysis_ui.components.plotting.data_plot import DataPlot
+from python_analysis_ui.components.processed_data_viewer import ProcessedDataViewer
 
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder):
@@ -37,7 +38,7 @@ class MainTab(QWidget):
         self.pre_data_view.setMaximumHeight(250)
 
         # want to add a proc_data_view too.
-
+        self.proc_data_view = ProcessedDataViewer(self)
         self.pre_options = PreprocessOptions(self)
         self.proc_options = ProcessingOptions(self)
 
@@ -55,6 +56,8 @@ class MainTab(QWidget):
         split_layout.addWidget(self.pre_options)
         split_layout.addWidget(self.proc_options)
 
+        split_layout.addWidget(self.proc_data_view) # wip.
+
         layout.addLayout(split_layout)
 
         layout.addWidget(self.plot)
@@ -66,6 +69,7 @@ class MainTab(QWidget):
         self.pre_data_view.update_view()
         self.pre_options.update_view()
         self.proc_options.update_view()
+        self.proc_data_view.update_view()
         self.plot.update_view()
 
     def read_data(self, paths:list[str]|str):

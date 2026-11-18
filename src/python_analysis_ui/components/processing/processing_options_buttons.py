@@ -8,19 +8,18 @@ class ProcessingOptions(QWidget):
         super().__init__()
         self.parent = parent
         
-
         layout = QVBoxLayout()
         self.setLayout(layout)
         layout.addWidget(QLabel("Processing Options"))
 
         vlayout = QVBoxLayout()
 
-        crop_params = CropView(self.parent.data_holder, self.parent.proc_data, self)
+        crop_params = CropView(self, self.parent)
         vlayout.addWidget(crop_params)
 
-        pre_edge_params = PreEdgeParams(self.parent.data_holder, self.parent.proc_data, self)
+        pre_edge_params = PreEdgeParams(self.parent.data_holder, 
+                                        self.parent.proc_data, self)
         vlayout.addWidget(pre_edge_params)
-    
 
         layout.addLayout(vlayout)
 
