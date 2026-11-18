@@ -1,190 +1,207 @@
-# plot to show pre-edge bkg + detected edge-jumps for data.
+
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
-                               QStackedWidget, QPushButton)
-from python_analysis_ui.plotting.mpl_canvas import MplCanvas
+                               QStackedWidget, QPushButton, QComboBox)
 import numpy as np
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode
 from xas_toolbox.xas.corrections import pre_edge
-from matplotlib.widgets import RectangleSelector
 
 
-# change this to use new compnents!
-
-
-class PreEdgePlot(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None,
-                 pre_order:int=None, post_order:int=None):
+class PreEdgeWidget(QWidget):
+    def __init__(self, data_holder:DataHolder, 
+                 parent=None, pre_order:int=None, post_order:int=None):
         super().__init__()
         self.parent = parent
         self.data_holder = data_holder
-        self.mode = get_xy_mode(self.data_holder.data.energy, 
+
+        self.stackview = QStackedWidget(self)
+        layout = QVBoxLayout(); self.setLayout(layout)
+        layout.addWidget(self.stackview)
+
+        plot_1d_widget = PrePlot1d()
+        plot_nd_widget = PrePlotROI()
+        self.stackview.addWidget(plot_1d_widget)
+        self.stackview.addWidget(plot_nd_widget)
+
+        self.plots = [plot_1d_widget, plot_nd_widget]
+
+        self.mode = get_xy_mode(self.data_holder.data.energy,
                                 self.data_holder.data.mu)
+        self._run_pre_edge(pre_order, post_order)
+
+
+        tmp_layout = QHBoxLayout(); layout.addLayout(tmp_layout)
+        _layout = QHBoxLayout(); _layout.addWidget(QLabel("Pre-edge order"))
+        combo_pre = QComboBox(); combo_pre.addItems(["0", "1", "2", "3"])
+        if pre_order is not None:
+            combo_pre.setCurrentText(str(pre_order))
+        _layout.addWidget(combo_pre); tmp_layout.addLayout(_layout)
+        _layout = QHBoxLayout(); _layout.addWidget(QLabel("Post-edge order"))
+        combo_post = QComboBox(); combo_post.addItems(["0", "1", "2", "3"])
+        if post_order is not None:
+            combo_post.setCurrentText(str(post_order))
+        _layout.addWidget(combo_post); tmp_layout.addLayout(_layout)
+
+        self.params = [combo_pre, combo_post]
+        run = QPushButton("Re-run")
+        tmp_layout.addWidget(run)
+        run.clicked.connect(self.run_pre_edge)
+
+
+
+    def _run_pre_edge(self, pre_order:int=None, post_order:int=None):
         if self.mode != "multi":
             norm, flat, step, pre, post = pre_edge(x=self.data_holder.data.energy,
                                                 y=self.data_holder.data.mu, output="Full",
-                                                     pre_order=pre_order, post_order=post_order)
+                                                        pre_order=pre_order, post_order=post_order)
         else:
             norm, flat, step, pre, post = [], [], [], [], []
             for i in range(self.data_holder.data.energy.shape[0]):
                 nrm, flt, stp, pr, pst = pre_edge(x=self.data_holder.data.energy[i,:],
                                                 y=self.data_holder.data.mu[i,:], output="Full",
-                                                     pre_order=pre_order, post_order=post_order)
+                                                        pre_order=pre_order, post_order=post_order)
                 norm.append(nrm); flat.append(flt); step.append(stp); pre.append(pr); post.append(pst)
 
         self.data = {f"{val}": v for val, v in list(zip(["x", "y",
-                                               "step", "pre",
-                                               "post", "norm", "flat"],
-                                               [self.data_holder.data.energy, self.data_holder.data.mu, 
+                                                "step", "pre",
+                                                "post", "norm", "flat"],
+                                                [self.data_holder.data.energy, self.data_holder.data.mu, 
                                                 step, pre, post, norm, flat]))}
+        self.set_plot_type()
 
-        layout = QVBoxLayout()
-        self.stacked = QStackedWidget()
-        layout.addWidget(self.stacked)
-        self.setLayout(layout)
 
-        plot1d = Plot1d(data=self.data)
-        plotnd = PlotNd(data=self.data, mode=self.mode)
-        self.plots = [plot1d, plotnd]
-        [self.stacked.addWidget(p) for p in self.plots]
+    def run_pre_edge(self):
+        pre = int(self.params[0].currentText())
+        post = int(self.params[1].currentText())
+        self._run_pre_edge(pre, post)
+        self.set_plot_type()
 
-        save_button = QPushButton("Accept Current Data")
-
-        close_button = QPushButton("Close and Edit")
-        close_button.clicked.connect(self.close)
-        b_layout = QHBoxLayout()
-        [b_layout.addWidget(b) for b in [save_button, close_button]]
-        layout.addLayout(b_layout)
-
-        self.change_visable_widget()
-
-    def change_visable_widget(self):
-        self.mode = get_xy_mode(self.data["x"], self.data["y"])
+    def set_plot_type(self):
         if self.mode == "single":
-            self.stacked.setCurrentIndex(0)
+            self.stackview.setCurrentIndex(0)
         else:
-            self.stacked.setCurrentIndex(1)
+            self.stackview.setCurrentIndex(1)
 
-        self.plots[self.stacked.currentIndex()].plot_data()
+        self.plots[self.stackview.currentIndex()].plot_data(self.data)
 
 
-class Plot1d(QWidget):
-    def __init__(self, data):
+from python_analysis_ui.plotting.mpl_canvas import MplCanvas
+
+class PrePlot1d(QWidget):
+    def __init__(self):
         super().__init__()
-        self.data = data
         layout = QVBoxLayout()
-        self.line_plot = MplCanvas(self)
-        layout.addWidget(self.line_plot)
         self.setLayout(layout)
 
-    def clear_plot(self):
-        self.line_plot.fig.clear()
+        self.plot = MplCanvas()
+        subfigs = self.plot.fig.subfigures(1, 2, wspace=0.07,
+                        hspace=0.07, width_ratios=[1.5, 1])
+        self.ax = subfigs[0].subplots(1)
+        self.ax1 = subfigs[1].subplots(2, 1)
+        self.ax1[0].set_title("$\mu_{norm}(E)$")
+        self.ax1[1].set_title("$\mu_{flat}(E)$")
 
-    def plot_data(self):
-        self.clear_plot()
-        if self.data is not None:
-            subfigs = self.line_plot.fig.subfigures(1, 2, wspace=0.07, hspace=0.07,
-                                                     width_ratios=[1.5, 1])
-            ax = subfigs[0].subplots(1)
-            ax1 = subfigs[1].subplots(2, 1)
+        layout.addWidget(self.plot)
 
-            x = self.data["x"]; y = self.data["y"]
-            pre = self.data["pre"]; post = self.data["post"]
-            ax.plot(x, y, label="$\mu(E)$")
-            ax.plot(x, pre, "--", label="$\mu_{pre}(E)$")
-            ax.plot(x, post, "--", label="$\mu_{post}(E)$")
-            ax.set_title(f"Calculated Edge-Step = {round(self.data['step'], 3)}")
-            ax.legend()
+    def plot_data(self, data:dict):
 
-            ax1[0].set_title("$\mu_{norm}(E)$")
-            ax1[0].plot(x, self.data["norm"])
-            ax1[1].set_title("$\mu_{flat}(E)$")
-            ax1[1].plot(x, self.data["flat"])
-
-        self.line_plot.draw_idle()
-
-class PlotNd(QWidget):
-    def __init__(self, data, mode=None):
-        super().__init__()
-        self.data = data
-        self.mode = mode
-
-        layout = QHBoxLayout()
-        self.line_plot = MplCanvas(self)
-        self.img_plot = MplCanvas(self)
-        [layout.addWidget(w) for w in [self.img_plot, self.line_plot]]
-
-        self.roi_select = RectangleSelector(ax=self.img_plot.ax, onselect= self.on_roi_select,
-                                        useblit=True, minspanx=1, minspany=1, spancoords="data",
-                                        interactive=True, props={"edgecolor":"red", "alpha":0.2, "fill":False})
-
-        self.setLayout(layout)
-
-    def on_roi_select(self, eclick, erelease):
-        y1, x1 = int(eclick.xdata), int(eclick.ydata)
-        y2, x2 = int(erelease.xdata), int(erelease.ydata)
-
-        if self.mode == "stack":
-            xdata = self.data["x"][x1:x2]
-        else:
-            xdata = self.data["x"][y1:y2, x1:x2]
-
-        ydata = self.data["y"][y1:y2,x1:x2]
-        norm = self.data["norm"][y1:y2,x1:x2]
-        flat = self.data["flat"][y1:y2,x1:x2]
-        pre = self.data["pre"][y1:y2,x1:x2]
-        post = self.data["post"][y1:y2,x1:x2]
-        self.plot_line_data(xdata, ydata, pre, post, norm, flat)
-
-    def clear_plot(self):
-        self.img_plot.ax.clear()
-        self.line_plot.fig.clear()
-
-    def plot_data(self):
-        self.clear_plot()
-        if self.data is None:
-            return
-
-        self.img_plot.ax.imshow(np.vstack((self.data["x"], self.data["y"])).T,
-                                        vmin=self.data["y"].min(), vmax=self.data["y"].max(),
-                                        aspect = "auto")
+        self.plot.fig.clear()
+        subfigs = self.plot.fig.subfigures(1, 2, wspace=0.07,
+                    hspace=0.07, width_ratios=[1.5, 1])
+        self.ax = subfigs[0].subplots(1)
+        self.ax1 = subfigs[1].subplots(2, 1)
+        self.ax1[0].set_title("$\mu_{norm}(E)$")
+        self.ax1[1].set_title("$\mu_{flat}(E)$")
         
+        self.mode = get_xy_mode(data["x"], data["y"])
+        
+        if self.mode == "single":
+            self.plot_single_data(data)
+        else:
+            self.plot_multi_data(data)
+
+        self.ax1[0].set_title("$\mu_{norm}(E)$")
+        self.ax1[1].set_title("$\mu_{flat}(E)$")
+        self.plot.draw_idle()
+
+    def plot_single_data(self, data:dict):
+        self.ax.set_title(f"Calculated Edge-Step = {round(data['step'], 3)}")
+        self.ax.legend()
+        x = data["x"]; y = data["y"]
+        pre = data["pre"]; post = data["post"]
+        flat = data["flat"]; norm = data["norm"]
+
+        self.ax.plot(x, y, label="$\mu(E)$")
+        self.ax.plot(x, pre, "--", label="$\mu_{pre}(E)$")
+        self.ax.plot(x, post, "--", label="$\mu_{post}(E)$")
+
+        self.ax1[0].plot(x, norm)
+        self.ax1[1].plot(x, flat)
+
+    def plot_multi_data(self, data:dict):
+        x = data["x"]; y = data["y"]
+        pre = data["pre"]; post = data["post"]
+        flat = data["flat"]; norm = data["norm"]
 
         if self.mode == "stack":
-            self.line_plot.ax.plot(self.data["x"], self.data["y"].T)
-        if self.mode == "multi":
-            for i in range(self.data["x"].shape[0]):
-                self.line_plot.ax.plot(self.data["x"][i,:], self.data["y"][i,:])
+            line1 = self.ax.plot(x, y.T)
+            line2 = self.ax.plot(x, pre.T, "--")
+            line3 = self.ax.plot(x, post.T, "--")
+            self.ax1[0].plot(x, norm.T)
+            self.ax1[1].plot(x, flat.T)
+        else:
+            for i in range(len(x)):
+                line1 = self.ax.plot(x[i], y[i])
+                line2 = self.ax.plot(x[i], pre[i], "--")
+                line3 = self.ax.plot(x[i], post[i], "--")
+                self.ax1[1].plot(x[i], flat[i])
+                self.ax1[0].plot(x[i], norm[i])
 
-        self.line_plot.draw_idle()
-        self.img_plot.draw_idle()
-
-    def plot_line_data(self, xdata, ydata, pre, post, norm, flat):
-        self.line_plot.fig.clear()
-        subfigs = self.line_plot.fig.subfigures(1, 2, wspace=0.07, hspace=0.07,
-                                                             width_ratios=[1.5, 1])
-        ax = subfigs[0].subplots(1)
-        ax1 = subfigs[1].subplots(2, 1)
-
-        if self.mode == "stack":
-            line1 = ax.plot(xdata, ydata.T)
-            line2 = ax.plot(xdata, pre.T, "--")
-            line3 = ax.plot(xdata, post.T, "--")
-            ax1[0].plot(xdata, norm.T)
-            ax1[1].plot(xdata, flat.T)
-        if self.mode == "multi":
-            for i in range(xdata.shape[0]):
-                line1 = ax.plot(xdata[i,:], ydata[i,:])
-                line2 = ax.plot(xdata[i,:], pre[i,:], "--")
-                line3 = ax.plot(xdata[i,:], post[i,:], "--")
-                ax1[1].plot(xdata[i,:], flat[i,:])
-                ax1[0].plot(xdata[i,:], norm[i,:])
-
-        line1[0].set_label("$\mu(E)$")
+        self.ax.get_lines()[0].set_label("$\mu(E)$")
         line2[0].set_label("$\mu_{pre}(E)$")
         line3[0].set_label("$\mu_{post}(E)$")
+        self.ax.legend()
 
-        ax1[0].set_title("$\mu_{norm}(E)$")
-        ax1[1].set_title("$\mu_{flat}(E)$")
 
-        ax.legend()
-        self.line_plot.draw_idle()
+from .image_plot import RoiCanvas
+
+class PrePlotROI(QWidget):
+    def __init__(self):
+        super().__init__()
+        layout = QHBoxLayout()
+        self.setLayout(layout)
+
+        self.line_plot = PrePlot1d()
+        self.img_plot = RoiCanvas(self, on_roi_change=self.on_roi_change)
+        [layout.addWidget(w) for w in [self.img_plot, self.line_plot]]
+
+    def plot_data(self, data:dict):
+        self.data = data
+        self.mode = get_xy_mode(self.data["x"], self.data["y"])
+        self.img_plot.plot_data(data["x"], data["y"])
+        self.line_plot.plot_data(data)
+
+    def on_roi_change(self, eclick, erelease):
+       
+        x1, y1 = int(eclick.xdata), int(eclick.ydata)
+        x2, y2 = int(erelease.xdata), int(erelease.ydata)
+        
+        if self.mode == "stack":
+            x = self.data["x"][x1:x2]
+            y = self.data["y"][y1:y2, x1:x2]
+            pre = self.data["pre"][y1:y2, x1:x2]
+            post = self.data["post"][y1:y2, x1:x2]
+            norm = self.data["norm"][y1:y2, x1:x2]
+            flat = self.data["flat"][y1:y2, x1:x2]
+                    
+        else:
+            x = [self.data["x"][i][x1:x2] for i in range(y1, y2-1)]
+            y = [self.data["y"][i][x1:x2] for i in range(y1, y2-1)]
+            pre = [self.data["pre"][i][x1:x2] for i in range(y1, y2-1)]
+            post = [self.data["post"][i][x1:x2] for i in range(y1, y2-1)]
+            norm = [self.data["norm"][i][x1:x2] for i in range(y1, y2-1)]
+            flat = [self.data["flat"][i][x1:x2] for i in range(y1, y2-1)]
+        
+        data = {"x":x, "y":y, "pre":pre, "post":post,
+                 "norm":norm, "flat":flat}
+                
+        self.line_plot.plot_data(data)
