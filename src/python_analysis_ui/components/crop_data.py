@@ -50,6 +50,7 @@ class EnergyCropDialog(QDialog):
         minE = float(self.range_widgets[0].toPlainText())
         maxE = float(self.range_widgets[1].toPlainText())
         print("crop between ", minE, maxE)
+        # just crop the principal energy + mu?
         self.accept()
 
 
@@ -70,7 +71,7 @@ class CropViewWidget(QWidget):
         layout.addWidget(self.button)
         self.button.clicked.connect(self.on_button_press)
 
-    def refresh_view(self):
+    def update_view(self):
         if hasattr(self.data_holder, "data") and self.data_holder.data is not None:
             self.button.setDisabled(False)
         else:
@@ -118,5 +119,5 @@ class CropView(QWidget):
             pixmapi = getattr(QStyle, "SP_TitleBarUnshadeButton")
             self.view_button.setIcon(self.style().standardIcon(pixmapi))
 
-    def refresh_view(self):
-        self.stackview.widget(1).refresh_view()
+    def update_view(self):
+        self.stackview.widget(1).update_view()

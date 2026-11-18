@@ -4,8 +4,8 @@ from python_analysis_ui.utils.data import DataHolder
 from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataViewer
 from python_analysis_ui.components.set_mode_component import SetModeWidget
 from python_analysis_ui.components.preprocess_options_buttons import PreprocessOptions
-from python_analysis_ui.components.roi_plot import RoiPlot
 from python_analysis_ui.components.processing_options_buttons import ProcessingOptions
+from python_analysis_ui.plotting.data_plot import DataPlot
 
 class MainWindow(QMainWindow):
     def __init__(self, data_holder:DataHolder):
@@ -31,7 +31,7 @@ class MainTab(QWidget):
         self.file_reader.setMaximumHeight(100)
         self.mode_select.setMaximumHeight(100)
 
-        self.plot = RoiPlot(self.data_holder, self)
+        self.plot = DataPlot(self.data_holder, self)
         self.pre_data_view = PreprocessDataViewer(self)
         self.pre_data_view.setMaximumHeight(250)
 
@@ -58,17 +58,13 @@ class MainTab(QWidget):
 
         self.setLayout(layout)
 
+    def update_widgets(self):
+        self.mode_select.update_view()
+        self.pre_data_view.update_view()
+        self.pre_options.update_view()
+        self.proc_options.update_view()
+        self.plot.update_view()
+
     def read_data(self, paths:list[str]|str):
         self.data_holder.read_data(paths)
-
-        self.mode_select.update_options()
-        self.pre_data_view.update_view()
-        self.pre_options.refresh_view()
-        self.proc_options.refresh_view()
-        self.plot.set_data()
-
-    def update_mode(self):
-        self.pre_data_view.update_view()
-        self.pre_options.refresh_view()
-        self.proc_options.refresh_view()
-        self.plot.set_data()
+        self.update_widgets()

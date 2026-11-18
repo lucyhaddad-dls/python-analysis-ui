@@ -1,7 +1,7 @@
 # use edge analysis methods + have an align option.
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QLineEdit, QDialog, QDialogButtonBox)
-from python_analysis_ui.utils.plotting import MplCanvas
+from python_analysis_ui.plotting.mpl_canvas import MplCanvas
 from xas_toolbox.xas.edges.find_e0 import compare_e0s
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode, guess_edge_meta
 import numpy as np

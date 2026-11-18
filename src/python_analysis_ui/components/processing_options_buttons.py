@@ -25,5 +25,5 @@ class ProcessingOptions(QWidget):
 
         self.widgets = [pre_edge_params, crop_params]
 
-    def refresh_view(self):
-        [w.refresh_view() for w in self.widgets]
+    def update_view(self):
+        [w.update_view() for w in self.widgets]

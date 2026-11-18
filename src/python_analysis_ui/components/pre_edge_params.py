@@ -35,7 +35,7 @@ class PreEdgeView(QWidget):
         self.params = [pre_combo, post_combo]
 
         self.run_button = QPushButton("Run")
-        self.refresh_view()
+        self.update_view()
         layout.addWidget(self.run_button)
         self.run_button.clicked.connect(self.run_pre_edge)
 
@@ -51,7 +51,7 @@ class PreEdgeView(QWidget):
                                pre_order=pre, post_order=post)
         self.win.show()
 
-    def refresh_view(self):
+    def update_view(self):
         if hasattr(self.data_holder, "data") and self.data_holder.data is not None:
             self.run_button.setDisabled(False)
         else:
@@ -93,5 +93,5 @@ class PreEdgeParams(QWidget):
             pixmapi = getattr(QStyle, "SP_TitleBarUnshadeButton")
             self.view_button.setIcon(self.style().standardIcon(pixmapi))
 
-    def refresh_view(self):
-        self.stackview.widget(1).refresh_view()
+    def update_view(self):
+        self.stackview.widget(1).update_view()

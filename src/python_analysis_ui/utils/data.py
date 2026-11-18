@@ -202,13 +202,20 @@ class DataHolder:
         self.data.auxData.energy = new
 
 def get_xy_mode(x:np.ndarray, y:np.ndarray)->Literal["multi", "stack", "single"]:
-    if x.ndim > 1:
-        mode = "multi"
-    else:
-        if y.ndim > 1:
-            mode = "stack"
+    if isinstance(x, np.ndarray):
+        if x.ndim > 1:
+            mode = "multi"
         else:
-            mode = "single"
+            if y.ndim > 1:
+                mode = "stack"
+            else:
+                mode = "single"
+    elif isinstance(x, list):
+        if len(x) == 1:
+            x = np.array(x)
+            mode = get_xy_mode(x, y)
+        else:
+            mode = "multi"
     return mode
 
 def guess_edge_meta(x:np.ndarray, y:np.ndarray, symbol:str|None)-> tuple[str|list[str], str|list[str],bool]:
