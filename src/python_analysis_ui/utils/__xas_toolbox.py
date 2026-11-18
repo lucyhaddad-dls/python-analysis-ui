@@ -9,10 +9,30 @@ Data processing required to be ran fitting is done.
 import numpy as np
 from xas_toolbox.utils.maths.interpolate import interpolate_with_bounds
 import logging
+from xas_toolbox.utils.typing import _Array1dFloat, _ArrayNdFloat
 
 
 logger = logging.getLogger(__name__)
 
+def shift_to_iref(
+    x: _Array1dFloat | _ArrayNdFloat | list[_Array1dFloat], delta_e: float | np.ndarray
+) -> _Array1dFloat | _ArrayNdFloat | list[_Array1dFloat]:
+    """
+    Shift `x` array/list of arrays by `delta_e` values.
+    """
+    if isinstance(x, np.ndarray):
+        out: _Array1dFloat | _ArrayNdFloat = np.empty_like(x)
+        if x.ndim == 1:
+            out = x + delta_e
+        else:
+            for m in range(x.shape[0]):
+                out[m, :] = x[m, :] + delta_e[m]  # type: ignore
+        return out
+    else:
+        out2: list[_Array1dFloat] = []
+        for i in range(len(x)):
+            out2.append(x[i] + delta_e[i])  # type: ignore
+        return out2
 
 def crop_xy(
     x,

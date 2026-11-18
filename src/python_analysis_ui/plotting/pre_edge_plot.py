@@ -7,6 +7,10 @@ from python_analysis_ui.utils.data import DataHolder, get_xy_mode
 from xas_toolbox.xas.corrections import pre_edge
 from matplotlib.widgets import RectangleSelector
 
+
+# change this to use new compnents!
+
+
 class PreEdgePlot(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None,
                  pre_order:int=None, post_order:int=None):

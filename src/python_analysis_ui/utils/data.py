@@ -5,7 +5,10 @@ from pathlib import Path
 import logging
 
 from xas_toolbox.xas.edges.find_e0 import get_edge_symbol
-from xas_toolbox.xas.alignment.align_stack import shift_to_iref
+
+# uv downloading the wrong release? so using shift_to_iref here.
+# from xas_toolbox.xas.alignment.align_stack import shift_to_iref
+from .__xas_toolbox import shift_to_iref
 
 from larch.xafs import rebin_xafs
 from larch import Group
