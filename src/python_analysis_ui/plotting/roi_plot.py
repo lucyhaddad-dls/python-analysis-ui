@@ -1,9 +1,8 @@
 
 from PySide6.QtWidgets import (QWidget, QHBoxLayout)
-import numpy as np
-from python_analysis_ui.utils.data import DataHolder, get_edge_symbol
-from .image_plot import ImgCanvas
+from python_analysis_ui.utils.data import DataHolder
 from .line_plot import LineCanvas
+from .image_plot import RoiCanvas
 
 class RoiPlot(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
@@ -17,8 +16,7 @@ class RoiPlot(QWidget):
         self.setLayout(layout)
 
         line_plot = LineCanvas(self)
-        img_plot = ImgCanvas(self, use_roi=True, 
-                             on_roi_change=self.on_roi_change)
+        img_plot = RoiCanvas(self, on_roi_change=self.on_roi_change)
 
         self.plots = [img_plot, line_plot]
         [layout.addWidget(w) for w in self.plots]
@@ -33,8 +31,19 @@ class RoiPlot(QWidget):
         [plot.plot_data(x, y) for plot in self.plots]
             
 
-    def on_roi_change(self, x:np.ndarray|list[np.ndarray],
-                      y:np.ndarray|list[np.ndarray]):
+    def on_roi_change(self, eclick, erelease):
+        mode = self.plots[0].mode
+        x = self.plots[0].x; y = self.plots[0].y
+        x1, y1 = int(eclick.xdata), int(eclick.ydata)
+        x2, y2 = int(erelease.xdata), int(erelease.ydata)
+
+        if mode == "stack":
+            x = x[x1:x2]
+            y = y[y1:y2, x1:x2]
+            
+        else:
+            x = [x[i][x1:x2] for i in range(y1, y2-1)]
+            y = [y[i][x1:x2] for i in range(y1, y2-1)]
         
         self.plots[1].clear_plot()
         self.plots[1].plot_data(x, y)

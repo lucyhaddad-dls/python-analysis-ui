@@ -46,6 +46,8 @@ class PreEdgeWidget(QWidget):
         tmp_layout.addWidget(run)
         run.clicked.connect(self.run_pre_edge)
 
+        save = QPushButton("Save Data (Does nothing currently)")
+        tmp_layout.addWidget(save)
 
 
     def _run_pre_edge(self, pre_order:int=None, post_order:int=None):
