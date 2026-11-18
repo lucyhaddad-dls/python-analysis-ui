@@ -9,7 +9,8 @@ Data processing required to be ran fitting is done.
 import numpy as np
 from xas_toolbox.utils.maths.interpolate import interpolate_with_bounds
 import logging
-from xas_toolbox.utils.typing import _Array1dFloat, _ArrayNdFloat
+from xas_toolbox.utils.typing import _Array1dFloat, _ArrayNdFloat, _Array1d, _ArrayNd
+from typing import Literal
 
 
 logger = logging.getLogger(__name__)
@@ -35,10 +36,10 @@ def shift_to_iref(
         return out2
 
 def crop_xy(
-    x,
-    y,
-    bounds,
-    mode="index",
+    x: _Array1d,
+    y: _Array1d | _ArrayNd,
+    bounds: tuple[int | float, int | float],
+    mode: Literal["index", "value"] = "index",
 ):
     """
     Crop x and y data via bounds either by index of bounds or

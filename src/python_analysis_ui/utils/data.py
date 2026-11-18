@@ -260,21 +260,29 @@ class ProcDataHolder:
         self.saved_spectra.append(new_data)
 
 def make_new_spectrum(x:np.ndarray, y:np.ndarray, original_data:XasMeasurement,
-                      **other_values)->XasMeasurement:
+                      new_values:dict=None)->XasMeasurement:
     
     # make new XasMeasurement:
     get_value = original_data._get_value
-    kwords = list(other_values.keys())
-
-    def new_get_value(valname:str):
-        if valname == "mu":
-            return y
-        elif valname == "energy":
-            return x
-        elif valname in kwords.keys():
-            return kwords[valname]
-        else:
-            return get_value(valname)
+    if new_values is None:
+        def new_get_value(valname:str):
+            if valname == "mu":
+                return y
+            elif valname == "energy":
+                return x
+            else:
+                return get_value(valname)
+    else:
+        kws = list(new_values.keys())
+        def new_get_value(valname:str):
+            if valname == "mu":
+                return y
+            elif valname == "energy":
+                return x
+            elif valname in kws:
+                return(new_values[valname])
+            else:
+                return get_value(valname)
 
     mode = original_data.mode
     out = XasMeasurement(get_value=new_get_value, mode=mode)

@@ -3,8 +3,10 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QComboBox, QPushButton, QLabel,
                                QStackedWidget, QStyle, QDialog,
                                QDialogButtonBox, QTextEdit)
-from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
+from python_analysis_ui.utils.data import DataHolder, ProcDataHolder, make_new_spectrum
 from .empty_widget import EmptyWidget
+from python_analysis_ui.utils.__xas_toolbox import crop_xy # hack for now.
+from .save_data_dialog import NameSampleDialog
 
 class EnergyCropDialog(QDialog):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
@@ -13,6 +15,7 @@ class EnergyCropDialog(QDialog):
         self.setWindowTitle("Crop by Energy")
         self.parent = parent
         self.data_holder = data_holder
+        self.proc_data = proc_data
 
         layout = QVBoxLayout()
         self.setLayout(layout)
@@ -49,11 +52,18 @@ class EnergyCropDialog(QDialog):
     def _accept(self):
         minE = float(self.range_widgets[0].toPlainText())
         maxE = float(self.range_widgets[1].toPlainText())
-        print("crop between ", minE, maxE)
-        # just crop the principal energy + mu?
+
+        x, y = crop_xy(self.data_holder.data.energy, self.data_holder.data.mu,
+                       (minE, maxE),  mode="value")
+
+        self.new_measurement = make_new_spectrum(x=x, y=y, original_data=self.data_holder.data)
+        self.window = NameSampleDialog(on_save=self.on_save, parent=self)
+        self.window.show()
         self.accept()
 
-
+    def on_save(self, name:str):
+        self.proc_data.add_data(self.new_measurement, name)
+        # print("added: ", self.proc_data.saved_names)
 
 class CropViewWidget(QWidget):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):

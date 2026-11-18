@@ -15,7 +15,7 @@ class ProcessingOptions(QWidget):
 
         vlayout = QVBoxLayout()
 
-        crop_params = CropView(self.parent.data_holder, self)
+        crop_params = CropView(self.parent.data_holder, self.parent.proc_data, self)
         vlayout.addWidget(crop_params)
 
         pre_edge_params = PreEdgeParams(self.parent.data_holder, self.parent.proc_data, self)
