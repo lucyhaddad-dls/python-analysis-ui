@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QMainWindow, QHBoxLayout, QWidget, QVBoxLayout
 from python_analysis_ui.components.file_reader import FileReader
-from python_analysis_ui.utils.data import DataHolder
+from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
 from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataViewer
 from python_analysis_ui.components.set_mode_component import SetModeWidget
 from python_analysis_ui.components.preprocess_options_buttons import PreprocessOptions
@@ -8,23 +8,24 @@ from python_analysis_ui.components.processing_options_buttons import ProcessingO
 from python_analysis_ui.plotting.data_plot import DataPlot
 
 class MainWindow(QMainWindow):
-    def __init__(self, data_holder:DataHolder):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder):
         super().__init__()
         self.setGeometry(250, 100, 1500, 1000)
         self.setWindowTitle("XAS UI")
         self.setProperty("cssClass", "light")
 
-        self.main_widget = MainTab(data_holder, self)
+        self.main_widget = MainTab(data_holder, proc_data, self)
         self.setCentralWidget(self.main_widget)
         
         self.show()
 
 class MainTab(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
         layout = QHBoxLayout()
 
         self.data_holder = data_holder # all child widgets can call parent.data_holder to access data.
+        self.proc_data = proc_data # child widgets who need it can send data here.
 
         self.file_reader = FileReader(self)
         self.mode_select = SetModeWidget(self)

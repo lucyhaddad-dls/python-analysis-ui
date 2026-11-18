@@ -2,10 +2,12 @@ from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
                                QPushButton,)
 from .pre_edge_params import PreEdgeParams
 from .crop_data import CropView
+
 class ProcessingOptions(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         self.parent = parent
+        
 
         layout = QVBoxLayout()
         self.setLayout(layout)
@@ -16,10 +18,9 @@ class ProcessingOptions(QWidget):
         crop_params = CropView(self.parent.data_holder, self)
         vlayout.addWidget(crop_params)
 
-        pre_edge_params = PreEdgeParams(self.parent.data_holder, self)
+        pre_edge_params = PreEdgeParams(self.parent.data_holder, self.parent.proc_data, self)
         vlayout.addWidget(pre_edge_params)
-        
-
+    
 
         layout.addLayout(vlayout)
 

@@ -3,11 +3,11 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QComboBox, QPushButton, QLabel,
                                QStackedWidget, QStyle, QDialog,
                                QDialogButtonBox, QTextEdit)
-from python_analysis_ui.utils.data import DataHolder
+from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
 from .empty_widget import EmptyWidget
 
 class EnergyCropDialog(QDialog):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
         self.setGeometry(300, 500, 500, 80)
         self.setWindowTitle("Crop by Energy")
@@ -56,9 +56,10 @@ class EnergyCropDialog(QDialog):
 
 
 class CropViewWidget(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
         self.data_holder = data_holder
+        self.proc_data = proc_data
 
         layout = QHBoxLayout()
         self.setLayout(layout)
@@ -79,11 +80,11 @@ class CropViewWidget(QWidget):
 
     def on_button_press(self):
         if "Energy Values" in self.combo.currentText():
-            self.win = EnergyCropDialog(self.data_holder, self)
+            self.win = EnergyCropDialog(self.data_holder, self.proc_data, self)
             self.win.show()
 
 class CropView(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
         self.data_holder = data_holder
 
@@ -103,7 +104,7 @@ class CropView(QWidget):
         layout.addWidget(self.stackview)
 
         widget0 = EmptyWidget(self)
-        widget1 = CropViewWidget(self.data_holder, self)
+        widget1 = CropViewWidget(self.data_holder, proc_data, self)
         [self.stackview.addWidget(w) for w in [widget0, widget1]]
         self.setLayout(layout)
         
