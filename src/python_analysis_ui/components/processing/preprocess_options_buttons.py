@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout,
                                QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
 from .reference_analysis_component import RefAnalysisWidget
-from .stack_data_popup import StackDialog
+from ..stack_data_popup import StackDialog
 from python_analysis_ui.utils.data import get_xy_mode
 
 class PreprocessOptions(QWidget):
@@ -72,11 +72,12 @@ class PreprocessOptions(QWidget):
 
         self.parent.read_data(init_path)
 
-    def refresh_view(self):
+    def update_view(self):
         if hasattr(self.parent.data_holder, "data"):
             self.read_button.setDisabled(False)
             self.stack_button.setDisabled(False)
-            if "reference" in [a[0] for a in self.parent.data_holder.available_measurements]:
+            if "reference" in [a[0] for a in 
+                self.parent.data_holder.available_measurements]:
                 self.ref_button.setDisabled(False)
             else:
                 self.ref_button.setDisabled(True)
@@ -87,6 +88,7 @@ class PreprocessOptions(QWidget):
         else:
             self.read_button.setDisabled(True)
             self.stack_button.setDisabled(True)
+        self.parent.plot.update_view()
 
     def on_ref_analysis(self):
         self.window = RefAnalysisWidget(self.parent.data_holder, self,)
@@ -95,6 +97,3 @@ class PreprocessOptions(QWidget):
     def on_stack_data(self):
         self.window = StackDialog(self.parent.data_holder, self)
         self.window.show()
-
-    def update_view(self):
-        self.parent.update_mode()

@@ -22,7 +22,6 @@ class StackDialog(QDialog):
 
     def _accept(self):
         self.data_holder.align_and_stack()
-        self.parent.parent.data_holder.data = self.data_holder.data
         self.parent.update_view()
         self.accept()
         

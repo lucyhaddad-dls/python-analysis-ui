@@ -17,11 +17,11 @@ class SetModeWidget(QWidget):
 
         self.setLayout(layout)
 
-        self.update_options()
+        self.update_view()
 
         self.button.clicked.connect(self.set_principal_mode)
 
-    def update_options(self):
+    def update_view(self):
         self.combo.clear()
         if hasattr(self.parent.data_holder, "data"):
             self.button.setDisabled(False)
@@ -44,7 +44,7 @@ class SetModeWidget(QWidget):
             dialog = ModeDialog(mode=selected)
             if dialog.exec():
                 self.parent.data_holder.mode = selected
-                self.parent.update_mode()
+                self.parent.update_widgets()
         else:
             return
          

@@ -5,7 +5,10 @@ from pathlib import Path
 import logging
 
 from xas_toolbox.xas.edges.find_e0 import get_edge_symbol
-from xas_toolbox.xas.alignment.align_stack import shift_to_iref
+
+# uv downloading the wrong release? so using shift_to_iref here.
+# from xas_toolbox.xas.alignment.align_stack import shift_to_iref
+from .__xas_toolbox import shift_to_iref
 
 from larch.xafs import rebin_xafs
 from larch import Group
@@ -202,13 +205,20 @@ class DataHolder:
         self.data.auxData.energy = new
 
 def get_xy_mode(x:np.ndarray, y:np.ndarray)->Literal["multi", "stack", "single"]:
-    if x.ndim > 1:
-        mode = "multi"
-    else:
-        if y.ndim > 1:
-            mode = "stack"
+    if isinstance(x, np.ndarray):
+        if x.ndim > 1:
+            mode = "multi"
         else:
-            mode = "single"
+            if y.ndim > 1:
+                mode = "stack"
+            else:
+                mode = "single"
+    elif isinstance(x, list):
+        if len(x) == 1:
+            x = np.array(x)
+            mode = get_xy_mode(x, y)
+        else:
+            mode = "multi"
     return mode
 
 def guess_edge_meta(x:np.ndarray, y:np.ndarray, symbol:str|None)-> tuple[str|list[str], str|list[str],bool]:
@@ -234,3 +244,46 @@ def guess_edge_meta(x:np.ndarray, y:np.ndarray, symbol:str|None)-> tuple[str|lis
         if not isinstance(edge, str): error = True
 
         return edge, symbols, error
+
+
+# simple "processed data holder" for now: store processed data as {"name": XasSpectrum or xdata+ydata objects.}
+
+class ProcDataHolder:
+    def __init__(self):
+        self.saved_names:list[str] = []
+        self.saved_spectra:list[XasMeasurement] = []
+
+    def add_data(self, new_data:XasMeasurement, name:str=None):
+        if name is None:
+            name = f"data_{len(self.saved_names)}"
+        self.saved_names.append(name)
+        self.saved_spectra.append(new_data)
+
+def make_new_spectrum(x:np.ndarray, y:np.ndarray, original_data:XasMeasurement,
+                      new_values:dict=None)->XasMeasurement:
+    
+    # make new XasMeasurement:
+    get_value = original_data._get_value
+    if new_values is None:
+        def new_get_value(valname:str):
+            if valname == "mu":
+                return y
+            elif valname == "energy":
+                return x
+            else:
+                return get_value(valname)
+    else:
+        kws = list(new_values.keys())
+        def new_get_value(valname:str):
+            if valname == "mu":
+                return y
+            elif valname == "energy":
+                return x
+            elif valname in kws:
+                return(new_values[valname])
+            else:
+                return get_value(valname)
+
+    mode = original_data.mode
+    out = XasMeasurement(get_value=new_get_value, mode=mode)
+    return out

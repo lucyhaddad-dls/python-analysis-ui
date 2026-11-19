@@ -1,26 +1,25 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
-                               QPushButton, QStackedWidget, QStyle)
-from .CheckableComboBox import CheckableComboBox
-from python_analysis_ui.utils.data import DataHolder
-from .pre_edge_plot import PreEdgePlot
-from PySide6.QtCore import Qt
+                               QPushButton, QStackedWidget, QStyle, QComboBox)
+
+from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
+from python_analysis_ui.components.plotting.pre_edge_plot import PreEdgeWidget
+from ..empty_widget import EmptyWidget
 
 class PreEdgeView(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, parent=None, base=None):
         super().__init__()
-        self.data_holder = data_holder
+        self.parent = parent
+        self.data_holder = base.data_holder
+        self.base = base
 
         layout = QHBoxLayout()
         self.setLayout(layout)
-        layout_01 = QHBoxLayout()
-        layout.addLayout(layout_01)
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Pre edge order"))
-        pre_combo = CheckableComboBox(mode="Radio")
+        pre_combo = QComboBox()
         pre_combo.addItems(["0", "1", "2", "3"])
         pre_combo.setCurrentIndex(1)
-        pre_combo.model().item(1).setCheckState(Qt.CheckState.Checked)
         
         pre_combo.currentIndexChanged.connect(self.on_param_change)
         hlayout.addWidget(pre_combo)
@@ -28,57 +27,42 @@ class PreEdgeView(QWidget):
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Post-edge order"))
-        post_combo = CheckableComboBox(mode="Radio")
+        post_combo = QComboBox()
         post_combo.addItems(["0", "1", "2", "3"])
         post_combo.setCurrentIndex(2)
-        post_combo.model().item(2).setCheckState(Qt.CheckState.Checked)
         post_combo.currentIndexChanged.connect(self.on_param_change)
         hlayout.addWidget(post_combo)
         layout.addLayout(hlayout)
         self.params = [pre_combo, post_combo]
 
         self.run_button = QPushButton("Run")
-        self.refresh_view()
+        self.update_view()
         layout.addWidget(self.run_button)
         self.run_button.clicked.connect(self.run_pre_edge)
 
     def on_param_change(self):
-        pre_param = self.params[0].getCheckedItems()
-        post_param = self.params[1].getCheckedItems()
+        pre_param = int(self.params[0].currentText())
+        post_param = int(self.params[1].currentText())
 
-        if len(pre_param) >= 1:
-            pre_param = int(pre_param[0].text())
-        else:
-            pre_param = None
-        if len(post_param) >=1:
-            post_param = int(post_param[0].text())
-        else:
-            post_param = None
         return pre_param, post_param
 
     def run_pre_edge(self):
         pre, post = self.on_param_change()
-        self.win = PreEdgePlot(data_holder=self.data_holder, parent=self,
+        self.win = PreEdgeWidget(parent=self, base = self.base,
                                pre_order=pre, post_order=post)
         self.win.show()
 
-    def refresh_view(self):
+    def update_view(self):
         if hasattr(self.data_holder, "data") and self.data_holder.data is not None:
             self.run_button.setDisabled(False)
         else:
             self.run_button.setDisabled(True)
-
-
-class EmptyView(QWidget):
-    def __init__(self, parent=None):
-        super().__init__()
-        layout = QHBoxLayout()
-        self.setLayout(layout)
     
 
 class PreEdgeParams(QWidget):
-    def __init__(self, data_holder:DataHolder, parent=None):
+    def __init__(self, parent = None, base = None):
         super().__init__()
+
         self.parent = parent
 
         self.stackview = QStackedWidget(self)
@@ -94,8 +78,8 @@ class PreEdgeParams(QWidget):
         layout.addLayout(layout_00)
         layout.addWidget(self.stackview)
 
-        widget_0 = EmptyView(self)
-        widget_1 = PreEdgeView(data_holder, self)
+        widget_0 = EmptyWidget(self)
+        widget_1 = PreEdgeView(self, base)
         self.stackview.addWidget(widget_0)
         self.stackview.addWidget(widget_1)
 
@@ -111,5 +95,5 @@ class PreEdgeParams(QWidget):
             pixmapi = getattr(QStyle, "SP_TitleBarUnshadeButton")
             self.view_button.setIcon(self.style().standardIcon(pixmapi))
 
-    def refresh_view(self):
-        self.stackview.widget(1).refresh_view()
+    def update_view(self):
+        self.stackview.widget(1).update_view()
