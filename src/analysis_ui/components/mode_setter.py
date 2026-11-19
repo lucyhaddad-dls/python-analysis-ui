@@ -25,6 +25,8 @@ class ModeSetter(QWidget):
         self.mode_combo.addItems(modes)
         default = data.mode
         self.mode_combo.setCurrentText(default)
+        if len(modes) == 1:
+            self.mode_combo.setDisabled(True)
 
     def update_mode(self):
         try:

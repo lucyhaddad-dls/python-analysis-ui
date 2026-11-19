@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QMainWindow, QHBoxLayout, QVBoxLayout, QWidget,
 from analysis_ui.components.file_reader import FileReader
 from analysis_ui.components.mode_setter import ModeSetter
 from analysis_ui.components.raw_data_view import RawDataView
+from analysis_ui.components.plotting.stacked_data_plotter import StackedDataPlotter
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -22,7 +23,19 @@ class MainWidget(QWidget):
 
         self.raw_data_view = RawDataView(self)
         split_layout.addWidget(self.raw_data_view)
-        
+
+        plot_layout = QVBoxLayout(); layout.addLayout(plot_layout)
+        tmp_layout = QVBoxLayout()
+        tmp_layout.addWidget(QLabel("Raw Data"))
+        self.raw_data_plot = StackedDataPlotter(self)
+        tmp_layout.addWidget(self.raw_data_plot)
+        plot_layout.addLayout(tmp_layout)
+
+        tmp_layout = QVBoxLayout()
+        tmp_layout.addWidget(QLabel("Current Processed Data"))
+        self.proc_data_plot = StackedDataPlotter(self)
+        tmp_layout.addWidget(self.proc_data_plot)
+        plot_layout.addLayout(tmp_layout)
 
 
 class MainWindow(QMainWindow):

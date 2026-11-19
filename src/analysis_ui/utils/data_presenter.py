@@ -10,6 +10,8 @@ class DataPresenter:
         self.raw_data_view = view.main_widget.raw_data_view
         self.mode_setter = view.main_widget.mode_setter
 
+        self.raw_data_plot = view.main_widget.raw_data_plot
+
         self.file_view.signals.result.connect(self.data_model.read_data)
         self.file_view.signals.finished.connect(self.on_data_change)
 
@@ -24,8 +26,10 @@ class DataPresenter:
         data = self.data_model.data
         self.raw_data_view.update_view(data)
         self.mode_setter.update_view(data)
+        self.raw_data_plot.plot_data(data)
 
     def on_mode_change(self):
         data = self.data_model.data
         self.raw_data_view.update_view(data)
+        self.raw_data_plot.plot_data(data)
 
