@@ -1,12 +1,12 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QPushButton, 
                                QFileDialog)
-from analysis_ui.utils.signals import IOSignal
+from analysis_ui.utils.signals import DefaultSignal
 
 class FileReader(QWidget):
     def __init__(self, parent=None):
         super().__init__()
 
-        self.signals = IOSignal()
+        self.signals = DefaultSignal()
 
         layout = QHBoxLayout(); self.setLayout(layout)
 

@@ -1,19 +1,31 @@
 from .data_model import DataModel
 from analysis_ui.windows.main_window import MainWindow
-from PySide6.QtCore import Slot
+
+from typing import Literal
 
 class DataPresenter:
     def __init__(self, model:DataModel, view:MainWindow):
         self.data_model = model
         self.file_view = view.main_widget.file_reader
         self.raw_data_view = view.main_widget.raw_data_view
+        self.mode_setter = view.main_widget.mode_setter
 
-        self.file_view.signals.result.connect(self.read_data)
-        self.file_view.signals.finished.connect(self.refresh_main_window)
+        self.file_view.signals.result.connect(self.data_model.read_data)
+        self.file_view.signals.finished.connect(self.on_data_change)
 
-    def read_data(self, files):
-        self.data_model.read_data(files)
+        self.mode_setter.signals.result.connect(self.change_mode)
+        self.mode_setter.signals.finished.connect(self.on_mode_change)
 
-    def refresh_main_window(self):
+    def change_mode(self,
+        mode:Literal["transmission", "fluorescence", "reference"]):
+        self.data_model.mode = mode
+
+    def on_data_change(self):
         data = self.data_model.data
         self.raw_data_view.update_view(data)
+        self.mode_setter.update_view(data)
+
+    def on_mode_change(self):
+        data = self.data_model.data
+        self.raw_data_view.update_view(data)
+
