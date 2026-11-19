@@ -4,8 +4,38 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QComboBox, QStackedWidget)
 import numpy as np
 from python_analysis_ui.utils.data import DataHolder, get_xy_mode
-from .line_plot import Plot1dWidget
-from .roi_plot import RoiPlot
+from .line_plot import Plot1dWidget, LineCanvas
+from .roi_plot import RoiPlot, RoiWidget
+from ..empty_widget import EmptyWidget
+
+class DataPlotter(QWidget):
+    def __init__(self, parent=None):
+        super().__init__()
+        self.parent = parent
+
+        self._xlabel = "energy"
+        self._ylabel = "mu"
+
+        self.stackview = QStackedWidget(self)
+        layout = QVBoxLayout(); self.setLayout(layout)
+        layout.addWidget(self.stackview)
+
+        plot_1d = LineCanvas(self)
+        plot_nd = RoiWidget(self)
+        self.plots = [plot_1d, plot_nd]
+        [self.stackview.addWidget(w) for w in self.plots]
+
+    def plot_data(self, xdata, ydata, xlabel=None, ylabel=None):
+        mode = get_xy_mode(xdata, ydata)
+        if mode == "single":
+            self.stackview.setCurrentIndex(0)
+        else:
+            self.stackview.setCurrentIndex(1)
+        current_plot = self.plots[self.stackview.currentIndex()]
+
+        current_plot.plot_data(xdata, ydata, self._xlabel, self._ylabel)
+
+
 
 
 class DataPlot(QWidget):

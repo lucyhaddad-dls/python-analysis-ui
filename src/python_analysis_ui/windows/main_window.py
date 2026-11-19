@@ -1,11 +1,12 @@
-from PySide6.QtWidgets import QMainWindow, QHBoxLayout, QWidget, QVBoxLayout
+from PySide6.QtWidgets import (QMainWindow, QHBoxLayout, QWidget, QVBoxLayout,
+                               QLabel)
 from python_analysis_ui.components.file_reader import FileReader
 from python_analysis_ui.utils.data import DataHolder, ProcDataHolder
 from python_analysis_ui.components.preprocess_data_viewer import PreprocessDataViewer
 from python_analysis_ui.components.set_mode_component import SetModeWidget
 from python_analysis_ui.components.processing.preprocess_options_buttons import PreprocessOptions
 from python_analysis_ui.components.processing.processing_options_buttons import ProcessingOptions
-from python_analysis_ui.components.plotting.data_plot import DataPlot
+from python_analysis_ui.components.plotting.data_plot import DataPlot, DataPlotter
 from python_analysis_ui.components.processed_data_viewer import ProcessedDataViewer
 
 class MainWindow(QMainWindow):
@@ -56,12 +57,20 @@ class MainTab(QWidget):
         split_layout.addWidget(self.pre_options)
         split_layout.addWidget(self.proc_options)
 
-        split_layout.addWidget(self.proc_data_view) # wip.
+        split_layout.addWidget(self.proc_data_view)
 
         layout.addLayout(split_layout)
 
-        layout.addWidget(self.plot)
+        plot_layout = QVBoxLayout(); layout.addLayout(plot_layout)
+        tmp_layout = QVBoxLayout(); tmp_layout.addWidget(QLabel("Raw Data"))
+        tmp_layout.addWidget(self.plot)
+        plot_layout.addLayout(tmp_layout)
 
+        tmp_layout = QVBoxLayout()
+        tmp_layout.addWidget(QLabel("Preprocessed Data"))
+        self.plot_preprocess = DataPlotter(self)
+        tmp_layout.addWidget(self.plot_preprocess)
+        plot_layout.addLayout(tmp_layout)
         self.setLayout(layout)
 
     def update_widgets(self):
