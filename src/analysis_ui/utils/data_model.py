@@ -5,7 +5,6 @@ from pathlib import Path
 import logging
 from xas_toolbox.xas.edges.find_e0 import get_edge_symbol
 from .__xas_toolbox import shift_to_iref
-from larch.xafs import rebin_xafs
 from larch import Group
 import numpy as np
 from xas_toolbox.xas.alignment import align_stack
@@ -223,3 +222,19 @@ def make_new_spectrum(x:np.ndarray, y:np.ndarray, original_data:XasMeasurement,
     mode = original_data.mode
     out = XasMeasurement(get_value=new_get_value, mode=mode)
     return out
+
+def align_and_stack(data:XasMeasurement):
+    """
+    For data with many-dim x and y, interpolate and stack
+    datasets so that the same energy axis can be used.
+    """
+    data = align_stack(data)
+
+    data.auxData.energy = data.energy
+    if data.mode == "fluorescence":
+        data.fluorData.mufluor = data.mu
+    if data.mode == "transmission":
+        data.transData.mutrans = data.mu
+
+
+    return data

@@ -5,12 +5,14 @@ from xas_toolbox.io import XasMeasurement
 from analysis_ui.utils.data_model import check_available_mode, get_xy_mode
 from .processing.reference_analysis_widget import RefAnalysisWidget
 from analysis_ui.utils.signals import DefaultSignal
+from .processing.stack_data_dialog import StackDataDialog
 
 class PreprocessingWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__()
 
         self.io_signals = DefaultSignal()
+        # self.processing_signals = DefaultSignal()
         self._current_paths = []
 
         layout = QVBoxLayout(); self.setLayout(layout)
@@ -29,6 +31,7 @@ class PreprocessingWidget(QWidget):
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Stack to One Energy Axis"))
         self.stack_button = QPushButton("Run")
+        self.stack_widget = StackDataDialog()
         self.stack_button.setDisabled(True)
         self.stack_button.clicked.connect(self.on_stack_data)
         hlayout.addWidget(self.stack_button)
@@ -99,4 +102,4 @@ class PreprocessingWidget(QWidget):
         self.ref_widget.show()
 
     def on_stack_data(self):
-        print("stack data")
+        self.stack_widget.show()

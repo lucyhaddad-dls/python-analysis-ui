@@ -1,4 +1,4 @@
-from .data_model import DataModel
+from .data_model import DataModel, align_and_stack
 from analysis_ui.windows.main_window import MainWindow
 import numpy as np
 from .__xas_toolbox import shift_to_iref
@@ -25,8 +25,11 @@ class DataPresenter:
         self.pre_options.io_signals.result.connect(self.data_model.read_data)
         self.pre_options.io_signals.finished.connect(self.on_data_change)
 
+        # starting to get messy - could deffo clean up processing versus io patterns.
         self.pre_options.ref_widget.signals.result.connect(self.shift_data)
-        self.pre_options.ref_widget.signals.result.connect(self.on_mode_change)
+        self.pre_options.ref_widget.signals.finished.connect(self.on_mode_change)
+        self.pre_options.stack_widget.signals.result.connect(self.stack_data)
+        self.pre_options.stack_widget.signals.finished.connect(self.on_mode_change)
 
     def change_mode(self,
         mode:Literal["transmission", "fluorescence", "reference"]):
@@ -39,6 +42,10 @@ class DataPresenter:
         data.energy = out
         data.auxData.energy = out
         self.data_model
+
+    def stack_data(self,):
+        data = align_and_stack(self.data_model.data)
+        self.data_model.data = data
 
     def on_data_change(self):
         data = self.data_model.data
