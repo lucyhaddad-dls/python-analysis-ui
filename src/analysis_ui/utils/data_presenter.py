@@ -9,6 +9,7 @@ class DataPresenter:
         self.file_view = view.main_widget.file_reader
         self.raw_data_view = view.main_widget.raw_data_view
         self.mode_setter = view.main_widget.mode_setter
+        self.pre_options = view.main_widget.pre_options
 
         self.raw_data_plot = view.main_widget.raw_data_plot
 
@@ -27,9 +28,11 @@ class DataPresenter:
         self.raw_data_view.update_view(data)
         self.mode_setter.update_view(data)
         self.raw_data_plot.plot_data(data)
+        self.pre_options.update_view(data)
 
     def on_mode_change(self):
         data = self.data_model.data
         self.raw_data_view.update_view(data)
         self.raw_data_plot.plot_data(data)
+        self.pre_options.update_view(data)
 

@@ -5,6 +5,7 @@ from analysis_ui.components.file_reader import FileReader
 from analysis_ui.components.mode_setter import ModeSetter
 from analysis_ui.components.raw_data_view import RawDataView
 from analysis_ui.components.plotting.stacked_data_plotter import StackedDataPlotter
+from analysis_ui.components.preprocessing_widget import PreprocessingWidget
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -23,6 +24,9 @@ class MainWidget(QWidget):
 
         self.raw_data_view = RawDataView(self)
         split_layout.addWidget(self.raw_data_view)
+
+        self.pre_options = PreprocessingWidget(self)
+        split_layout.addWidget(self.pre_options)
 
         plot_layout = QVBoxLayout(); layout.addLayout(plot_layout)
         tmp_layout = QVBoxLayout()
