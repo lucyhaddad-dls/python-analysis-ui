@@ -68,7 +68,7 @@ class EnergyCropDialog(QDialog):
 
     def on_save(self, name:str):
         self.proc_data.add_data(self.new_measurement, name)
-        # print("added: ", self.proc_data.saved_names)
+
 
 class CropViewWidget(QWidget):
     def __init__(self, parent=None, base=None):
@@ -107,10 +107,12 @@ class CropViewWidget(QWidget):
                                self.data_holder.data.mu)
             if mode == "single":
                 self.win = CropData1dPlot(self.data_holder.data,
-                                    "energy", "mu",)
+                                    "energy", "mu", 
+                                    self, self.base)
             else:
                 self.win = CropDataNdPlot(self.data_holder.data, "energy",
-                                          "mu",)
+                                          "mu",
+                                          self, self.base)
         self.win.show()
                 
 

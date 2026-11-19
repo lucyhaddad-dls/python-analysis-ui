@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QComboBox,
-                               QLabel, QDialog)
+                               QLabel, QDialog, QDialogButtonBox)
 from xas_toolbox.io import XasMeasurement
 from .line_plot import LineCanvas
 from .image_plot import RoiCanvas
@@ -7,12 +7,20 @@ from typing import Literal
 from matplotlib.widgets import SpanSelector
 from python_analysis_ui.utils.data import get_xy_mode
 import numpy as np
+from ..save_data_dialog import NameSampleDialog
+from python_analysis_ui.utils.data import make_new_spectrum
+from python_analysis_ui.utils.__xas_toolbox import crop_xy #hack for now.
 
-class CropData1dPlot(QWidget):
+class CropData1dPlot(QDialog):
     def __init__(self, data:XasMeasurement, xlabel:str,
-                 ylabel:str, parent=None):
+                 ylabel:str,parent=None,
+                 base = None):
         super().__init__()
         self.parent = parent
+        self.data = data
+        self.update_view = base.update_widgets
+        self.proc_data = base.proc_data
+
         self.x = data._get_value(xlabel)
         self.y = getattr(data, ylabel)
 
@@ -25,6 +33,7 @@ class CropData1dPlot(QWidget):
         [tmp_layout.addWidget(w) for w in self.plots]
         [plot.plot_data(self.x, self.y) for plot in self.plots]
 
+
         # add a SpanSelector to plot 1:
         self.range_slider = SpanSelector(ax=initial_plot.ax, 
                                          onselect = self.on_range_select,
@@ -35,20 +44,41 @@ class CropData1dPlot(QWidget):
         initial_plot.ax.set_xlim(self.x[0]-10, self.x[-1]+10)
         initial_plot.draw_idle()
 
+        button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
+        buttons = QDialogButtonBox(button)
+        layout.addWidget(buttons)
+        buttons.rejected.connect(self.reject)
+        buttons.accepted.connect(self._accept)
+
     def on_range_select(self, xmin, xmax):
         i0, i1 = np.searchsorted(self.x, (xmin, xmax))
         i1 = min(len(self.x)-1, i1)
+        self.xrange = (i0, i1)
         x = self.x[i0:i1]; y = self.y[i0:i1]
         self.plots[1].clear_plot()
         self.plots[1].plot_data(x, y)    
 
+    def _accept(self):
+        x, y = crop_xy(self.x, self.y, self.xrange, mode="index")
+        self.new_measurement = make_new_spectrum(x=x, y=y,
+                                                  original_data=self.data)
+        self.window = NameSampleDialog(on_save=self.on_save, 
+                                       parent=self, update_view=self.update_view)
+        self.window.show()
+        self.accept()
 
-class CropDataNdPlot(QWidget):
+    def on_save(self, name:str):
+        self.proc_data.add_data(self.new_measurement, name)
+
+class CropDataNdPlot(QDialog):
     def __init__(self, data:XasMeasurement,
                  xlabel:str, ylabel:str,
-                 parent=None):
+                 parent=None, base=None):
         super().__init__()
         self.parent = parent
+        self.update_view = base.update_widgets
+        self.proc_data = base.proc_data
+        self.data = data
         self.x = data._get_value(xlabel)
         self.y = getattr(data, ylabel)
 
@@ -73,6 +103,13 @@ class CropDataNdPlot(QWidget):
         line_plot.plot_data(self.x, self.y, xlabel, ylabel)
         self.plots = [img_plot, line_plot]
         [tmp_layout.addWidget(w) for w in self.plots]
+
+        button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
+        buttons = QDialogButtonBox(button)
+        layout.addWidget(buttons)
+        buttons.rejected.connect(self.reject)
+        buttons.accepted.connect(self._accept)
+
 
     def on_roi_change(self, eclick, erelease):
 
@@ -99,6 +136,8 @@ class CropDataNdPlot(QWidget):
                 x = [self.x[i][x1:x2] for i in range(y1, y2)]
                 y = [self.y[i][x1:x2] for i in range(y1, y2)]
 
+        self.xrange = (x1, x2)
+        self.yrange = (y1, y2)
         self.plots[1].clear_plot()
         self.plots[1].plot_data(x, y)
 
@@ -111,3 +150,27 @@ class CropDataNdPlot(QWidget):
 
         self.plots[1].clear_plot()
         self.plots[1].plot_data(self.x, self.y)
+
+    def _accept(self):
+        if self.crop_mode == "1d":
+            x, y = crop_xy(self.x, self.y, self.xrange, mode="index")
+        else:
+            if self.data_mode == "stack":
+                x, y = crop_xy(self.x[self.yrange[0]:self.yrange[1],:],
+                               self.y[self.yrange[0],self.yrange[1], :],
+                               self.xrange, mode="index")
+            if self.data_mode == "multi":
+                x, y = [], []
+                for i in range(self.yrange):
+                    xi, yi = crop_xy(self.x[i],self.y[i], self.xrange, "index")
+                    x.append(xi); y.append(yi)
+
+        self.new_measurement = make_new_spectrum(x=x, y=y,
+                                                  original_data=self.data)
+        self.window = NameSampleDialog(on_save=self.on_save, 
+                                       parent=self, update_view=self.update_view)
+        self.window.show()
+        self.accept()
+
+    def on_save(self, name:str):
+        self.proc_data.add_data(self.new_measurement, name)
