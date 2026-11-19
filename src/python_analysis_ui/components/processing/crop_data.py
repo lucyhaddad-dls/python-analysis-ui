@@ -7,6 +7,8 @@ from python_analysis_ui.utils.data import make_new_spectrum
 from ..empty_widget import EmptyWidget
 from python_analysis_ui.utils.__xas_toolbox import crop_xy # hack for now.
 from ..save_data_dialog import NameSampleDialog
+from ..plotting.crop_data_plot import CropDataNdPlot, CropData1dPlot
+from python_analysis_ui.utils.data import get_xy_mode
 
 class EnergyCropDialog(QDialog):
     def __init__(self, parent=None, base=None):
@@ -66,7 +68,7 @@ class EnergyCropDialog(QDialog):
 
     def on_save(self, name:str):
         self.proc_data.add_data(self.new_measurement, name)
-        # print("added: ", self.proc_data.saved_names)
+
 
 class CropViewWidget(QWidget):
     def __init__(self, parent=None, base=None):
@@ -81,6 +83,7 @@ class CropViewWidget(QWidget):
         self.combo = QComboBox()
         self.combo.addItems(["Crop to Energy Values", "Crop by Plot"])
         # have a "remove scans" option?
+        self.combo.setCurrentIndex(1)
         layout.addWidget(self.combo)
         self.button = QPushButton("Crop")
         self.button.setDisabled(True)
@@ -98,7 +101,20 @@ class CropViewWidget(QWidget):
     def on_button_press(self):
         if "Energy Values" in self.combo.currentText():
             self.win = EnergyCropDialog(self, self.base)
-            self.win.show()
+     
+        if "Plot" in self.combo.currentText():
+            mode = get_xy_mode(self.data_holder.data.energy,
+                               self.data_holder.data.mu)
+            if mode == "single":
+                self.win = CropData1dPlot(self.data_holder.data,
+                                    "energy", "mu", 
+                                    self, self.base)
+            else:
+                self.win = CropDataNdPlot(self.data_holder.data, "energy",
+                                          "mu",
+                                          self, self.base)
+        self.win.show()
+                
 
 class CropView(QWidget):
     def __init__(self, parent=None, base=None):
