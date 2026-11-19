@@ -7,11 +7,11 @@ from xas_toolbox.xas.corrections import pre_edge
 
 
 class PreEdgeWidget(QWidget):
-    def __init__(self, data_holder:DataHolder, 
-                 parent=None, pre_order:int=None, post_order:int=None):
+    def __init__(self, parent=None, base=None,
+                 pre_order:int=None, post_order:int=None):
         super().__init__()
         self.parent = parent
-        self.data_holder = data_holder
+        self.data_holder = base.data_holder
 
         self.stackview = QStackedWidget(self)
         layout = QVBoxLayout(); self.setLayout(layout)

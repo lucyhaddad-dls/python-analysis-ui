@@ -41,8 +41,8 @@ class ImgCanvas(FigureCanvasQTAgg):
         self._ylabel = ylabel
         self.clear_plot()
 
-        xydata = np.vstack((self.x, self.y))
         if self.mode == "stack":
+            xydata = np.vstack((np.arange(0, len(self.x), 1), self.y))
             img = self.ax.imshow(xydata, aspect="auto",
                         interpolation=None, origin="lower",
                         extent=[0, len(x), 0, y.shape[0]],
@@ -54,7 +54,8 @@ class ImgCanvas(FigureCanvasQTAgg):
         if self.mode == "multi":
             
             xmax = np.nanmax([len(x) for x in self.x])
-            img = self.ax.imshow(xydata.T, vmin=np.min(self.y),
+            xydata = np.vstack((np.arange(0, xmax, 1), self.y))
+            img = self.ax.imshow(xydata, vmin=np.min(self.y),
                             vmax=np.max(self.y), aspect="auto",
                             interpolation=None, origin="upper",
                             extent=[0, xmax, 0, len(x)-1])
@@ -118,31 +119,38 @@ class RoiCanvas(FigureCanvasQTAgg):
         self._ylabel = ylabel
         self.clear_plot()
 
-        xydata = np.vstack((self.x, self.y))
         if self.mode == "stack":
+            xydata = np.vstack((np.arange(0, len(self.x), 1), self.y))
             img = self.ax.imshow(xydata, aspect="auto",
                         interpolation=None, origin="lower",
                         extent=[0, len(x), 0, y.shape[0]],
                         vmin =self.y.min(), vmax=self.y.max())
             xticks = np.linspace(0, len(x), 5)
+            yticks = np.arange(0, self.y.shape[0]-1, 1)
+            yticklabels = np.arange(1, self.y.shape[0], 1)
             xlabels = [round(x, 2) for x in np.linspace(x[0], x[-1], 5)]
-            
 
         if self.mode == "multi":
             
             xmax = np.nanmax([len(x) for x in self.x])
-            img = self.ax.imshow(xydata.T, vmin=np.min(self.y),
+            xydata = np.vstack((np.arange(0, xmax, 1), self.y))
+
+            img = self.ax.imshow(xydata, vmin=np.min(self.y),
                             vmax=np.max(self.y), aspect="auto",
-                            interpolation=None, origin="upper",
+                            interpolation=None, origin="lower",
                             extent=[0, xmax, 0, len(x)-1])
             xticks = np.linspace(0, xmax, 5)
             emin = np.nanmin([x[0] for x in self.x])
             emax = np.nanmax([x[-1] for x in self.x])
             xlabels = [round(x, 2) for x in np.linspace(emin, emax, 5)]
 
+            yticks = np.arange(0, len(x)-1, 1)
+            yticklabels = np.arange(1, len(x), 1)
+
         self._colorbar = self.ax.figure.colorbar(img, ax=self.ax)
     
-        self.ax.set(xticks=xticks, xticklabels=xlabels)
+        self.ax.set(xticks=xticks, xticklabels=xlabels, yticks=yticks, yticklabels=yticklabels)
+
         self.ax.set_ylabel("index")
         self.ax.set_xlabel(self._xlabel)
 

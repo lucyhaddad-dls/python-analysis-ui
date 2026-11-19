@@ -6,9 +6,11 @@ from python_analysis_ui.components.plotting.pre_edge_plot import PreEdgeWidget
 from ..empty_widget import EmptyWidget
 
 class PreEdgeView(QWidget):
-    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
+    def __init__(self, parent=None, base=None):
         super().__init__()
-        self.data_holder = data_holder
+        self.parent = parent
+        self.data_holder = base.data_holder
+        self.base = base
 
         layout = QHBoxLayout()
         self.setLayout(layout)
@@ -46,7 +48,7 @@ class PreEdgeView(QWidget):
 
     def run_pre_edge(self):
         pre, post = self.on_param_change()
-        self.win = PreEdgeWidget(data_holder=self.data_holder, parent=self,
+        self.win = PreEdgeWidget(parent=self, base = self.base,
                                pre_order=pre, post_order=post)
         self.win.show()
 
@@ -58,8 +60,9 @@ class PreEdgeView(QWidget):
     
 
 class PreEdgeParams(QWidget):
-    def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
+    def __init__(self, parent = None, base = None):
         super().__init__()
+
         self.parent = parent
 
         self.stackview = QStackedWidget(self)
@@ -76,7 +79,7 @@ class PreEdgeParams(QWidget):
         layout.addWidget(self.stackview)
 
         widget_0 = EmptyWidget(self)
-        widget_1 = PreEdgeView(data_holder, proc_data, self)
+        widget_1 = PreEdgeView(self, base)
         self.stackview.addWidget(widget_0)
         self.stackview.addWidget(widget_1)
 
