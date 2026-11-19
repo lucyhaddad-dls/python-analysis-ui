@@ -6,6 +6,7 @@ from analysis_ui.components.mode_setter import ModeSetter
 from analysis_ui.components.raw_data_view import RawDataView
 from analysis_ui.components.plotting.stacked_data_plotter import StackedDataPlotter
 from analysis_ui.components.preprocessing_widget import PreprocessingWidget
+from analysis_ui.components.processing_widget import ProcessingWidget
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -27,6 +28,9 @@ class MainWidget(QWidget):
 
         self.pre_options = PreprocessingWidget(self)
         split_layout.addWidget(self.pre_options)
+
+        self.proc_options = ProcessingWidget(self)
+        split_layout.addWidget(self.proc_options)
 
         plot_layout = QVBoxLayout(); layout.addLayout(plot_layout)
         tmp_layout = QVBoxLayout()

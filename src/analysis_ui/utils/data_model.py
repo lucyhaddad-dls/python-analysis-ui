@@ -164,7 +164,7 @@ def get_xy_mode(x:np.ndarray, y:np.ndarray)->Literal["multi", "stack", "single"]
                 mode = "stack"
             else:
                 mode = "single"
-    elif isinstance(x, list):
+    else:
         if len(x) == 1:
             x = np.array(x)
             mode = get_xy_mode(x, y)

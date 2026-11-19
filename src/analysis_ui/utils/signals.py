@@ -9,3 +9,7 @@ class DefaultSignal(QObject):
     error = Signal(object) # error!
     result = Signal(object) # paths are either strings or lists of string.
 
+class SaveSignal(QObject):
+    finished = Signal()
+    error = Signal(object)
+    result = Signal(tuple)

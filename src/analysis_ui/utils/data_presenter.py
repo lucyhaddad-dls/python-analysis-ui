@@ -12,7 +12,7 @@ class DataPresenter:
         self.raw_data_view = view.main_widget.raw_data_view
         self.mode_setter = view.main_widget.mode_setter
         self.pre_options = view.main_widget.pre_options
-
+        self.proc_options = view.main_widget.proc_options
         
         self.raw_data_plot = view.main_widget.raw_data_plot
 
@@ -31,6 +31,8 @@ class DataPresenter:
         self.pre_options.stack_widget.signals.result.connect(self.stack_data)
         self.pre_options.stack_widget.signals.finished.connect(self.on_mode_change)
 
+        
+      
     def change_mode(self,
         mode:Literal["transmission", "fluorescence", "reference"]):
         if mode is not None:
@@ -47,16 +49,24 @@ class DataPresenter:
         data = align_and_stack(self.data_model.data)
         self.data_model.data = data
 
+    def crop_data(self, name:str, dataset:XasMeasurement):
+        print("new data with name: ", name)
+
     def on_data_change(self):
         data = self.data_model.data
         self.raw_data_view.update_view(data)
         self.mode_setter.update_view(data)
         self.raw_data_plot.plot_data(data)
         self.pre_options.update_view(data)
+        self.proc_options.update_data(data)
+        self.proc_options.widgets[0].win.signals.result.connect(self.crop_data)
+        self.proc_options.widgets[0].win.signals.finished.connect(self.on_data_change)
+        self.proc_options.widgets[0].win.signals.result.connect(self.crop_data)
 
     def on_mode_change(self):
         data = self.data_model.data
         self.raw_data_view.update_view(data)
         self.raw_data_plot.plot_data(data)
         self.pre_options.update_view(data)
+        self.proc_options.update_data(data)
 
