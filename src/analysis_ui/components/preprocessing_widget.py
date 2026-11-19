@@ -4,9 +4,14 @@ from pathlib import Path, PosixPath
 from xas_toolbox.io import XasMeasurement
 from analysis_ui.utils.data_model import check_available_mode, get_xy_mode
 
+from analysis_ui.utils.signals import DefaultSignal
+
 class PreprocessingWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__()
+
+        self.io_signals = DefaultSignal()
+        self._current_paths = []
 
         layout = QVBoxLayout(); self.setLayout(layout)
         layout.addWidget(QLabel("Preprocessing Options"))
@@ -44,14 +49,45 @@ class PreprocessingWidget(QWidget):
 
         mode = get_xy_mode(data.energy, data.mu)
 
-        if mode == "stack":
+        if mode == "stack" or mode == "single":
             self.stack_button.setDisabled(True)
         else:
             self.stack_button.setDisabled(False)
             self.read_data_button.setDisabled(False)
 
+        self._current_paths = data.meta.path
+
     def on_read_data(self):
-        print("read data")
+        # file reading comp. could be moved out...
+        try:
+            init_path = self._current_paths
+            filenames, _ = QFileDialog.getOpenFileNames(parent=self, caption="Select File(s)",
+                                                            dir="/example_data")
+            if isinstance(init_path, Path) or isinstance(init_path, PosixPath):
+                        init_path = str(init_path)
+            else:
+                init_path = [str(i) for i in init_path]
+    
+            if isinstance(filenames, list) and len(filenames) == 1:
+                    filenames = filenames[0]
+
+            if isinstance(filenames, str):
+                if isinstance(init_path, str):
+                    init_path = [init_path, filenames]
+                else:
+                    init_path.append(filenames)
+    
+            if isinstance(filenames, list):
+                if isinstance(init_path, str):
+                    filenames.insert(0, init_path)
+                    init_path = filenames
+                else:
+                    init_path.extend(filenames)
+            if init_path is None:
+                self.io_signals.error.emit(IOError("File Dialog did not execute."))
+            self.io_signals.result.emit(init_path)
+        finally:
+            self.io_signals.finished.emit()
 
     def on_ref_analysis(self):
         print("ref analysis")

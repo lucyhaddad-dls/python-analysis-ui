@@ -19,9 +19,13 @@ class DataPresenter:
         self.mode_setter.signals.result.connect(self.change_mode)
         self.mode_setter.signals.finished.connect(self.on_mode_change)
 
+        self.pre_options.io_signals.result.connect(self.data_model.read_data)
+        self.pre_options.io_signals.finished.connect(self.on_data_change)
+
     def change_mode(self,
         mode:Literal["transmission", "fluorescence", "reference"]):
-        self.data_model.mode = mode
+        if mode is not None:
+            self.data_model.mode = mode
 
     def on_data_change(self):
         data = self.data_model.data

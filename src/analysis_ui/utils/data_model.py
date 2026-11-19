@@ -44,6 +44,7 @@ class DataModel(QObject):
     @mode.setter
     def mode(self, value:Literal["transmission", "fluorescence", "reference"]):
         available = [a[0] for a in check_available_mode(self.data)]
+        
         if value in available:
             self._mode = value
             if value != "reference":
@@ -55,6 +56,7 @@ class DataModel(QObject):
             else:
                 self.data.mu = self.data.refData.murefer
         else:
+            self._mode = None
             raise AttributeError(f"Mode not available (choose from {available})")
 
     def read_data(self, paths:str|list[str])->None:
@@ -107,8 +109,8 @@ class DataModel(QObject):
         except:
             raise NotImplementedError("Files not able to be read.")
         
-        self.check_available_mode(data=data)
         self.data = data
+        self.mode = data.mode
 
 
 def check_available_mode(data:XasMeasurement):

@@ -25,12 +25,11 @@ class ModeSetter(QWidget):
         self.mode_combo.addItems(modes)
         default = data.mode
         self.mode_combo.setCurrentText(default)
-        if len(modes) == 1:
-            self.mode_combo.setDisabled(True)
 
     def update_mode(self):
         try:
             mode = self.mode_combo.currentText()
+            print("changing mode to: ", mode)
             self.signals.result.emit(mode)
         finally:
             self.signals.finished.emit()
