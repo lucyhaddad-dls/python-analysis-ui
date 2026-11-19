@@ -161,7 +161,7 @@ class CropDataNdPlot(QDialog):
                                self.xrange, mode="index")
             if self.data_mode == "multi":
                 x, y = [], []
-                for i in range(self.yrange):
+                for i in range(self.yrange[0], self.yrange[-1]):
                     xi, yi = crop_xy(self.x[i],self.y[i], self.xrange, "index")
                     x.append(xi); y.append(yi)
 
