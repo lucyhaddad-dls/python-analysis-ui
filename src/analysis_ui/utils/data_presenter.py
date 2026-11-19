@@ -1,6 +1,8 @@
 from .data_model import DataModel
 from analysis_ui.windows.main_window import MainWindow
-
+import numpy as np
+from .__xas_toolbox import shift_to_iref
+from xas_toolbox.io import XasMeasurement
 from typing import Literal
 
 class DataPresenter:
@@ -11,6 +13,7 @@ class DataPresenter:
         self.mode_setter = view.main_widget.mode_setter
         self.pre_options = view.main_widget.pre_options
 
+        
         self.raw_data_plot = view.main_widget.raw_data_plot
 
         self.file_view.signals.result.connect(self.data_model.read_data)
@@ -22,10 +25,20 @@ class DataPresenter:
         self.pre_options.io_signals.result.connect(self.data_model.read_data)
         self.pre_options.io_signals.finished.connect(self.on_data_change)
 
+        self.pre_options.ref_widget.signals.result.connect(self.shift_data)
+        self.pre_options.ref_widget.signals.result.connect(self.on_mode_change)
+
     def change_mode(self,
         mode:Literal["transmission", "fluorescence", "reference"]):
         if mode is not None:
             self.data_model.mode = mode
+
+    def shift_data(self, data:XasMeasurement):
+        del_e = data.meta.energy_shift
+        out = shift_to_iref(data.energy, del_e)
+        data.energy = out
+        data.auxData.energy = out
+        self.data_model
 
     def on_data_change(self):
         data = self.data_model.data

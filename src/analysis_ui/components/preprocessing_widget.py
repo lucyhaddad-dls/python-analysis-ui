@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout,
 from pathlib import Path, PosixPath
 from xas_toolbox.io import XasMeasurement
 from analysis_ui.utils.data_model import check_available_mode, get_xy_mode
-
+from .processing.reference_analysis_widget import RefAnalysisWidget
 from analysis_ui.utils.signals import DefaultSignal
 
 class PreprocessingWidget(QWidget):
@@ -18,6 +18,8 @@ class PreprocessingWidget(QWidget):
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Reference Dataset Analysis"))
+        self.ref_widget = RefAnalysisWidget()
+
         self.ref_button = QPushButton("Run")
         self.ref_button.setDisabled(True)
         self.ref_button.clicked.connect(self.on_ref_analysis)
@@ -25,7 +27,7 @@ class PreprocessingWidget(QWidget):
         layout.addLayout(hlayout)
 
         hlayout = QHBoxLayout()
-        hlayout.addWidget(QLabel("Stack to One Enery Axis"))
+        hlayout.addWidget(QLabel("Stack to One Energy Axis"))
         self.stack_button = QPushButton("Run")
         self.stack_button.setDisabled(True)
         self.stack_button.clicked.connect(self.on_stack_data)
@@ -42,8 +44,12 @@ class PreprocessingWidget(QWidget):
 
     def update_view(self, data:XasMeasurement):
         self.read_data_button.setDisabled(False)
+        self.ref_widget.set_data(data)
+
         self.stack_button.setDisabled(False)
-        if "reference" in [[a[0]] for a in check_available_mode(data)]:
+
+        if "reference" in [a[0] for a in check_available_mode(data)]:
+
             self.ref_button.setDisabled(False)
         else: self.ref_button.setDisabled(True)
 
@@ -90,7 +96,7 @@ class PreprocessingWidget(QWidget):
             self.io_signals.finished.emit()
 
     def on_ref_analysis(self):
-        print("ref analysis")
+        self.ref_widget.show()
 
     def on_stack_data(self):
         print("stack data")
