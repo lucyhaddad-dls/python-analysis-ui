@@ -17,13 +17,16 @@ class FileDialogWidget(QWidget):
 
     def on_read_data(self):
         filenames, _ = QFileDialog.getOpenFileNames(parent=self,
-                                                        caption="Select File(s)",
-                                                        dir="/example_data")
+                                        caption="Select File(s)",
+                                        dir="/example_data")
         if filenames:
             if len(filenames) == 1:
                 files = str(filenames[0])
             else:
                 files = [str(f) for f in filenames]
-            self.signals.result.emit(files)
+        
+        self.signals.result.emit(files)
+
+        self.signals.finished.emit()
 
     

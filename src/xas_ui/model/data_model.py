@@ -44,9 +44,6 @@ class DataModel(QObject):
     def update_process_info(self, process_info:dict[str, Any]):
         self.process_info.append(process_info)
 
-
-
-
 def make_xy_data(data:XasMeasurement, xlabel:str="energy",
                  ylabel:str="mu",
                  stage_label:Literal["raw","processed","results"]="processed"):

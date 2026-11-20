@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
                                QPushButton, QStackedWidget, QStyle,
                              QComboBox, QListWidget, QListWidgetItem)
 from xas_ui.model.data_model import XYData
+from xas_ui.model.data_utils import check_aq_mode
 from .empty_widget import EmptyWidget
 
 class RawDataViewer(QWidget):
@@ -20,6 +21,12 @@ class RawDataViewer(QWidget):
                                     flat=True)
         header.addWidget(self.view_button)
 
+        path_info = QHBoxLayout()
+        path_info.addWidget(QLabel("Path(s): "))
+        self.path_label = QLabel("")
+        path_info.addWidget(self.path_label)
+        layout.addLayout(path_info)
+
         self.stackview = QStackedWidget(self)
         layout.addWidget(self.stackview)
         self.view_button.clicked.connect(self.toggle_view)
@@ -30,7 +37,7 @@ class RawDataViewer(QWidget):
         combo = QComboBox(); dataview = QListWidget()
         [tmp_layout.addWidget(w) for w in [combo, dataview]]
         self.widgets = [combo, dataview]
-        [self.stackview.addWidget(w) for w in [empty, widget]]
+        [self.stackview.addWidget(w) for w in [widget, empty]]
 
     def toggle_view(self):
         if self.stackview.currentIndex() == 0:
@@ -42,12 +49,20 @@ class RawDataViewer(QWidget):
     
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
-
     def show_data(self, data:XYData):
+        print("Update")
+        self.path_label.setText(str(data.data.meta.path))
         [w.clear() for w in self.widgets]
         labels = [data.xlabel, data.ylabel]
         [self.widgets[1].addItems(labels)]
         # get possible modes and set here.
+        modes = check_aq_mode(data.data)
+        modes = filter(lambda m: m != "reference", modes)
+        self.widgets[0].addItems(modes)
+
+        initial_mode = data.data.mode
+        if initial_mode is not None:
+            self.widgets[0].setCurrentText(initial_mode)
 
 
 class ProcDataViewer(QWidget):

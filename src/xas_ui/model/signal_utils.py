@@ -8,7 +8,7 @@ class WorkerSignals(QObject):
     result = Signal(object)
 
 class Worker(QRunnable):
-    def __init__(self, function:Callable[[Any,],Any], *args, **kwargs):
+    def __init__(self, function, *args, **kwargs):
         super().__init__()
 
         self.function = function
@@ -20,10 +20,8 @@ class Worker(QRunnable):
     def run(self):
         try:
             result = self.function(*self.args, **self.kwargs)
-        except:
-            traceback.print_exc()
-            ex_type, val = sys.exc_info()[:2]
-            self.signals.error.emit(ex_type, val)
+        except Exception:
+            self.signals.error.emit((sys.exc_info()[:2], traceback.format_exc()))
         else:
             self.signals.result.emit(result)
         finally:

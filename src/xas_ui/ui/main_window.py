@@ -2,6 +2,7 @@ from PySide6.QtWidgets import (QMainWindow, QHBoxLayout, QVBoxLayout, QWidget,
                                QLabel)
 from .components.file_dialog import FileDialogWidget
 from .components.dataset_viewer import DatasetViewer
+from xas_ui.model.data_model import XYData
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -14,8 +15,7 @@ class MainWidget(QWidget):
         datasetviewer = DatasetViewer(self)
         layout.addWidget(self.file_dialog)
         layout.addWidget(datasetviewer)
-
-
+        
         self.raw_data_updates = [datasetviewer.widgets["raw data"].show_data,]
         self.proc_data_updates = [datasetviewer.widgets["proc data"].update_data,] 
 
@@ -29,3 +29,4 @@ class MainWindow(QMainWindow):
         self.main_widget = MainWidget(self)
         self.setCentralWidget(self.main_widget)
         self.show()
+
