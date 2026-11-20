@@ -36,8 +36,6 @@ class DataPlotter(QWidget):
         current_plot.plot_data(xdata, ydata, self._xlabel, self._ylabel)
 
 
-
-
 class DataPlot(QWidget):
     def __init__(self, data_holder:DataHolder, parent=None):
         super().__init__()

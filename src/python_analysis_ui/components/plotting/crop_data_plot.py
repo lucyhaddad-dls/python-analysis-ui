@@ -156,7 +156,7 @@ class CropDataNdPlot(QDialog):
             x, y = crop_xy(self.x, self.y, self.xrange, mode="index")
         else:
             if self.data_mode == "stack":
-                x, y = crop_xy(self.x[self.yrange[0]:self.yrange[1],:],
+                x, y = crop_xy(self.x[self.yrange[0]:self.yrange[1]],
                                self.y[self.yrange[0],self.yrange[1], :],
                                self.xrange, mode="index")
             if self.data_mode == "multi":

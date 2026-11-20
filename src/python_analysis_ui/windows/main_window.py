@@ -59,8 +59,6 @@ class MainTab(QWidget):
         split_layout.addWidget(self.pre_options)
         split_layout.addWidget(self.proc_options)
 
-
-
         layout.addLayout(split_layout)
 
         plot_layout = QVBoxLayout(); layout.addLayout(plot_layout)
@@ -82,4 +80,6 @@ class MainTab(QWidget):
 
     def read_data(self, paths:list[str]|str):
         self.data_holder.read_data(paths)
+        self.proc_data.saved_names = []
+        self.proc_data.saved_spectra = []
         self.update_widgets()

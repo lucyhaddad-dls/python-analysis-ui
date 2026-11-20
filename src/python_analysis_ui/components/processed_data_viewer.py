@@ -17,7 +17,7 @@ class ProcessedDataViewer(QWidget):
         tmp_layout.addWidget(QLabel("Processed Data"))
         self.name_list = QListWidget()
         tmp_layout.addWidget(self.name_list)
-        self.update_view()
+        
         self.name_list.currentRowChanged.connect(self.on_select_data)
 
         plot_layout = QVBoxLayout(); layout.addLayout(plot_layout)
@@ -28,6 +28,8 @@ class ProcessedDataViewer(QWidget):
         self.xcombo = QComboBox(); combo_layout.addWidget(self.xcombo)
         self.ycombo = QComboBox(); combo_layout.addWidget(self.ycombo)
         self.ycombo.currentIndexChanged.connect(self.on_combo_change)
+
+        self.update_view()
 
     def update_view(self):
         # just update names for now.
@@ -40,6 +42,9 @@ class ProcessedDataViewer(QWidget):
         row = self.name_list.currentIndex()
        
         text = self.name_list.model().itemData(row)
+        if len(list(text.items())) == 0:
+            return
+        
         text = list(text.items())[0][1]
 
         data_idx = self.proc_data.saved_names.index(text)
