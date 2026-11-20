@@ -23,6 +23,7 @@ class DataPresenter:
 
         self.raw_data_updates = main_widget.raw_data_updates
         self.proc_data_updates = main_widget.proc_data_updates
+        self.plot_updates = main_widget.plots
 
     def on_read_data(self, files):
         self.model.add_raw_data(files)
@@ -36,6 +37,6 @@ class DataPresenter:
         
         if datatype == "raw":
             self.model.update_raw_data(attr, values)
-
+            self.plot_updates["raw"].plot_raw_data(self.model.raw_data)
         # if datatype == "processed":
             #self.model.update_processed_data(attr, values)

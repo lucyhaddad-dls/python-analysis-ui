@@ -13,6 +13,7 @@ from xas_ui.model.signal_utils import WorkerSignals
 class RawDataViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
+        self.setMaximumWidth(200)
         layout = QVBoxLayout(); self.setLayout(layout)
 
         self.signals = WorkerSignals()
@@ -57,7 +58,7 @@ class RawDataViewer(QWidget):
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
     def show_data(self, data:XYData):
-        
+
         self.path_label.setText(str(data.data.meta.path))
         [w.clear() for w in self.widgets]
         labels = [data.xlabel, data.ylabel]
