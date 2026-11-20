@@ -1,13 +1,24 @@
 from PySide6.QtWidgets import (QMainWindow, QHBoxLayout, QVBoxLayout, QWidget,
                                QLabel)
+from .components.file_dialog import FileDialogWidget
+from .components.dataset_viewer import DatasetViewer
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__()
 
-        layout = QHBoxLayout(); self.setLayout(layout)
-        layout.addWidget(QLabel("HI!"))
-        
+    
+        layout = QVBoxLayout(); self.setLayout(layout)
+
+        self.file_dialog = FileDialogWidget(self)
+        datasetviewer = DatasetViewer(self)
+        layout.addWidget(self.file_dialog)
+        layout.addWidget(datasetviewer)
+
+
+        self.raw_data_updates = [datasetviewer.widgets["raw data"].show_data,]
+        self.proc_data_updates = [datasetviewer.widgets["proc data"].update_data,] 
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
