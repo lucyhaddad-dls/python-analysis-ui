@@ -8,11 +8,16 @@ from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
 from xas_ui.model.data_model import XYData
 from xas_ui.model.data_utils import check_aq_mode
 from .empty_widget import EmptyWidget
+from xas_ui.model.signal_utils import WorkerSignals
 
 class RawDataViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         layout = QVBoxLayout(); self.setLayout(layout)
+
+        self.signals = WorkerSignals()
+
+        self.data = None
 
         header = QHBoxLayout(); layout.addLayout(header)
         header.addWidget(QLabel("Raw Data"))
@@ -39,6 +44,8 @@ class RawDataViewer(QWidget):
         self.widgets = [combo, dataview]
         [self.stackview.addWidget(w) for w in [widget, empty]]
 
+        combo.currentTextChanged.connect(self.on_mode_change)
+
     def toggle_view(self):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
@@ -50,7 +57,7 @@ class RawDataViewer(QWidget):
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
     def show_data(self, data:XYData):
-        print("Update")
+        
         self.path_label.setText(str(data.data.meta.path))
         [w.clear() for w in self.widgets]
         labels = [data.xlabel, data.ylabel]
@@ -63,6 +70,15 @@ class RawDataViewer(QWidget):
         initial_mode = data.data.mode
         if initial_mode is not None:
             self.widgets[0].setCurrentText(initial_mode)
+
+    def on_mode_change(self):
+        combo:QComboBox = self.widgets[0]
+        mode = combo.currentText()
+
+     
+        # on mode change emit a signal that can be picked up by other
+        # widgets
+        self.signals.result.emit(mode)
 
 
 class ProcDataViewer(QWidget):

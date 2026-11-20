@@ -1,6 +1,7 @@
 from .data_model import DataModel, make_xy_data
 from xas_ui.ui.main_window import MainWindow
-
+from functools import partial
+from typing import Literal, Any
 
 class DataPresenter:
     def __init__(self, model:DataModel, view:MainWindow):
@@ -11,7 +12,14 @@ class DataPresenter:
         main_widget = view.main_widget
 
         file_reader = main_widget.file_dialog
+
+        # change raw_data
         file_reader.signals.result.connect(self.on_read_data)
+
+        # change raw_data mode and any other small attrs.
+        for k, v in main_widget.raw_data_changes.items():
+            v.result.connect(partial(self.on_update_data,
+                                 "raw", k))
 
         self.raw_data_updates = main_widget.raw_data_updates
         self.proc_data_updates = main_widget.proc_data_updates
@@ -20,3 +28,14 @@ class DataPresenter:
         self.model.add_raw_data(files)
         for fn in self.raw_data_updates:
             fn(self.model.raw_data)
+
+    def on_update_data(self, datatype:Literal["raw", "processed"], 
+                       attr:Literal["mode","xdata","ydata",
+                                    "edge", "atsym",],
+                       values:Any):
+        
+        if datatype == "raw":
+            self.model.update_raw_data(attr, values)
+
+        # if datatype == "processed":
+            #self.model.update_processed_data(attr, values)

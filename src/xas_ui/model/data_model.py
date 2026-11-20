@@ -27,7 +27,15 @@ class XYData(QObject):
             self.ydata = getattr(self.data, self.ylabel)
 
         self.mode = get_xy_mode(self.xdata, self.ydata)
-    
+
+    def change_mode(self, mode:Literal["fluorescence", "transmission"]):
+        if mode == self.data.mode:
+            return
+        if mode == "transmission":
+            self.data.ydata = self.data.transData.mutrans
+        if mode == "fluorescence":
+            self.data.ydata = self.data.fluorData.mufluor
+        self.data.mode = mode
 
 class DataModel(QObject):
     raw_data:None|XYData
@@ -43,6 +51,11 @@ class DataModel(QObject):
 
     def update_process_info(self, process_info:dict[str, Any]):
         self.process_info.append(process_info)
+
+    def update_raw_data(self, attr, value):
+        if attr == "mode":
+            if self.raw_data is not None:
+                self.raw_data.change_mode(value)
 
 def make_xy_data(data:XasMeasurement, xlabel:str="energy",
                  ylabel:str="mu",

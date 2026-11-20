@@ -15,10 +15,14 @@ class MainWidget(QWidget):
         datasetviewer = DatasetViewer(self)
         layout.addWidget(self.file_dialog)
         layout.addWidget(datasetviewer)
-        
+
         self.raw_data_updates = [datasetviewer.widgets["raw data"].show_data,]
         self.proc_data_updates = [datasetviewer.widgets["proc data"].update_data,] 
 
+        # list of widgets which are able to alter the raw data:
+        self.raw_data_changes = {"mode": datasetviewer.widgets["raw data"].signals,
+                                 }
+        # self.proc_data_changes = {}
 
 class MainWindow(QMainWindow):
     def __init__(self):
