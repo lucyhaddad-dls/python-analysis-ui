@@ -1,6 +1,6 @@
 # dialog to open for stacking data.
 from PySide6.QtWidgets import (QWidget, QDialog, QDialogButtonBox, QVBoxLayout, QLabel)
-from python_analysis_ui.utils.data import DataHolder
+from python_analysis_ui.utils.data import DataHolder, align_and_stack
 
 class StackDialog(QDialog):
     def __init__(self, data_holder:DataHolder, parent=None):
@@ -21,7 +21,8 @@ class StackDialog(QDialog):
         self.setLayout(layout)
 
     def _accept(self):
-        self.data_holder.align_and_stack()
+        data = align_and_stack(self.data_holder.data)
+        self.data_holder.data = data
         self.parent.update_view()
         self.accept()
         

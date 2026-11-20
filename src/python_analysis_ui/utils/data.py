@@ -153,32 +153,6 @@ class DataHolder:
         
         self.available_measurements = available
 
-    def align_and_stack(self):
-        """
-        For data with many-dim x and y, interpolate and stack
-        datasets so that the same energy axis can be used.
-        """
-        data = align_stack(self.data)
-
-        ####
-        # in order to avoid this step use index values in the toolbox align_stack function !!
-        group = Group()
-        e0, _, _ = calc_e0(data.energy, data.mu)
-        mu = []
-        for i in range(data.mu.shape[0]):
-            rebin_xafs(energy=data.energy, mu=data.mu[i,:], group=group, e0=e0[0])
-            mu.append(group.rebinned.mu)
-        data.mu = np.array(mu)
-        data.energy = group.rebinned.energy
-        ####
-
-        data.auxData.energy = data.energy
-        if self.mode == "fluorescence":
-            data.fluorData.mufluor = data.mu
-        if self.mode == "transmission":
-            data.transData.mutrans = data.mu
-
-        self.data = data
 
     def check_available_datasets(self, 
         dset_name:Literal["transmission", "fluorescence", "reference",
@@ -246,6 +220,20 @@ def guess_edge_meta(x:np.ndarray, y:np.ndarray, symbol:str|None)-> tuple[str|lis
         return edge, symbols, error
 
 
+def align_and_stack(data:XasMeasurement):
+    """
+    For data with many-dim x and y, interpolate and stack
+    datasets so that the same energy axis can be used.
+    """
+    data = align_stack(data)
+    data.auxData.energy = data.energy
+    if data.mode == "fluorescence":
+        data.fluorData.mufluor = data.mu
+    if data.mode == "transmission":
+        data.transData.mutrans = data.mu
+
+
+    return data
 # simple "processed data holder" for now: store processed data as {"name": XasSpectrum or xdata+ydata objects.}
 
 class ProcDataHolder:
