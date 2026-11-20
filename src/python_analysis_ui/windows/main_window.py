@@ -24,6 +24,8 @@ class MainWindow(QMainWindow):
 class MainTab(QWidget):
     def __init__(self, data_holder:DataHolder, proc_data:ProcDataHolder, parent=None):
         super().__init__()
+
+
         layout = QHBoxLayout()
 
         self.data_holder = data_holder # all child widgets can call parent.data_holder to access data.
@@ -57,7 +59,7 @@ class MainTab(QWidget):
         split_layout.addWidget(self.pre_options)
         split_layout.addWidget(self.proc_options)
 
-        split_layout.addWidget(self.proc_data_view)
+
 
         layout.addLayout(split_layout)
 
@@ -66,11 +68,8 @@ class MainTab(QWidget):
         tmp_layout.addWidget(self.plot)
         plot_layout.addLayout(tmp_layout)
 
-        tmp_layout = QVBoxLayout()
-        tmp_layout.addWidget(QLabel("Preprocessed Data"))
-        self.plot_preprocess = DataPlotter(self)
-        tmp_layout.addWidget(self.plot_preprocess)
-        plot_layout.addLayout(tmp_layout)
+        plot_layout.addWidget(self.proc_data_view)
+
         self.setLayout(layout)
 
     def update_widgets(self):

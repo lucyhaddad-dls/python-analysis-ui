@@ -286,4 +286,6 @@ def make_new_spectrum(x:np.ndarray, y:np.ndarray, original_data:XasMeasurement,
 
     mode = original_data.mode
     out = XasMeasurement(get_value=new_get_value, mode=mode)
+    # ?? o
+    out.energy = x; out.mu = y
     return out

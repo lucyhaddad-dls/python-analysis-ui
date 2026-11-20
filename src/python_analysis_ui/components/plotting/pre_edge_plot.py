@@ -2,8 +2,9 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
                                QStackedWidget, QPushButton, QComboBox)
 import numpy as np
-from python_analysis_ui.utils.data import DataHolder, get_xy_mode
+from python_analysis_ui.utils.data import DataHolder, get_xy_mode, make_new_spectrum
 from xas_toolbox.xas.corrections import pre_edge
+from ..save_data_dialog import NameSampleDialog
 
 
 class PreEdgeWidget(QWidget):
@@ -12,6 +13,8 @@ class PreEdgeWidget(QWidget):
         super().__init__()
         self.parent = parent
         self.data_holder = base.data_holder
+        self.base = base
+        self.proc_data = self.base.proc_data
 
         self.stackview = QStackedWidget(self)
         layout = QVBoxLayout(); self.setLayout(layout)
@@ -46,7 +49,8 @@ class PreEdgeWidget(QWidget):
         tmp_layout.addWidget(run)
         run.clicked.connect(self.run_pre_edge)
 
-        save = QPushButton("Save Data (Does nothing currently)")
+        save = QPushButton("Save Data")
+        save.clicked.connect(self.on_name_sample)
         tmp_layout.addWidget(save)
 
 
@@ -85,6 +89,18 @@ class PreEdgeWidget(QWidget):
 
         self.plots[self.stackview.currentIndex()].plot_data(self.data)
 
+    def on_name_sample(self):
+        self.win = NameSampleDialog(self.on_save_data,
+                                    parent=self, 
+                                    update_view=self.base.update_widgets)
+        self.win.show()
+
+    def on_save_data(self, name:str):
+        out = make_new_spectrum(self.data["x"], self.data["y"], self.data_holder.data,
+                                new_values = {"norm": self.data["norm"], 
+                                              "flat":self.data["flat"]})
+        self.proc_data.add_data(out, name)
+        self.close()
 
 from python_analysis_ui.components.plotting.mpl_canvas import MplCanvas
 
