@@ -29,6 +29,7 @@ class DataPresenter:
         self.model.add_raw_data(files)
         for fn in self.raw_data_updates:
             fn(self.model.raw_data)
+        
 
     def on_update_data(self, datatype:Literal["raw", "processed"], 
                        attr:Literal["mode","xdata","ydata",

@@ -32,7 +32,7 @@ class XYData(QObject):
         if hasattr(self.data, ylabel):
             self.ydata = getattr(self.data, self.ylabel)
 
-        self.mode = get_xy_mode(self.xdata, self.ydata)
+        self.xy_mode = get_xy_mode(self.xdata, self.ydata)
 
     def change_mode(self, mode:Literal["fluorescence", "transmission"]):
         if mode == self.data.mode:

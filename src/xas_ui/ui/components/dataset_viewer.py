@@ -14,14 +14,15 @@ class RawDataViewer(QWidget):
         super().__init__()
         self.setMaximumWidth(300)
         layout = QVBoxLayout(); self.setLayout(layout)
+        self.parent = parent
 
         self.signals = WorkerSignals()
 
         self.data = None
 
         header = QHBoxLayout(); layout.addLayout(header)
-        header.addWidget(QLabel("Raw Data"))
-        pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+        header.addWidget(QLabel("<h4>Raw Data</h4>"))
+        pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
         self.view_button = QPushButton(icon=self.style().standardIcon(pxmap),
                                     flat=True)
         header.addWidget(self.view_button)
@@ -43,10 +44,13 @@ class RawDataViewer(QWidget):
     def toggle_view(self):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
-            pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+            pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
+            
         else:
             self.stackview.setCurrentIndex(0)
-            pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
+            pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+
+        self.parent.hide_all()
     
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
@@ -74,10 +78,11 @@ class RawDataViewer(QWidget):
 class ProcDataViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
+        self.parent = parent
         layout = QVBoxLayout(); self.setLayout(layout)
 
         header = QHBoxLayout(); layout.addLayout(header)
-        header.addWidget(QLabel("Processed Data"))
+        header.addWidget(QLabel("<h4>Processed Data</h4>"))
         pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
         self.view_button = QPushButton(icon=self.style().standardIcon(pxmap),
                                      flat=True)
@@ -104,12 +109,14 @@ class ProcDataViewer(QWidget):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
             pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+            
         else:
             self.stackview.setCurrentIndex(0)
             pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
-    
-        self.view_button.setIcon(self.style().standardIcon(pxmap))
 
+        self.parent.hide_all()
+
+        self.view_button.setIcon(self.style().standardIcon(pxmap))
 
 class DatasetViewer(QWidget):
     def __init__(self, parent=None):
@@ -117,16 +124,21 @@ class DatasetViewer(QWidget):
 
         layout = QVBoxLayout(); self.setLayout(layout)
 
-
         data_layout = QVBoxLayout(); layout.addLayout(data_layout)
         tmp_layout = QVBoxLayout(); layout.addLayout(tmp_layout)
 
-        widget_raw = RawDataViewer(); tmp_layout.addWidget(widget_raw)
-        widget_proc = ProcDataViewer(); tmp_layout.addWidget(widget_proc)
+        widget_raw = RawDataViewer(self); tmp_layout.addWidget(widget_raw)
+        widget_proc = ProcDataViewer(self); tmp_layout.addWidget(widget_proc)
 
         # should make this into a TreeView widget later.
         self.widgets = {"raw data": widget_raw, "proc data": widget_proc}
 
+    def hide_all(self):
+        if self.widgets["raw data"].stackview.currentIndex() == 1 and \
+        self.widgets["proc data"].stackview.currentIndex() == 0:
+            self.setMaximumHeight(200)
+        else:
+            self.setMaximumHeight(300)
 
 
 
