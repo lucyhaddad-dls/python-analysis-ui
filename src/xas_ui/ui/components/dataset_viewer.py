@@ -1,7 +1,6 @@
 # given a datamodel,
 # list raw data + processed data (if any) as a ListView widget:
 
-# this should not emit any signals I don't think?
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout,
                                QPushButton, QStackedWidget, QStyle,
                              QComboBox, QListWidget, QListWidgetItem)
@@ -67,8 +66,6 @@ class RawDataViewer(QWidget):
     def on_mode_change(self):
         combo:QComboBox = self.widgets[0]
         mode = combo.currentText()
-
-     
         # on mode change emit a signal that can be picked up by other
         # widgets
         self.signals.result.emit(mode)
@@ -120,13 +117,14 @@ class DatasetViewer(QWidget):
 
         layout = QVBoxLayout(); self.setLayout(layout)
 
-        # heading for raw data
+
         data_layout = QVBoxLayout(); layout.addLayout(data_layout)
-        tmp_layout = QHBoxLayout(); layout.addLayout(tmp_layout)
+        tmp_layout = QVBoxLayout(); layout.addLayout(tmp_layout)
 
         widget_raw = RawDataViewer(); tmp_layout.addWidget(widget_raw)
         widget_proc = ProcDataViewer(); tmp_layout.addWidget(widget_proc)
 
+        # should make this into a TreeView widget later.
         self.widgets = {"raw data": widget_raw, "proc data": widget_proc}
 
 

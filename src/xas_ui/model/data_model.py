@@ -1,9 +1,13 @@
 from PySide6.QtCore import QObject
 from xas_toolbox.io import XasMeasurement, read_data
-from typing import Literal, Any
+from typing import Literal, Any, TypedDict
 import numpy as np
 from .data_utils import get_xy_mode
 from xas_ui.model.signal_utils import WorkerSignals
+
+class ProcessingStep(TypedDict):
+    name: str
+    parameters: dict[str, Any]
 
 class XYData(QObject):
     def __init__(self, data:XasMeasurement, 
@@ -44,17 +48,24 @@ class XYData(QObject):
 class DataModel(QObject):
     raw_data:None|XYData
     processed_data:None|XYData
-    process_info:list[dict]
+
+    processing_steps:list[ProcessingStep] = []
 
     def add_raw_data(self, paths:str|list[str]):
         data = read_data(paths)
         self.raw_data = make_xy_data(data=data, stage_label="raw")
 
+        # reset processing steps:
+        self.processing_steps = []
+        self.update_process_info(process_info={"name":"read_data",
+                                               "parameters":{"paths":paths}})
+     
+
     def add_processed_data(self, data:XYData):
         self.processed_data = data
 
     def update_process_info(self, process_info:dict[str, Any]):
-        self.process_info.append(process_info)
+        self.processing_steps.append(process_info)
 
     def update_raw_data(self, attr, value):
         if attr == "mode":
@@ -80,5 +91,7 @@ def apply_process(data_model:DataModel,
     process_inf = {"name": process_name}
     for k, v in process_params.items():
         process_inf[k] = v
+        
+    process_inf = {"parameters": [process_inf]}
 
     data_model.update_process_info(process_inf)
