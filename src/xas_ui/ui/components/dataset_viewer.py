@@ -13,7 +13,7 @@ from xas_ui.model.signal_utils import WorkerSignals
 class RawDataViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
-        self.setMaximumWidth(200)
+        self.setMaximumWidth(300)
         layout = QVBoxLayout(); self.setLayout(layout)
 
         self.signals = WorkerSignals()
@@ -26,12 +26,6 @@ class RawDataViewer(QWidget):
         self.view_button = QPushButton(icon=self.style().standardIcon(pxmap),
                                     flat=True)
         header.addWidget(self.view_button)
-
-        path_info = QHBoxLayout()
-        path_info.addWidget(QLabel("Path(s): "))
-        self.path_label = QLabel("")
-        path_info.addWidget(self.path_label)
-        layout.addLayout(path_info)
 
         self.stackview = QStackedWidget(self)
         layout.addWidget(self.stackview)
@@ -58,8 +52,6 @@ class RawDataViewer(QWidget):
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
     def show_data(self, data:XYData):
-
-        self.path_label.setText(str(data.data.meta.path))
         [w.clear() for w in self.widgets]
         labels = [data.xlabel, data.ylabel]
         [self.widgets[1].addItems(labels)]
