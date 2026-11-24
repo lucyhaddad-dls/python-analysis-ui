@@ -3,6 +3,7 @@ from xas_toolbox.io import XasMeasurement, read_data
 from typing import Literal, Any
 import numpy as np
 from .data_utils import get_xy_mode
+from xas_ui.model.signal_utils import WorkerSignals
 
 class XYData(QObject):
     def __init__(self, data:XasMeasurement, 
@@ -11,6 +12,7 @@ class XYData(QObject):
                  stage_label:Literal["raw", "processed", "results"], 
                  parent=None):
         super().__init__()
+        self.signals = WorkerSignals()
 
         self.stage_label:Literal["raw", "processed", "results"] = stage_label
         self.data:XasMeasurement = data
@@ -32,10 +34,12 @@ class XYData(QObject):
         if mode == self.data.mode:
             return
         if mode == "transmission":
-            self.data.ydata = self.data.transData.mutrans
+            self.ydata = self.data.transData.mutrans
         if mode == "fluorescence":
-            self.data.ydata = self.data.fluorData.mufluor
+            self.ydata = self.data.fluorData.mufluor
         self.data.mode = mode
+
+        self.signals.finished.emit()
 
 class DataModel(QObject):
     raw_data:None|XYData
