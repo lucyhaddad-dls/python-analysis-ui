@@ -43,3 +43,4 @@ class ProcessingOptionsViewer(QWidget):
     def enable_buttons(self, data:XYData=None):
         for k, v in self.buttons.items():
             v.setDisabled(False)
+            # set data for relevant widgets?
