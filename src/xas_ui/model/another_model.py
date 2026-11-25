@@ -101,7 +101,7 @@ class FullDataModel(QObject):
 
         self.proc_data = ProcData(xdata=data["xdata"], ydata=data["ydata"],
                                   xlabel=xlabel, ylabel=ylabel)
-
+        self.signals.proc_data.emit(self.proc_data)
         self.proc_data.signals.result.connect(self.broadcast_processed_data)
 
         self.proc_history.append(meta)
