@@ -1,4 +1,4 @@
-from .data_model import DataModel, make_xy_data
+from .data_model import DataModel, make_xy_data, XYData
 from xas_ui.ui.main_window import MainWindow
 from functools import partial
 from typing import Literal, Any
@@ -25,6 +25,9 @@ class DataPresenter:
         self.proc_data_updates = main_widget.proc_data_updates
         self.plot_updates = main_widget.plots
 
+        for signal in main_widget.proc_data_changes:
+            signal.result.connect(self.on_process_data)
+
     def on_read_data(self, files):
         self.model.add_raw_data(files)
         for fn in self.raw_data_updates:
@@ -39,5 +42,18 @@ class DataPresenter:
         if datatype == "raw":
             self.model.update_raw_data(attr, values)
             self.plot_updates["raw"].plot_raw_data(self.model.raw_data)
-        # if datatype == "processed":
-            #self.model.update_processed_data(attr, values)
+
+    def on_process_data(self, result_dict:dict):
+        data = result_dict["data"]
+        xy = XYData(stage_label="processed")
+        xy.xdata = data["xdata"]
+        xy.ydata = data["ydata"]
+        xy.xlabel = "xdata"
+        xy.ylabel = "ydata"
+
+        params = result_dict["params"]
+        self.model.add_processed_data(xy)
+        self.model.update_process_info(params)
+        
+        for fn in self.proc_data_updates:
+            fn(xy)

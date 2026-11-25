@@ -1,13 +1,28 @@
 # e0 viewer !
 # need: xdata, ydata, metadata, (XYData ?)
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
-                               QPushButton, QLabel, QLineEdit)
+                               QPushButton, QLabel, QLineEdit, QDialog,
+                               QDialogButtonBox)
 from xas_ui.model.data_model import XYData
 import numpy as np
 from xas_ui.model.data_utils import guess_edge_meta, get_e0_shifts
 from xas_ui.model.signal_utils import WorkerSignals
 from xas_ui.ui.components.plotting.reference_data_plot import ReferenceDataPlot
+from xas_ui.model.__xas_toolbox import shift_to_iref
 
+class ShiftDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Shift Data")
+        button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
+        button_box = QDialogButtonBox(button)
+        button_box.accepted.connect(self.accept)
+        button_box.rejected.connect(self.reject)
+
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel(f"<h4>Shift Data by Calculated Values?</h4>"))
+        layout.addWidget(button_box)
+        self.setLayout(layout)
 
 class RefAnalysisWidget(QWidget):
     def __init__(self, parent=None):
@@ -72,6 +87,9 @@ class RefAnalysisWidget(QWidget):
         self.proc_info = {}
 
     def update_data(self, data:XYData):
+
+        self.xas_data = data.data
+
         self.xdata = data.xdata
         self.ydata = data.ydata
         self.xy_mode = data.xy_mode
@@ -86,20 +104,28 @@ class RefAnalysisWidget(QWidget):
         self.plot.plot_data(self.xdata, self.ydata,
                             self.xy_mode)
         
-
     def on_shift_data(self):
-        ...
+        self.dialog = ShiftDialog()
+        if self.dialog.exec():
+            self.xdata = shift_to_iref(self.xdata, self.Eshifts)
+            self.write_processed_data()
 
-    def write_processed_data(self, ):
-        ...
+    def write_processed_data(self):
+
+        self.proc_info["data"] = {"xdata": self.xdata, "ydata": self.ydata}
+        
+        self.signals.result.emit(self.proc_info)
+
+        self.plot.plot_data(self.xdata, self.ydata, self.xy_mode)
+        self.update_e0_info()
 
     def get_scan_meta(self):
         atsym = self.absorber_field.text()
         edge, atsyms, error = guess_edge_meta(self.xdata,
                                               self.ydata,
                                               atsym)
-        self.proc_info["ref_edge"] = edge
-        self.proc_info["ref_symbol"] = atsyms
+        
+        self.proc_info["params"] = {"ref_edge": edge, "ref_symbol": atsyms}
 
         if error is False:
             self.absorber_label.setText(f"<font color='black'>{atsyms}</font>")
@@ -118,7 +144,7 @@ class RefAnalysisWidget(QWidget):
         self.shift_button.setDisabled(False)
         e0_pred, e0_calc = get_e0_shifts(self.xdata,
                                          self.ydata,
-                                         self.proc_info["ref_symbol"],
+                                         self.proc_info["params"]["ref_symbol"],
                                          self.xy_mode)
         
         if isinstance(e0_pred, list) and isinstance(e0_calc, list):
@@ -132,7 +158,8 @@ class RefAnalysisWidget(QWidget):
         else:
             self.Eshifts = np.array(e0_pred) - np.array(e0_calc)
 
-        self.proc_info["E_shifts"] = self.Eshifts
+        self.proc_info["proc_params"] = {"Eshifts": self.Eshifts}
+
         if isinstance(self.Eshifts, float):
             if self.Eshifts == 0:
                 self.shift_button.setDisabled(True)
@@ -140,6 +167,5 @@ class RefAnalysisWidget(QWidget):
             if len(list(set(self.Eshifts))) == 1 and self.Eshifts[0] == 0:
                 self.shift_button.setDisabled(True)
             
-
         self.plot.plot_e0_data(self.xdata, self.ydata, self.xy_mode,
                                e0_pred, e0_calc, self.Eshifts)

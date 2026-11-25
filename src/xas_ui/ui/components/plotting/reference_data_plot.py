@@ -28,7 +28,6 @@ class ReferenceDataPlot(QWidget):
     def plot_e0_data(self, xdata, ydata, xy_mode, e0_pred, e0_calc,
                      Eshifts):
 
-        
         self.e0_plot.ax.clear()
 
         if xy_mode == "single":

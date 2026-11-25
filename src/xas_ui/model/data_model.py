@@ -10,29 +10,31 @@ class ProcessingStep(TypedDict):
     parameters: dict[str, Any]
 
 class XYData(QObject):
-    def __init__(self, data:XasMeasurement, 
-                 xlabel:str, 
-                 ylabel:str, 
-                 stage_label:Literal["raw", "processed", "results"], 
+    def __init__(self, data:XasMeasurement=None, 
+                 xlabel:str=None, 
+                 ylabel:str=None, 
+                 stage_label:Literal["raw", "processed", "results"]="raw", 
                  parent=None):
         super().__init__()
+        # make a different class for processed data?
         self.signals = WorkerSignals()
 
         self.stage_label:Literal["raw", "processed", "results"] = stage_label
-        self.data:XasMeasurement = data
+        self.data:XasMeasurement|None = data
         self.xlabel:str = xlabel
         self.ylabel:str = ylabel
         self.xdata:None|np.ndarray = None
         self.ydata: None|np.ndarray = None
         self.xy_mode: None|Literal["single", "stack", "multi"] = None
 
-        if hasattr(self.data, self.xlabel):
-            self.xdata = getattr(self.data, self.xlabel)
+        if self.stage_label == "raw":
+            if hasattr(self.data, self.xlabel):
+                self.xdata = getattr(self.data, self.xlabel)
 
-        if hasattr(self.data, ylabel):
-            self.ydata = getattr(self.data, self.ylabel)
+            if hasattr(self.data, ylabel):
+                self.ydata = getattr(self.data, self.ylabel)
 
-        self.xy_mode = get_xy_mode(self.xdata, self.ydata)
+            self.xy_mode = get_xy_mode(self.xdata, self.ydata)
 
     def change_mode(self, mode:Literal["fluorescence", "transmission"]):
         if mode == self.data.mode:

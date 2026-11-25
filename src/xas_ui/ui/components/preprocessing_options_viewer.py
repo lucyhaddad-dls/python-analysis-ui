@@ -51,3 +51,7 @@ class PreprocessingOptionsViewer(QWidget):
         self.ref_widget = RefAnalysisWidget(self)
         self.ref_widget.update_data(self.data)
         self.ref_widget.show()
+        self.ref_widget.signals.result.connect(self.write_proc_data)
+
+    def write_proc_data(self, data:dict):
+        self.signals.result.emit(data)

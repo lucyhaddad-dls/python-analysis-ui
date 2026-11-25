@@ -50,7 +50,8 @@ class MainWidget(QWidget):
         self.raw_data_changes = {"mode": datasetviewer.widgets["raw data"].signals,
                                  }
 
-        self.proc_data_changes = [prepocess_widget.signals, processing_widget.signals]
+        self.proc_data_changes = [prepocess_widget.signals, 
+                                  processing_widget.signals]
 
         self.plots = {"raw": raw_data_plot}
 
