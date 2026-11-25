@@ -1,0 +1,79 @@
+import numpy as np
+from typing import Literal, Any
+from xas_toolbox.io import XasMeasurement
+from xas_toolbox.xas.edges.find_e0 import compare_e0s, get_edge_symbol
+
+def get_xy_mode(x:np.ndarray|list[np.ndarray]|None, y:np.ndarray|list[np.ndarray]|None)\
+    ->Literal["single","multi","stack"]|None:
+    if x is None or y is None:
+        return None
+
+    if isinstance(x, np.ndarray):
+        if x.ndim > 1: mode = "multi"
+        else:
+            if isinstance(y, np.ndarray) and y.ndim > 1:
+                mode = "stack"
+            if isinstance(y, np.ndarray) and y.ndim == 1:
+                mode = "single"
+            if isinstance(y, list) and len(y) == len(x):
+                y = np.array(y)
+                mode = "single"
+    else:
+        if len(x) == 1:
+            x = np.array(x)
+            y = np.array(y)
+            mode = "single"
+        else:
+            mode = "multi"
+
+    return mode
+
+
+def check_aq_mode(data:XasMeasurement)\
+    ->list[Literal["transmission", "fluorescence", "reference"]]:
+
+    available = []
+
+    if data.transData.mutrans is not None:
+        available.append("transmission")
+    if data.fluorData.mufluor is not None:
+        available.append("fluorescence")
+    if data.refData.murefer is not None:
+        available.append("reference")
+
+    return available
+
+
+def guess_edge_meta(x:np.ndarray, y:np.ndarray, symbol:str|None)-> tuple[str|list[str], str|list[str],bool]:
+        mode = get_xy_mode(x, y)
+        error = False
+
+        if len(symbol) == 0 or symbol is None:
+            out = get_edge_symbol(x, y)
+            if mode == "single":
+                symbols = out[0]
+                edge = out[-1]
+            else:
+                symbols = list(set([o[0] for o in out]))
+                edge = list(set(o[1] for o in out))
+                if len(edge) == 1: edge = edge[0]
+                if len(symbols) == 1:
+                    symbols = symbols[0]
+                else: error = True
+        else:
+            edge = get_edge_symbol(x, y, symbol)
+            symbols = symbol
+
+        if not isinstance(edge, str): error = True
+
+        return edge, symbols, error
+
+def get_e0_shifts(xdata, ydata, ref_symbol, xy_mode):
+    if xy_mode != "multi":
+        e0_pred, e0_calc = compare_e0s(xdata, ydata, ref_symbol)
+    else:
+        e0_pred, e0_calc = [], []
+        for i in range(xdata.shape[0]):
+            e0p, e0c = compare_e0s(xdata[i,:], ydata[i,:], ref_symbol)
+            e0_pred.append(e0p); e0_calc.append(e0c)
+    return e0_pred, e0_calc

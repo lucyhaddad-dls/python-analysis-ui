@@ -1,5 +1,5 @@
 [project]
-name = "python_analysis_ui"
+name = "xas_ui"
 version = "0.1.0"
 description = ""
 readme = "README.md"

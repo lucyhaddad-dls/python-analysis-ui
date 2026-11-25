@@ -287,4 +287,3 @@ def interpolate_fit_data(
 
     return dtmp, ctmp
 
-
