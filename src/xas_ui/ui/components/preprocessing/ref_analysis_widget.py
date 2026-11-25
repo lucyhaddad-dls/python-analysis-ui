@@ -112,6 +112,7 @@ class RefAnalysisWidget(QWidget):
             self.edge_label.setText(f"<font color='red'><b>WARNING:\
              MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
 
+        self.update_e0_info()
         
     def update_e0_info(self):
         self.shift_button.setDisabled(False)
@@ -122,13 +123,13 @@ class RefAnalysisWidget(QWidget):
         
         if isinstance(e0_pred, list) and isinstance(e0_calc, list):
             _e0_pred = [f"{e}, " for e in e0_pred]; _e0_calc = [f"{e}, " for e in e0_calc]
-            self.edge_info_tmp.setText(f"Edge info:<br/>pred: {_e0_pred}<br/>calc:{_e0_calc}")
+            self.edge_info_label.setText(f"Edge info:<br/>pred: {_e0_pred}<br/>calc:{_e0_calc}")
         else:
-            self.edge_info_tmp.setText(f"Edge info:<br/>pred: {e0_pred}<br/>calc:{e0_calc}")
+            self.edge_info_label.setText(f"Edge info:<br/>pred: {e0_pred}<br/>calc:{e0_calc}")
 
-        if self.mode == "single":
+        if self.xy_mode == "single":
             self.Eshifts = e0_pred - e0_calc
-        if self.mode == "multi" or self.mode == "stack":
+        else:
             self.Eshifts = np.array(e0_pred) - np.array(e0_calc)
 
         self.proc_info["E_shifts"] = self.Eshifts

@@ -27,21 +27,26 @@ class ReferenceDataPlot(QWidget):
 
     def plot_e0_data(self, xdata, ydata, xy_mode, e0_pred, e0_calc,
                      Eshifts):
+
         
         self.e0_plot.ax.clear()
 
         if xy_mode == "single":
-            _idxe = np.where(xdata >= e0_calc)[0][0]
+            _idxe = int(np.abs(xdata - e0_calc).argmin())
+            _idxp = int(np.abs(xdata-e0_pred).argmin())
+
             self.line_plot.ax.plot(xdata[_idxe], ydata[_idxe], "rx",
                               label = r"$e0_{calc}$")
-            _idxp = np.where(xdata >= e0_pred)[0][0]
+           
             self.line_plot.ax.plot(xdata[_idxp], ydata[_idxp], "bx",
                               label=r"$e0_{pred}$")
 
             minE = np.min([e0_calc, e0_pred])
             maxE = np.max([e0_calc, e0_pred])
-            lo = np.where(xdata >= minE - 100)[0][0]
-            hi = np.where(xdata >= maxE + 100)[0][0]
+
+            lo = int(np.abs(xdata - (minE - 100)).argmin())
+            hi = int(np.abs(xdata - (maxE + 100)).argmin())
+    
             self.e0_plot.ax.plot(xdata[lo:hi], ydata[lo:hi])
             self.e0_plot.ax.plot(xdata[_idxe], ydata[_idxe], "rx",
                                           label = r"$e0_{calc}$")
@@ -53,8 +58,9 @@ class ReferenceDataPlot(QWidget):
                             xy = (np.mean(xdata[lo:hi]), np.mean(ydata[lo:hi])))
            
         if xy_mode == "stack":
-            _idxe = np.where(xdata >= e0_calc)[0][0]
-            _idxp = np.where(xdata >= e0_pred)[0][0]
+            _idxe = int(np.abs(xdata - e0_calc).argmin())
+            _idxp = int(np.abs(xdata-e0_pred).argmin())
+
             self.line_plot.ax.plot(xdata[_idxe], ydata[:,_idxe].T, "rx",
                                           label = r"$e0_{calc}$")
             self.line_plot.ax.plot(xdata[_idxp], ydata[:,_idxp].T, "bx",
@@ -66,19 +72,21 @@ class ReferenceDataPlot(QWidget):
             self.e0_plot.ax.set_xlabel("Scan Index")
             self.e0_plot.ax.set_ylabel(r"$E0_{pred} - E0_{calc} (eV)")
          
-        if self.mode == "multi":
+        if xy_mode == "multi":
             for i in range(len(e0_calc)):
-                _idxe = np.where(xdata[i,:] >= e0_calc[i])[0][0]
-                _idxp = np.where(xdata[i,:] >= e0_pred[i])[0][0]
-                self.line_plot.ax.plot(xdata[i,_idxe], ydata[i, _idxe], "rx", 
-                                  label=r"$e0_{calc}$")
-                self.line_plot.ax.plot(xdata[i,_idxp], ydata[i, _idxp], "bx",
-                                  label=r"$e0_{pred}$")
+                _idxe = int(np.abs(xdata[i,:] - e0_calc[i]).argmin())
+                _idxp = int(np.abs(xdata[i,:] - e0_pred[i]).argmin())
+
+                line1 = self.line_plot.ax.plot(xdata[i,_idxe], ydata[i, _idxe], "rx")
+                line2 = self.line_plot.ax.plot(xdata[i,_idxp], ydata[i, _idxp], "bx")
                 self.e0_plot.ax.set_title(r"$\Delta E_0$")
                 self.e0_plot.ax.plot(Eshifts, "o-")
                 self.e0_plot.ax.set_xlabel("Scan Index")
                 self.e0_plot.ax.set_ylabel(r"$E0_{pred} - E0_{calc} (eV)$")
-                
+
+            line1[0].set_label(r"$e0_{calc}$")
+            line2[0].set_label(r"$e0_{pred}$")
+
         self.line_plot.ax.legend()
         self.e0_plot.draw_idle()
         self.line_plot.draw_idle()
