@@ -17,12 +17,11 @@ class MainWidget(QWidget):
         self.file_dialog = FileDialogWidget(self)
         datasetviewer = DatasetViewer(self)
         
-
         prepocess_widget = PreprocessingOptionsViewer(self)
         processing_widget = ProcessingOptionsViewer(self)
 
         raw_data_plot = StackedDataPlot()
-
+        proc_data_plot = StackedDataPlot()
 
         lhs_layout = QVBoxLayout()
         lhs_layout.addWidget(self.file_dialog)
@@ -36,7 +35,11 @@ class MainWidget(QWidget):
 
         layout.addLayout(lhs_layout)
 
-        layout.addWidget(raw_data_plot)
+        plot_layout = QVBoxLayout()
+        plot_layout.addWidget(raw_data_plot)
+        plot_layout.addSpacing(40)
+        plot_layout.addWidget(proc_data_plot)
+        layout.addLayout(plot_layout)
 
         self.raw_data_updates = [datasetviewer.widgets["raw data"].show_data,
                                  raw_data_plot.plot_raw_data,
@@ -53,7 +56,7 @@ class MainWidget(QWidget):
         self.proc_data_changes = [prepocess_widget.signals, 
                                   processing_widget.signals]
 
-        self.plots = {"raw": raw_data_plot}
+        self.plots = {"raw": raw_data_plot, "proc": proc_data_plot}
 
 
 class MainWindow(QMainWindow):

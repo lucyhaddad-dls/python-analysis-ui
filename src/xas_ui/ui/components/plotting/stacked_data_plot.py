@@ -23,6 +23,10 @@ class StackedDataPlot(QWidget):
         self.plots = [plot_1d, plot_nd]
         [self.stackview.addWidget(w) for w in self.plots]
 
+    def clear_plot(self):
+        self.plots[0].clear_plot()
+        self.plots[1].clear_plot()
+
     def plot_data(self, xdata, ydata, xy_mode):
         if xy_mode == "single":
             self.stackview.setCurrentIndex(0)

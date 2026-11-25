@@ -79,6 +79,8 @@ class ProcDataViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         self.parent = parent
+        self.signals = WorkerSignals()
+
         layout = QVBoxLayout(); self.setLayout(layout)
 
         header = QHBoxLayout(); layout.addLayout(header)
@@ -121,9 +123,10 @@ class ProcDataViewer(QWidget):
 class DatasetViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
+        self.setMaximumHeight(300)
 
         layout = QVBoxLayout(); self.setLayout(layout)
-
+        
         data_layout = QVBoxLayout(); layout.addLayout(data_layout)
         tmp_layout = QVBoxLayout(); layout.addLayout(tmp_layout)
 
