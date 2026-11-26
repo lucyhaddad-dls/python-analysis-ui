@@ -16,22 +16,19 @@ class Provider:
         self.model = model
         self.app = app
 
-        self.app.main_widget.signals.raw_data.connect(self.change_raw_data)
-
         self.app.main_widget.signals.runner.connect(self.mutate_raw_data)
 
         self.model.signals.raw_data.connect(self.on_raw_data_change)
         self.model.signals.proc_data.connect(self.on_proc_data_change)
         self.model.signals.metadata.connect(self.on_metadata_change)
 
-    def change_raw_data(self, files):
-        self.model.add_raw_data(files)
-
     def mutate_raw_data(self, kwargs:MutationParams):
         fn_name = kwargs["fn_name"]
         params = kwargs["params"]
         if fn_name == "change mode":
             self.model.raw_data.change_mode(**params)
+        if fn_name == "read data":
+            self.model.add_raw_data(**params)
  
     def on_raw_data_change(self, data:ExpData):
         # update and clear things as needed.

@@ -43,15 +43,18 @@ class MainWidget(QWidget):
         self.plots = {"raw data": raw_data_plot,}
 
     def on_read_data(self, files:str|list[str]):
-        self.signals.raw_data.emit(files)
+        self.signals.runner.emit({"fn_name": "read data",
+                                  "params":{"paths":files}})
+        self.signals.finished.emit()
 
     def on_change_mode(self, mode:Literal["fluorescence", "transmission"]):
         self.signals.runner.emit({"fn_name": "change mode",
                                     "params": {"mode":mode}})
+        self.signals.finished.emit()
 
-                    
+
     def on_raw_data_change(self, data:ExpData):
-        # clear processed data widgetd + update raw
+        # clear processed data widget + update raw
         # data viewer.
         self.dataset_viewer.widgets["raw data"].update_view(data)
         self.plots["raw data"].plot_raw_data(data)
