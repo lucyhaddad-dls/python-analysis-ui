@@ -34,9 +34,6 @@ class ExpData(QObject):
 
         self.xy_mode = get_xy_mode(self.xdata, self.ydata)
 
-        # give a signal once the data is read in correctly.
-        self.signals.result.emit(self.data)
-
     def change_mode(self, mode:Literal["fluorescence", "transmission"]):
         if mode == self.data.mode:
             return
@@ -50,25 +47,23 @@ class ExpData(QObject):
         self.signals.result.emit(self.data)
         self.signals.finished.emit()
 
-
 class ProcData(QObject):
     def __init__(self, xdata, ydata,
                  xlabel:str="energy",
                  ylabel:str="mu"):
 
+        # make into properties + emit signal on change?
         self.xlabel:str = xlabel
         self.ylabel:str = ylabel
 
         self.signals = WorkerSignals()
         self.set_xy_data(xdata, ydata)
-
+        
     def set_xy_data(self, xdata, ydata):
+        # make into properties + emit signal on change?
         self.xdata = xdata
         self.ydata = ydata
 
-        # emit tuple of [x, y] when data is set.
-        self.signals.result.emit((self.xdata, self.ydata))
-        self.signals.finished.emit()
     
 
 class FullDataModel(QObject):
@@ -86,6 +81,7 @@ class FullDataModel(QObject):
         # clear the processed data + processing history:
         self.proc_history = []
         self.proc_data = None
+        self.signals.raw_data.emit(self.raw_data)
         self.signals.proc_data.emit(self.proc_data)
         self.signals.metadata.emit(self.proc_history)
 

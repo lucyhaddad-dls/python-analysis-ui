@@ -1,62 +1,44 @@
-from PySide6.QtWidgets import (QMainWindow, QHBoxLayout, QVBoxLayout, QWidget,
-                               QLabel)
-from .components.file_dialog import FileDialogWidget
-from .components.dataset_viewer import DatasetViewer
-from .components.preprocessing_options_viewer import PreprocessingOptionsViewer
-from .components.processing_options_viewer import ProcessingOptionsViewer
-from xas_ui.model.data_model import XYData
-from .components.plotting.stacked_data_plot import StackedDataPlot
+
+
+from PySide6.QtWidgets import *
+from .components.file_dialog_widget import FileDialogWidget
+from xas_ui.model.signal_utils import DataModelSignals
+from .components.stacked_data_viewer import DatasetViewer
+from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__()
 
-    
+        self.signals = DataModelSignals()
+
         layout = QHBoxLayout(); self.setLayout(layout)
-
         self.file_dialog = FileDialogWidget(self)
-        datasetviewer = DatasetViewer(self)
-        
-        prepocess_widget = PreprocessingOptionsViewer(self)
-        processing_widget = ProcessingOptionsViewer(self)
+        self.file_dialog.signals.result.connect(self.on_read_data)
 
-        raw_data_plot = StackedDataPlot()
-        proc_data_plot = StackedDataPlot()
+        self.dataset_viewer = DatasetViewer(self)
 
-        lhs_layout = QVBoxLayout()
+        lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
         lhs_layout.addWidget(self.file_dialog)
 
-        raw_data_layout = QHBoxLayout()
-        raw_data_layout.addWidget(datasetviewer)
-        lhs_layout.addLayout(raw_data_layout)
+        data_layout = QHBoxLayout()
+        data_layout.addWidget(self.dataset_viewer)
+        lhs_layout.addLayout(data_layout)
 
-        lhs_layout.addWidget(prepocess_widget)
-        lhs_layout.addWidget(processing_widget)
+    def on_read_data(self, files:str|list[str]):
+        self.signals.raw_data.emit(files)
 
-        layout.addLayout(lhs_layout)
+    def on_raw_data_change(self, data:ExpData):
+        # clear processed data widgetd + update raw
+        # data viewer.
+        self.dataset_viewer.widgets["raw data"].update_view(data)
 
-        plot_layout = QVBoxLayout()
-        plot_layout.addWidget(raw_data_plot)
-        plot_layout.addSpacing(40)
-        plot_layout.addWidget(proc_data_plot)
-        layout.addLayout(plot_layout)
+    def on_proc_data_change(self, data:ProcData):
+        self.dataset_viewer.widgets["proc data"].update_view(data)
 
-        self.raw_data_updates = [datasetviewer.widgets["raw data"].show_data,
-                                 raw_data_plot.plot_raw_data,
-                                 prepocess_widget.enable_buttons,
-                                 processing_widget.enable_buttons
-                                 ]
-        
-        self.proc_data_updates = [datasetviewer.widgets["proc data"].update_data,] 
+    def on_save_new_data(self, new_data:ProcessingResult):
+        print("save new data.")
 
-        # list of widgets which are able to alter the raw data:
-        self.raw_data_changes = {"mode": datasetviewer.widgets["raw data"].signals,
-                                 }
-
-        self.proc_data_changes = [prepocess_widget.signals, 
-                                  processing_widget.signals]
-
-        self.plots = {"raw": raw_data_plot, "proc": proc_data_plot}
 
 
 class MainWindow(QMainWindow):
@@ -68,4 +50,3 @@ class MainWindow(QMainWindow):
         self.main_widget = MainWidget(self)
         self.setCentralWidget(self.main_widget)
         self.show()
-

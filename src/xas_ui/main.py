@@ -1,15 +1,15 @@
 import sys
 from PySide6.QtWidgets import QApplication
-from xas_ui.model.data_model import DataModel
-from xas_ui.model.presenter import DataPresenter
+from xas_ui.model.model import FullDataModel
+from xas_ui.model.provider import Provider
 from xas_ui.ui.main_window import MainWindow
 
 def run():
 
     app = QApplication(sys.argv)
-    model = DataModel()
+    model = FullDataModel()
     window = MainWindow()
-    presenter = DataPresenter(model=model, view=window)
+    presenter = Provider(model=model, app=window)
     window.show()
     sys.exit(app.exec())
 
