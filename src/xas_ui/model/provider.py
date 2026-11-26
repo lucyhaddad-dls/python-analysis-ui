@@ -33,4 +33,4 @@ class Provider:
 
     def on_metadata_change(self, data:list[ProcessingStep]):
         # update + clear as needed.
-        ...
+        self.app.main_widget.history_widget.update_view(self.model.proc_history)

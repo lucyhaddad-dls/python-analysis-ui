@@ -65,7 +65,6 @@ class ProcData(QObject):
         self.ydata = ydata
 
     
-
 class FullDataModel(QObject):
     raw_data: None|ExpData
     proc_data: None|ProcData
@@ -79,7 +78,9 @@ class FullDataModel(QObject):
         self.raw_data.signals.result.connect(self.broadcast_raw_data)
 
         # clear the processed data + processing history:
-        self.proc_history = []
+        self.proc_history = [{"name":"read data", "parameters":{
+                                "paths": paths
+                                }}]
         self.proc_data = None
         self.signals.raw_data.emit(self.raw_data)
         self.signals.proc_data.emit(self.proc_data)

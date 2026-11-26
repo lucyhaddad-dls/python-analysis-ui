@@ -1,9 +1,11 @@
 
 
-from PySide6.QtWidgets import *
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
+                               QPushButton, QMainWindow)
 from .components.file_dialog_widget import FileDialogWidget
 from xas_ui.model.signal_utils import DataModelSignals
 from .components.stacked_data_viewer import DatasetViewer
+from .components.metaview import HistoryView
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 
 class MainWidget(QWidget):
@@ -13,13 +15,20 @@ class MainWidget(QWidget):
         self.signals = DataModelSignals()
 
         layout = QHBoxLayout(); self.setLayout(layout)
+
+        self.history_widget = HistoryView()
+        history_button = QPushButton("Show Processing History")
+        history_button.clicked.connect(self.history_widget.show)
+
         self.file_dialog = FileDialogWidget(self)
         self.file_dialog.signals.result.connect(self.on_read_data)
 
         self.dataset_viewer = DatasetViewer(self)
 
         lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
-        lhs_layout.addWidget(self.file_dialog)
+        tmp_layout = QHBoxLayout()
+        [tmp_layout.addWidget(w) for w in [self.file_dialog, history_button]]
+        lhs_layout.addLayout(tmp_layout)
 
         data_layout = QHBoxLayout()
         data_layout.addWidget(self.dataset_viewer)
