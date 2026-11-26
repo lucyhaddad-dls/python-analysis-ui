@@ -33,10 +33,11 @@ class RawDataViewer(QWidget):
         tmp_layout = QVBoxLayout(); widget.setLayout(tmp_layout)
 
         combo_layout = QHBoxLayout()
-        set_mode_button = QPushButton("Set Mode")
-        set_mode_button.clicked.connect(self.on_mode_change)
+        self.set_mode_button = QPushButton("Set Mode")
+        self.set_mode_button.clicked.connect(self.on_mode_change)
+        self.set_mode_button.setDisabled(True)
         combo = QComboBox()
-        [combo_layout.addWidget(w) for w in [combo, set_mode_button]]
+        [combo_layout.addWidget(w) for w in [combo, self.set_mode_button]]
         dataview = QListWidget()
         tmp_layout.addLayout(combo_layout)
         tmp_layout.addWidget(dataview)
@@ -70,6 +71,7 @@ class RawDataViewer(QWidget):
         initial_mode = data.mode
         if initial_mode is not None:
             self.widgets[0].setCurrentText(initial_mode)
+        self.set_mode_button.setDisabled(False)
      
     def on_mode_change(self):
         combo:QComboBox = self.widgets[0]
