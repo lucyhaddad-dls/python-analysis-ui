@@ -6,9 +6,13 @@ from .components.file_dialog_widget import FileDialogWidget
 from xas_ui.model.signal_utils import DataModelSignals
 from .components.stacked_data_viewer import DatasetViewer
 from .components.metaview import HistoryView
+from .components.processing.preprocessing_widgets import PreprocessingWidgets
+from .components.processing.processing_widgets import ProcessingWidgets
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from xas_ui.ui.plotting import StackedDataPlot
 from typing import Literal
+
+from .components.save_data_dialog import SaveDataDialog
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -19,8 +23,8 @@ class MainWidget(QWidget):
         layout = QHBoxLayout(); self.setLayout(layout)
 
         self.history_widget = HistoryView()
-        history_button = QPushButton("Show Processing History")
-        history_button.clicked.connect(self.history_widget.show)
+        self.history_button = QPushButton("Show Processing History")
+        self.history_button.clicked.connect(self.show_history)
 
         self.file_dialog = FileDialogWidget(self)
         self.file_dialog.signals.result.connect(self.on_read_data)
@@ -30,12 +34,20 @@ class MainWidget(QWidget):
 
         lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
         tmp_layout = QHBoxLayout()
-        [tmp_layout.addWidget(w) for w in [self.file_dialog, history_button]]
+        [tmp_layout.addWidget(w) for w in [self.file_dialog, self.history_button]]
         lhs_layout.addLayout(tmp_layout)
 
         data_layout = QHBoxLayout()
         data_layout.addWidget(self.dataset_viewer)
         lhs_layout.addLayout(data_layout)
+
+        processing_layout = QVBoxLayout()
+        preprocessing_widget = PreprocessingWidgets(self)
+        processing_widget = ProcessingWidgets(self)
+        [processing_layout.addWidget(w) for w in [preprocessing_widget, processing_widget]]
+        lhs_layout.addLayout(processing_layout)
+
+        self.processing_widgets = [preprocessing_widget, preprocessing_widget]
 
         raw_data_plot = StackedDataPlot(self)
         layout.addWidget(raw_data_plot)
@@ -52,12 +64,13 @@ class MainWidget(QWidget):
                                     "params": {"mode":mode}})
         self.signals.finished.emit()
 
-
     def on_raw_data_change(self, data:ExpData):
         # clear processed data widget + update raw
         # data viewer.
         self.dataset_viewer.widgets["raw data"].update_view(data)
         self.plots["raw data"].plot_raw_data(data)
+        [widget.enable_buttons(data) for widget in self.processing_widgets]
+        
 
     def on_proc_data_change(self, data:ProcData):
         self.dataset_viewer.widgets["proc data"].update_view(data)
@@ -65,7 +78,13 @@ class MainWidget(QWidget):
     def on_save_new_data(self, new_data:ProcessingResult):
         print("save new data.")
 
-
+    def show_history(self):
+        if self.history_widget.isHidden() is True:
+            self.history_widget.show()
+            self.history_button.setText("Hide Processing History")
+        else:
+            self.history_widget.hide()
+            self.history_button.setText("Show Processing History")
 
 class MainWindow(QMainWindow):
     def __init__(self):

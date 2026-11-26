@@ -23,6 +23,8 @@ class Provider:
         self.model.signals.metadata.connect(self.on_metadata_change)
 
     def mutate_raw_data(self, kwargs:MutationParams):
+        #ŧhis could be altered to also mutate_processed_data
+        # in the future..........
         fn_name = kwargs["fn_name"]
         params = kwargs["params"]
         if fn_name == "change mode":
@@ -34,8 +36,6 @@ class Provider:
                 "parameters":{k:v for k, v in params.items()}}
         
         self.model.update_proc_history(step)
-       
-    
 
     def on_raw_data_change(self, data:ExpData):
         # update and clear things as needed.

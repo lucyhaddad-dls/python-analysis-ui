@@ -16,7 +16,9 @@ class XYData(TypedDict):
 
 class ProcessingResult(TypedDict):
     data: XYData
+    meta: None | dict[str, Any]
     info: ProcessingStep
+    name: None | str
 
 class ExpData(QObject):
     def __init__(self, data:XasMeasurement,
@@ -32,6 +34,7 @@ class ExpData(QObject):
 
         self.xdata = getattr(data, xlabel)
         self.ydata = getattr(data, ylabel)
+        self.signals.finished.emit()
 
         self.xy_mode = get_xy_mode(self.xdata, self.ydata)
 
@@ -51,7 +54,8 @@ class ExpData(QObject):
 class ProcData(QObject):
     def __init__(self, xdata, ydata,
                  xlabel:str="energy",
-                 ylabel:str="mu"):
+                 ylabel:str="mu",
+                 meta:None|dict[str,Any]=None):
 
         # make into properties + emit signal on change?
         self.xlabel:str = xlabel
@@ -59,6 +63,9 @@ class ProcData(QObject):
 
         self.signals = WorkerSignals()
         self.set_xy_data(xdata, ydata)
+
+        if meta is not None:
+            self.metadata = meta
         
     def set_xy_data(self, xdata, ydata):
         # make into properties + emit signal on change?
@@ -66,11 +73,13 @@ class ProcData(QObject):
         self.ydata = ydata
 
         self.signals.finished.emit()
-    
+
+
 class FullDataModel(QObject):
 
     raw_data: None|ExpData
-    proc_data: None|ProcData
+
+    proc_data: None|dict[str, ProcData]
     proc_history: list[ProcessingStep] = []
 
     signals = DataModelSignals()
@@ -79,10 +88,6 @@ class FullDataModel(QObject):
         data = read_data(paths)
         self.raw_data = ExpData(data, xlabel="energy", ylabel="mu")
 
-        # clear the processed data + processing history:
-        # self.proc_history = [{"name":"read data", "parameters":{
-                                # "paths": paths
-                                # }}]
         self.proc_history = []
         self.proc_data = None
         self.signals.raw_data.emit(self.raw_data)
@@ -100,25 +105,36 @@ class FullDataModel(QObject):
 
     def add_proc_data(self, result_dict:ProcessingResult):
         data = result_dict["data"]
-        meta = result_dict["info"]
+        info = result_dict["info"]
+        name = result_dict["name"]
+        meta = result_dict["meta"]
 
         xlabel = "energy"; ylabel = "mu"
 
-        params = meta["parameters"]
+        params = info["parameters"]
+
         if "xlabel" in params.keys(): xlabel = params["xlabel"]
         if "ylabel" in params.keys(): ylabel = params["ylabel"]
 
-        self.proc_data = ProcData(xdata=data["xdata"], ydata=data["ydata"],
-                                  xlabel=xlabel, ylabel=ylabel)
+        proc_data = ProcData(xdata=data["xdata"],
+                                  ydata=data["ydata"],
+                                  xlabel=xlabel,
+                                  ylabel=ylabel, 
+                                  meta=meta)
+
+        self.proc_data[name] = proc_data
         self.signals.proc_data.emit(self.proc_data)
 
         self.proc_data.signals.finished.connect(self.broadcast_processed_data)
 
-        self.proc_history.append(meta)
+        self.proc_history.append(info)
         self.signals.metadata.emit(self.proc_history)
+        self.signals.finished.emit()
 
     def broadcast_raw_data(self):
         self.signals.raw_data.emit(self.raw_data)
+        self.signals.finished.emit()
 
     def broadcast_processed_data(self):
         self.signals.proc_data.emit(self.proc_data)
+        self.signals.finished.emit()
