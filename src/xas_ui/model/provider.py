@@ -29,7 +29,14 @@ class Provider:
             self.model.raw_data.change_mode(**params)
         if fn_name == "read data":
             self.model.add_raw_data(**params)
- 
+
+        step = {"name": fn_name,
+                "parameters":{k:v for k, v in params.items()}}
+        
+        self.model.update_proc_history(step)
+       
+    
+
     def on_raw_data_change(self, data:ExpData):
         # update and clear things as needed.
         self.app.main_widget.on_raw_data_change(data)

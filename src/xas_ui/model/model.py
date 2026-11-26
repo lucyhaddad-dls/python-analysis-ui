@@ -80,15 +80,23 @@ class FullDataModel(QObject):
         self.raw_data = ExpData(data, xlabel="energy", ylabel="mu")
 
         # clear the processed data + processing history:
-        self.proc_history = [{"name":"read data", "parameters":{
-                                "paths": paths
-                                }}]
+        # self.proc_history = [{"name":"read data", "parameters":{
+                                # "paths": paths
+                                # }}]
+        self.proc_history = []
         self.proc_data = None
         self.signals.raw_data.emit(self.raw_data)
         self.signals.proc_data.emit(self.proc_data)
         self.signals.metadata.emit(self.proc_history)
 
+        self.signals.finished.emit()
+
         self.raw_data.signals.finished.connect(self.broadcast_raw_data)
+
+    def update_proc_history(self, step:ProcessingStep):
+        self.proc_history.append(step)
+        self.signals.metadata.emit(self.proc_history)
+        self.signals.finished.emit()
 
     def add_proc_data(self, result_dict:ProcessingResult):
         data = result_dict["data"]
