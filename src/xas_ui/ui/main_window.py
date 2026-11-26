@@ -49,14 +49,16 @@ class MainWidget(QWidget):
 
         self.processing_widgets = [preprocessing_widget, preprocessing_widget]
 
+        preprocessing_widget.signals.result.connect(self.on_save_new_data)
+
         raw_data_plot = StackedDataPlot(self)
         layout.addWidget(raw_data_plot)
 
         self.plots = {"raw data": raw_data_plot,}
 
     def on_read_data(self, files:str|list[str]):
-        self.signals.runner.emit({"fn_name": "read data",
-                                  "params":{"paths":files}})
+        self.signals.runner.emit(("raw", {"fn_name": "read data",
+                                  "params":{"paths":files}}))
         self.signals.finished.emit()
 
     def on_change_mode(self, mode:Literal["fluorescence", "transmission"]):
@@ -76,7 +78,7 @@ class MainWidget(QWidget):
         self.dataset_viewer.widgets["proc data"].update_view(data)
 
     def on_save_new_data(self, new_data:ProcessingResult):
-        print("save new data.")
+        self.signals.runner.emit(("proc", new_data))
 
     def show_history(self):
         if self.history_widget.isHidden() is True:

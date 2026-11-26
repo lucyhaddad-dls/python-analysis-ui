@@ -9,7 +9,7 @@ from xas_ui.model.data_utils import guess_edge_meta, get_e0_shifts
 from xas_ui.model.signal_utils import WorkerSignals
 from xas_ui.ui.plotting.reference_data_plot import ReferenceDataPlot
 from xas_ui.model.__xas_toolbox import shift_to_iref
-from xas_ui.model.model import ExpData
+from xas_ui.model.model import ExpData, ProcessingResult
 from xas_ui.ui.components.save_data_dialog import SaveDataDialog
 
 class RefAnalysisWidget(QWidget):
@@ -23,6 +23,9 @@ class RefAnalysisWidget(QWidget):
         layout = QVBoxLayout(); self.setLayout(layout)
         layout.addWidget(QLabel("<h2>Reference Dataset Analysis</h2>"))
         self.setMaximumWidth(1000); self.setMinimumWidth(500)
+
+        self.ref_symbol = None
+        self.ref_edge = None
 
         tmp_layout = QHBoxLayout()
         label = QLabel("Set Absorbing Atom: ")
@@ -68,11 +71,15 @@ class RefAnalysisWidget(QWidget):
         close_button = QPushButton("Close Window")
         close_button.clicked.connect(self.close)
         self.shift_button.setDisabled(True)
-        [button_layout.addWidget(w) for w in [self.shift_button, close_button]]
+
+        self.save_button = QPushButton("Save Shifted Data?")
+        self.save_button.setDisabled(True)
+        self.save_button.clicked.connect(self.on_save_data)
+        [button_layout.addWidget(w) for w in [self.shift_button, 
+                                              self.save_button,
+                                              close_button]]
         self.shift_button.clicked.connect(self.on_shift_data)
         layout.addLayout(button_layout)
-
-        self.proc_info = {}
 
     def update_data(self, data:ExpData):
 
@@ -91,38 +98,48 @@ class RefAnalysisWidget(QWidget):
 
         self.plot.plot_data(self.xdata, self.ydata,
                             self.xy_mode)
-        
+
+        self._Eshifts = None
+
     def on_shift_data(self):
-        self.dialog = SaveDataDialog()
-        if self.dialog.exec():
-            self.xdata = shift_to_iref(self.xdata, self.Eshifts)
-            self.dialog.signals.result.connect(self.write_processed_data)
+        self.xdata = shift_to_iref(self.xdata, self.Eshifts)
+        self.save_button.setDisabled(False)
 
-    def write_processed_data(self, name:str=None,
-                             overwrite:bool=True):
+        # this _Eshifts value is independent of the plotting one.
+        # so don't delete pls!
+        if self._Eshifts is None:
+            self._Eshifts = self.Eshifts
 
-        self.proc_info["data"] = {"xdata": self.xdata, 
-                                  "ydata": self.ydata}
-
-        result = {"data": self.proc_info["data"],
-                  "info": {"fn_name": "shift data", 
-                           "params": self.proc_info["proc_params"]},
-                  "name": name,
-                  "meta": self.proc_info["params"]}
-        # need to put this in a state suitable for the model.
-
-        self.signals.result.emit(result)
         self.plot.plot_data(self.xdata, self.ydata, self.xy_mode)
         self.update_e0_info()
         
+
+    def on_save_data(self):
+        self.dialog = SaveDataDialog()
+        self.dialog.show()
+        self.dialog.signals.result.connect(self.write_processed_data)
+            
+    def write_processed_data(self, save_params:dict[str, str|bool]):
+
+        res: ProcessingResult = {
+            "data": {"xdata":self.xdata, "ydata":self.ydata},
+            "info": {"name":"shift data", 
+                     "parameters": {"Eshift":self._Eshifts}},
+            "meta": {"ref_edge": self.ref_edge,
+                     "ref_symbol": self.ref_symbol},
+            "name": save_params["name"],
+            }
+        
+        self.signals.result.emit(res)
+        self.close()
 
     def get_scan_meta(self):
         atsym = self.absorber_field.text()
         edge, atsyms, error = guess_edge_meta(self.xdata,
                                               self.ydata,
                                               atsym)
-        
-        self.proc_info["params"] = {"ref_edge": edge, "ref_symbol": atsyms}
+        self.ref_edge = edge
+        self.ref_symbol = atsyms
 
         if error is False:
             self.absorber_label.setText(f"<font color='black'>{atsyms}</font>")
@@ -135,13 +152,14 @@ class RefAnalysisWidget(QWidget):
             self.edge_label.setText(f"<font color='red'><b>WARNING:\
              MULTIPLE VALUES DETECTED:<br/>{label}</b></font>")
 
+   
         self.update_e0_info()
         
     def update_e0_info(self):
         self.shift_button.setDisabled(False)
         e0_pred, e0_calc = get_e0_shifts(self.xdata,
                                          self.ydata,
-                                         self.proc_info["params"]["ref_symbol"],
+                                         self.ref_symbol,
                                          self.xy_mode)
         
         if isinstance(e0_pred, list) and isinstance(e0_calc, list):
@@ -155,7 +173,6 @@ class RefAnalysisWidget(QWidget):
         else:
             self.Eshifts = np.array(e0_pred) - np.array(e0_calc)
 
-        self.proc_info["proc_params"] = {"Eshifts": self.Eshifts}
 
         if isinstance(self.Eshifts, float):
             if self.Eshifts == 0:

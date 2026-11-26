@@ -34,9 +34,12 @@ class ProcDataViewer(QWidget):
         self.widgets = [dataview,]
         [self.stackview.addWidget(w) for w in [empty, widget]]
 
-    def update_view(self, data:ProcData|None):
+    def update_view(self, data:dict[str,ProcData]|None):
         [w.clear() for w in self.widgets]
         if data is not None:
+            keys = list(data.keys())
+            if len(keys) == 0: return
+            data = data[keys[0]]
             labels = [data.xlabel, data.ylabel]
             [self.widgets[0].addItems(labels)]
 

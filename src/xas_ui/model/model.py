@@ -89,7 +89,7 @@ class FullDataModel(QObject):
         self.raw_data = ExpData(data, xlabel="energy", ylabel="mu")
 
         self.proc_history = []
-        self.proc_data = None
+        self.proc_data = {}
         self.signals.raw_data.emit(self.raw_data)
         self.signals.proc_data.emit(self.proc_data)
         self.signals.metadata.emit(self.proc_history)
@@ -125,7 +125,8 @@ class FullDataModel(QObject):
         self.proc_data[name] = proc_data
         self.signals.proc_data.emit(self.proc_data)
 
-        self.proc_data.signals.finished.connect(self.broadcast_processed_data)
+        for k, v in self.proc_data.items():
+            v.signals.finished.connect(self.broadcast_processed_data)
 
         self.proc_history.append(info)
         self.signals.metadata.emit(self.proc_history)
