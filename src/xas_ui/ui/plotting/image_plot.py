@@ -23,7 +23,7 @@ class RoiCanvas(FigureCanvasQTAgg):
 
         self.roi_select = RectangleSelector(ax=self.ax, 
             onselect=on_roi_change, useblit=True, 
-            minspanx=1, minspany=1, spancoords="data",
+            minspanx=1, minspany=0.5, spancoords="data",
             interactive=True, props={"edgecolor": "red",
             "alpha":0.2, "fill":True})
         
@@ -47,8 +47,8 @@ class RoiCanvas(FigureCanvasQTAgg):
         if xy_mode == "stack":
             xydata = np.vstack((np.arange(0, len(self.x), 1), self.y))
             img = self.ax.imshow(xydata, aspect="auto",
-                        interpolation=None, origin="lower",
-                        extent=[0, len(x), 0, y.shape[0]],
+                        interpolation=None, origin="upper",
+                        extent=[0, len(x), 0, y.shape[0]-1],
                         vmin =self.y.min(), vmax=self.y.max())
             xticks = np.linspace(0, len(x), 5)
 
@@ -67,8 +67,9 @@ class RoiCanvas(FigureCanvasQTAgg):
 
             img = self.ax.imshow(xydata, vmin=np.min(self.y),
                             vmax=np.max(self.y), aspect="auto",
-                            interpolation=None, origin="lower",
-                            extent=[0, xmax, 0, len(x)-1])
+                            interpolation=None, origin="upper",
+                            extent=[0, xmax, 0, len(x)])
+                            # extent wrong i think
             xticks = np.linspace(0, xmax, 5)
             emin = np.nanmin([x[0] for x in self.x])
             emax = np.nanmax([x[-1] for x in self.x])

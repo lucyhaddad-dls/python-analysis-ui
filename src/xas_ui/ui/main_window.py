@@ -62,8 +62,8 @@ class MainWidget(QWidget):
         self.signals.finished.emit()
 
     def on_change_mode(self, mode:Literal["fluorescence", "transmission"]):
-        self.signals.runner.emit({"fn_name": "change mode",
-                                    "params": {"mode":mode}})
+        self.signals.runner.emit(("raw", {"fn_name": "change mode",
+                                    "params": {"mode":mode}}))
         self.signals.finished.emit()
 
     def on_raw_data_change(self, data:ExpData):
