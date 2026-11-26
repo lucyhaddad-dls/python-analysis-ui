@@ -2,9 +2,10 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, 
                                QComboBox, QStackedWidget)
 
-from .line_plot import LineCanvas
+from .line_canvas import LineCanvas
 from .roi_widget import RoiWidget
-from xas_ui.model.data_model import XYData, get_xy_mode
+from xas_ui.model.data_utils import get_xy_mode
+from xas_ui.model.model import ExpData
 
 class StackedDataPlot(QWidget):
     def __init__(self, parent=None):
@@ -23,10 +24,6 @@ class StackedDataPlot(QWidget):
         self.plots = [plot_1d, plot_nd]
         [self.stackview.addWidget(w) for w in self.plots]
 
-    def clear_plot(self):
-        self.plots[0].clear_plot()
-        self.plots[1].clear_plot()
-
     def plot_data(self, xdata, ydata, xy_mode):
         if xy_mode == "single":
             self.stackview.setCurrentIndex(0)
@@ -36,6 +33,8 @@ class StackedDataPlot(QWidget):
 
         current_plot.plot_data(xdata, ydata, xy_mode)
 
-    def plot_raw_data(self, data:XYData):
+    def plot_raw_data(self, data:ExpData):
         xymode = get_xy_mode(data.xdata, data.ydata)
         self.plot_data(data.xdata, data.ydata, xymode)
+
+    #def plot_proc_data(....): ?

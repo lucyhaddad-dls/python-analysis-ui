@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout)
-from .line_plot import LineCanvas
+from .line_canvas import LineCanvas
 from .image_plot import RoiCanvas
 
 class RoiWidget(QWidget):
@@ -15,9 +15,6 @@ class RoiWidget(QWidget):
 
         self.plots = [img_plot, line_plot]
         [layout.addWidget(w) for w in self.plots]
-
-    def clear_plot(self):
-        [plot.clear_plot() for plot in self.plots]
 
     def plot_data(self, xdata, ydata, xy_mode):
         self._xymode = xy_mode

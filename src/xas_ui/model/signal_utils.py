@@ -13,6 +13,7 @@ class DataModelSignals(QObject):
     raw_data = Signal(object)
     proc_data = Signal(object)
     metadata = Signal(object)
+    runner = Signal(object)
 
 class Worker(QRunnable):
     def __init__(self, function, *args, **kwargs):
