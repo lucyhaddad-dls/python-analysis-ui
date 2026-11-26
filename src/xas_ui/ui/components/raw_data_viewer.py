@@ -31,12 +31,18 @@ class RawDataViewer(QWidget):
         empty = EmptyWidget()
         widget = QWidget()
         tmp_layout = QVBoxLayout(); widget.setLayout(tmp_layout)
-        combo = QComboBox(); dataview = QListWidget()
-        [tmp_layout.addWidget(w) for w in [combo, dataview]]
+
+        combo_layout = QHBoxLayout()
+        set_mode_button = QPushButton("Set Mode")
+        set_mode_button.clicked.connect(self.on_mode_change)
+        combo = QComboBox()
+        [combo_layout.addWidget(w) for w in [combo, set_mode_button]]
+        dataview = QListWidget()
+        tmp_layout.addLayout(combo_layout)
+        tmp_layout.addWidget(dataview)
+
         self.widgets = [combo, dataview]
         [self.stackview.addWidget(w) for w in [widget, empty]]
-
-        combo.currentTextChanged.connect(self.on_mode_change)
 
     def toggle_view(self):
         if self.stackview.currentIndex() == 0:
@@ -57,14 +63,16 @@ class RawDataViewer(QWidget):
         [self.widgets[1].addItems(labels)]
         # get possible modes and set here.
         modes = check_aq_mode(data.data)
+
         modes = filter(lambda m: m != "reference", modes)
         self.widgets[0].addItems(modes)
 
-        initial_mode = data.data.mode
+        initial_mode = data.mode
         if initial_mode is not None:
             self.widgets[0].setCurrentText(initial_mode)
-
+     
     def on_mode_change(self):
         combo:QComboBox = self.widgets[0]
         mode = combo.currentText()
         self.signals.result.emit(mode)
+        self.signals.finished.emit()
