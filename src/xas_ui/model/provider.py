@@ -4,6 +4,9 @@ from .model import (FullDataModel, ExpData, ProcData, ProcessingResult,
 from functools import partial
 from typing import Any, Literal, TypedDict
 from xas_ui.ui.main_window import MainWindow
+from .data_utils import align_and_stack
+
+from .__xas_toolbox import shift_to_iref
 
 class MutationParams(TypedDict):
     fn_name: str
@@ -49,8 +52,20 @@ class Provider:
         self.model.update_proc_history(step)
 
     def mutate_processed_data(self, kwargs:ProcessingResult):
+        fn = kwargs["info"]["name"]
+        if fn == "stack data":
+            data = align_and_stack(self.model.raw_data.data)
+            kwargs["data"]["xdata"] = data.energy
+            kwargs["data"]["ydata"] = data.mu
+
+        if fn == "shift data":
+            xdata = kwargs["data"]["xdata"]
+            Eshifts = kwargs["info"]["parameters"]["Eshift"]
+            xdata = shift_to_iref(xdata, Eshifts)
+            kwargs["data"]["xdata"] = xdata
+        
         self.model.add_proc_data(kwargs)
-    
+
 
     def on_raw_data_change(self, data:ExpData):
         # update and clear things as needed.

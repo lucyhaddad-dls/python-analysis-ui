@@ -2,8 +2,12 @@ from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QComboBox, QLabel,
                                QPushButton, QListWidget, QWidget)
 
 from xas_ui.model.signal_utils import WorkerSignals
-from xas_ui.model.model import ExpData
+from xas_ui.model.model import ExpData, ProcessingResult
 from .ref_analysis_widget import RefAnalysisWidget
+from .stack_data_dialog import StackDataDialog
+from ..save_data_dialog import SaveDataDialog
+from functools import partial
+from typing import Literal
 
 class PreprocessingWidgets(QWidget):
     def __init__(self, parent=None):
@@ -27,6 +31,7 @@ class PreprocessingWidgets(QWidget):
         label = QLabel("<h5>Stack to Single Axis</h5>")
         stack_button = QPushButton("Run")
         stack_button.setDisabled(True)
+        stack_button.clicked.connect(self.on_stack_data)
         [tmp_layout.addWidget(w) for w in [label, stack_button]]
         layout.addLayout(tmp_layout)
 
@@ -51,7 +56,33 @@ class PreprocessingWidgets(QWidget):
         self.ref_widget = RefAnalysisWidget(self)
         self.ref_widget.update_data(self.data)
         self.ref_widget.show()
-        self.ref_widget.signals.result.connect(self.write_proc_data)
+        self.ref_widget.signals.finished.connect(partial(self.save_data, "shift data"))
 
-    def write_proc_data(self, data:dict):
-        self.signals.result.emit(data)
+    def on_stack_data(self):
+        self.stack_dialog = StackDataDialog(self)
+        self.stack_dialog.show()
+        self.stack_dialog.accepted.connect(partial(self.save_data, "stack data"))
+
+    def save_data(self, method:Literal["stack data", "shift data"]):
+        self.dialog = SaveDataDialog()
+        self.dialog.show()
+        self.dialog.signals.result.connect(partial(self.write_processed_data, 
+                                                   method))
+        
+
+    def write_processed_data(self, method:Literal["stack data", "shift data"],
+                             save_params:dict[str, str| bool]):
+
+        if method == "stack data":
+            res: ProcessingResult = {"data": {"xdata":None, "ydata":None},
+                                 "info": {"name": "stack data",
+                                          "parameters":{}},
+                                          "name": save_params["name"],
+                                          "meta": {}}
+
+        if method == "shift data":
+            res: ProcessingResult = self.ref_widget.res
+
+        self.signals.result.emit(res)
+        self.signals.finished.emit()
+

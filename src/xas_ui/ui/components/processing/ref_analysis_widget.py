@@ -121,7 +121,7 @@ class RefAnalysisWidget(QWidget):
             
     def write_processed_data(self, save_params:dict[str, str|bool]):
 
-        res: ProcessingResult = {
+        self.res: ProcessingResult = {
             "data": {"xdata":self.xdata, "ydata":self.ydata},
             "info": {"name":"shift data", 
                      "parameters": {"Eshift":self._Eshifts}},
@@ -129,8 +129,8 @@ class RefAnalysisWidget(QWidget):
                      "ref_symbol": self.ref_symbol},
             "name": save_params["name"],
             }
+        self.signals.finished.emit()
         
-        self.signals.result.emit(res)
         self.close()
 
     def get_scan_meta(self):
