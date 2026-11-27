@@ -13,6 +13,12 @@ from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from xas_ui.ui.plotting import StackedDataPlot
 from typing import Literal
 
+# todo: add different values to the main plot.
+# add in outlier correction
+# add in fitting routines
+# add in pca
+# add in exafs routines
+
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -52,9 +58,10 @@ class MainWidget(QWidget):
         [processing_layout.addWidget(w) for w in [preprocessing_widget, processing_widget]]
         lhs_layout.addLayout(processing_layout)
 
-        self.processing_widgets = [preprocessing_widget, preprocessing_widget]
+        self.processing_widgets = [preprocessing_widget, processing_widget]
 
         preprocessing_widget.signals.result.connect(self.on_save_new_data)
+        processing_widget.signals.result.connect(self.on_save_new_data)
 
         raw_data_plot = StackedDataPlot(self)
         layout.addWidget(raw_data_plot)

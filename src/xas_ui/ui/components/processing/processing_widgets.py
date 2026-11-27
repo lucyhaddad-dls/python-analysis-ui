@@ -4,6 +4,10 @@ from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QComboBox, QLabel,
 
 from xas_ui.model.signal_utils import WorkerSignals
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
+from functools import partial
+from ..save_data_dialog import SaveDataDialog
+from .crop_data_widget import CropDataWidget
+from .pre_edge_widget import PreEdgeWidget
 
 class ProcessingWidgets(QWidget):
     def __init__(self, parent=None):
@@ -17,9 +21,8 @@ class ProcessingWidgets(QWidget):
 
         tmp_layout = QHBoxLayout()
         label = QLabel("<h5>Crop Data</h5>")
-        crop_button = QPushButton("Run")
-        crop_button.setDisabled(True)
-        [tmp_layout.addWidget(w) for w in [label, crop_button]]
+        self.crop_widget = CropDataWidget(self)
+        [tmp_layout.addWidget(w) for w in [label, self.crop_widget]]
         layout.addLayout(tmp_layout)
 
         tmp_layout = QHBoxLayout()
@@ -32,17 +35,27 @@ class ProcessingWidgets(QWidget):
 
         tmp_layout = QHBoxLayout()
         label = QLabel("<h5>Pre Edge Background</h5>")
-        pre_button = QPushButton("Run")
-        pre_button.setDisabled(True)
-        [tmp_layout.addWidget(w) for w in [label, pre_button]]
+        self.pre_edge_widget = PreEdgeWidget(self)
+        [tmp_layout.addWidget(w) for w in [label, self.pre_edge_widget]]
         layout.addLayout(tmp_layout)
 
-        self.buttons = {"crop": crop_button,
-                        "outlier": outlier_button,
-                        "pre_edge": pre_button}
+        self.buttons = {
+                        "outlier": outlier_button,}
 
     def enable_buttons(self, data:ExpData|ProcData=None):
-        ...
-        # for k, v in self.buttons.items():
-            # v.setDisabled(False)
-            # set data for relevant widgets?
+        self.crop_widget.update_data(data)
+        self.pre_edge_widget.update_data(data)
+
+    def save_data(self, result:ProcessingResult):
+        self.dialog = SaveDataDialog()
+        self.dialog.show()
+        self.dialog.signals.result.connect(partial(self.write_processed_data, 
+                                                           result))
+                
+
+    def write_processed_data(self, result:ProcessingResult,
+                             save_params:dict[str, str|bool]):
+        result["name"] = save_params["name"]
+        result["overwrite"] = save_params["overwrite"]
+        self.signals.result.emit(result)
+        self.signals.finished.emit()
