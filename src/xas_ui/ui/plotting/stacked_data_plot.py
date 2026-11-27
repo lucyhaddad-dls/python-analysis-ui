@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
 from .line_canvas import LineCanvas
 from .roi_widget import RoiWidget
 from xas_ui.model.data_utils import get_xy_mode
-from xas_ui.model.model import ExpData
+from xas_ui.model.model import ExpData, ProcData
 
 class StackedDataPlot(QWidget):
     def __init__(self, parent=None):
@@ -33,7 +33,7 @@ class StackedDataPlot(QWidget):
 
         current_plot.plot_data(xdata, ydata, xy_mode)
 
-    def plot_raw_data(self, data:ExpData):
+    def plot_raw_data(self, data:ExpData|ProcData):
         xymode = get_xy_mode(data.xdata, data.ydata)
         self.plot_data(data.xdata, data.ydata, xymode)
 

@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QComboBox, QLabel,
                                QPushButton, QListWidget, QWidget)
 
 from xas_ui.model.signal_utils import WorkerSignals
-from xas_ui.model.model import ExpData, ProcessingResult
+from xas_ui.model.model import ExpData, ProcessingResult, ProcData
 from .ref_analysis_widget import RefAnalysisWidget
 from .stack_data_dialog import StackDataDialog
 from ..save_data_dialog import SaveDataDialog
@@ -39,7 +39,7 @@ class PreprocessingWidgets(QWidget):
                         "stack": stack_button,}
 
 
-    def enable_buttons(self, data:ExpData):
+    def enable_buttons(self, data:ExpData|ProcData):
         self.data = data
 
         if data.xy_mode == "multi":

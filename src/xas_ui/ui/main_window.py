@@ -74,13 +74,15 @@ class MainWidget(QWidget):
         # clear processed data widget + update raw
         # data viewer.
         self.dataset_viewer.widgets["raw data"].update_view(data)
-        self.plots["raw data"].plot_raw_data(data)
-        [widget.enable_buttons(data) for widget in self.processing_widgets]
-        
 
     def on_proc_data_change(self, data:dict[str, ProcData]|None):
         self.dataset_viewer.widgets["proc data"].update_view(data)
         self.dataset_select.update_view(data)
+
+    def on_main_data_change(self, data:ProcData|ExpData):
+        self.plots["raw data"].plot_raw_data(data)
+        [widget.enable_buttons(data) for widget in self.processing_widgets]
+        
 
     def on_save_new_data(self, new_data:ProcessingResult):
         self.signals.runner.emit(("proc", new_data))

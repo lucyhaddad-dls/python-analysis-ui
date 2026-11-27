@@ -65,6 +65,8 @@ class ProcData(QObject):
         self.signals = WorkerSignals()
         self.set_xy_data(xdata, ydata)
 
+        self.xy_mode = get_xy_mode(self.xdata, self.ydata)
+
         if meta is not None:
             self.metadata = meta
         
@@ -81,6 +83,9 @@ class FullDataModel(QObject):
     raw_data: None|ExpData
 
     proc_data: None|dict[str, ProcData]
+
+    main_data: ExpData | ProcData
+
     proc_history: list[ProcessingStep] = []
 
     signals = DataModelSignals()
@@ -94,6 +99,8 @@ class FullDataModel(QObject):
         self.signals.raw_data.emit(self.raw_data)
         self.signals.proc_data.emit(self.proc_data)
         self.signals.metadata.emit(self.proc_history)
+
+        self.change_main_data("Raw Data")
 
         self.signals.finished.emit()
 
@@ -142,9 +149,24 @@ class FullDataModel(QObject):
         self.signals.metadata.emit(self.proc_history)
         self.signals.finished.emit()
 
+    def change_main_data(self, name:Literal["Raw Data"]| str):
+        if name == "Raw Data":
+            self.main_data = self.raw_data
+        else:
+            if name in list(self.proc_data.keys()):
+                self.main_data = self.proc_data[name]
+
+        self.signals.main_data.emit(self.main_data)
+        self.main_data.signals.finished.connect(self.broadcast_main_data)
+
     def broadcast_raw_data(self):
         self.signals.raw_data.emit(self.raw_data)
         self.signals.finished.emit()
+
+    def broadcast_main_data(self):
+        self.signals.main_data.emit(self.main_data)
+        self.signals.finished.emit()
+
 
     def broadcast_processed_data(self):
         self.signals.proc_data.emit(self.proc_data)
