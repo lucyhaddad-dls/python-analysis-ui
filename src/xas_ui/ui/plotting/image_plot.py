@@ -45,7 +45,6 @@ class RoiCanvas(FigureCanvasQTAgg):
         self.clear_plot()
 
         if xy_mode == "stack":
-            # xydata = np.vstack((np.arange(0, len(self.x), 1), self.y))
             img = self.ax.imshow(self.y, aspect="auto",
                         interpolation=None, origin="upper",
                         extent=[0, len(x), 0, y.shape[0]-1],

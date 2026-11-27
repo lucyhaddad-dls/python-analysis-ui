@@ -1,6 +1,5 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QComboBox,
                                QLabel, QDialog, QDialogButtonBox)
-from xas_toolbox.io import XasMeasurement
 from .line_canvas import LineCanvas
 from .image_plot import RoiCanvas
 from typing import Literal

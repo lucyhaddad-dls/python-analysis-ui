@@ -76,8 +76,6 @@ class Provider:
         self.app.main_widget.on_raw_data_change(data)
 
     def on_main_data_change(self, data:ExpData|ProcData):
-        print(data.xdata.shape)
-        print(data.ydata.shape)
         self.app.main_widget.on_main_data_change(data)
 
     def change_proc_data(self, result:ProcessingResult):
