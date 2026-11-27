@@ -117,7 +117,7 @@ class ProcData(QObject):
 
         xy = [self.xlabel, self.ylabel]
         for k, v in self.metadata.items():
-            if isinstance(v, str) and isinstance(v, float) and isinstance(v, int):
+            if isinstance(v, str) or isinstance(v, float) or isinstance(v, int):
                 continue
             if len(v) > 1:
                 xy.append(k)
