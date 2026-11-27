@@ -28,4 +28,3 @@ class LineCanvas(FigureCanvasQTAgg):
             self.ax.plot(x, y.T)
 
         self.draw_idle()
-

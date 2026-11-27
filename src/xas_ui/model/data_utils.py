@@ -1,6 +1,7 @@
 import numpy as np
 from typing import Literal, Any
 from xas_toolbox.io import XasMeasurement
+from xas_toolbox.xas.alignment import align_stack
 from xas_toolbox.xas.edges.find_e0 import compare_e0s, get_edge_symbol
 
 def get_xy_mode(x:np.ndarray|list[np.ndarray]|None, y:np.ndarray|list[np.ndarray]|None)\
@@ -77,3 +78,19 @@ def get_e0_shifts(xdata, ydata, ref_symbol, xy_mode):
             e0p, e0c = compare_e0s(xdata[i,:], ydata[i,:], ref_symbol)
             e0_pred.append(e0p); e0_calc.append(e0c)
     return e0_pred, e0_calc
+
+
+def align_and_stack(data:XasMeasurement):
+    """
+    For data with many-dim x and y, interpolate and stack
+    datasets so that the same energy axis can be used.
+    """
+    data = align_stack(data)
+
+    data.auxData.energy = data.energy
+    if data.mode == "fluorescence":
+        data.fluorData.mufluor = data.mu
+    if data.mode == "transmission":
+        data.transData.mutrans = data.mu
+
+    return data

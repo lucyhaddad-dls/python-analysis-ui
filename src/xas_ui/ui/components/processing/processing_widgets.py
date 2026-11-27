@@ -1,10 +1,10 @@
 
 from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QComboBox, QLabel,
                                QPushButton, QListWidget, QWidget)
-from xas_ui.model.data_model import XYData
+
 from xas_ui.model.signal_utils import WorkerSignals
 
-class ProcessingOptionsViewer(QWidget):
+class ProcessingWidgets(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         self.signals = WorkerSignals()
@@ -40,7 +40,8 @@ class ProcessingOptionsViewer(QWidget):
                         "outlier": outlier_button,
                         "pre_edge": pre_button}
 
-    def enable_buttons(self, data:XYData=None):
-        for k, v in self.buttons.items():
-            v.setDisabled(False)
+    def enable_buttons(self, data=None):
+        ...
+        # for k, v in self.buttons.items():
+            # v.setDisabled(False)
             # set data for relevant widgets?

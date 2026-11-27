@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout)
-from .line_plot import LineCanvas
+from .line_canvas import LineCanvas
 from .image_plot import RoiCanvas
 
 class RoiWidget(QWidget):

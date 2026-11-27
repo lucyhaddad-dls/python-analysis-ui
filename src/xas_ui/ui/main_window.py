@@ -1,60 +1,92 @@
-from PySide6.QtWidgets import (QMainWindow, QHBoxLayout, QVBoxLayout, QWidget,
-                               QLabel)
-from .components.file_dialog import FileDialogWidget
-from .components.dataset_viewer import DatasetViewer
-from .components.preprocessing_options_viewer import PreprocessingOptionsViewer
-from .components.processing_options_viewer import ProcessingOptionsViewer
-from xas_ui.model.data_model import XYData
-from .components.plotting.stacked_data_plot import StackedDataPlot
+
+
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
+                               QPushButton, QMainWindow)
+from .components.file_dialog_widget import FileDialogWidget
+from xas_ui.model.signal_utils import DataModelSignals
+from .components.stacked_data_viewer import DatasetViewer
+from .components.metaview import HistoryView
+from .components.processing.preprocessing_widgets import PreprocessingWidgets
+from .components.processing.processing_widgets import ProcessingWidgets
+from xas_ui.model.model import ExpData, ProcData, ProcessingResult
+from xas_ui.ui.plotting import StackedDataPlot
+from typing import Literal
+
+from .components.save_data_dialog import SaveDataDialog
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__()
 
-    
+        self.signals = DataModelSignals()
+
         layout = QHBoxLayout(); self.setLayout(layout)
 
+        self.history_widget = HistoryView()
+        self.history_button = QPushButton("Show Processing History")
+        self.history_button.clicked.connect(self.show_history)
+
         self.file_dialog = FileDialogWidget(self)
-        datasetviewer = DatasetViewer(self)
-        
+        self.file_dialog.signals.result.connect(self.on_read_data)
 
-        prepocess_widget = PreprocessingOptionsViewer(self)
-        processing_widget = ProcessingOptionsViewer(self)
+        self.dataset_viewer = DatasetViewer(self)
+        self.dataset_viewer.widgets["raw data"].signals.result.connect(self.on_change_mode)
 
-        raw_data_plot = StackedDataPlot()
+        lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
+        tmp_layout = QHBoxLayout()
+        [tmp_layout.addWidget(w) for w in [self.file_dialog, self.history_button]]
+        lhs_layout.addLayout(tmp_layout)
 
+        data_layout = QHBoxLayout()
+        data_layout.addWidget(self.dataset_viewer)
+        lhs_layout.addLayout(data_layout)
 
-        lhs_layout = QVBoxLayout()
-        lhs_layout.addWidget(self.file_dialog)
+        processing_layout = QVBoxLayout()
+        preprocessing_widget = PreprocessingWidgets(self)
+        processing_widget = ProcessingWidgets(self)
+        [processing_layout.addWidget(w) for w in [preprocessing_widget, processing_widget]]
+        lhs_layout.addLayout(processing_layout)
 
-        raw_data_layout = QHBoxLayout()
-        raw_data_layout.addWidget(datasetviewer)
-        lhs_layout.addLayout(raw_data_layout)
+        self.processing_widgets = [preprocessing_widget, preprocessing_widget]
 
-        lhs_layout.addWidget(prepocess_widget)
-        lhs_layout.addWidget(processing_widget)
+        preprocessing_widget.signals.result.connect(self.on_save_new_data)
 
-        layout.addLayout(lhs_layout)
-
+        raw_data_plot = StackedDataPlot(self)
         layout.addWidget(raw_data_plot)
 
-        self.raw_data_updates = [datasetviewer.widgets["raw data"].show_data,
-                                 raw_data_plot.plot_raw_data,
-                                 prepocess_widget.enable_buttons,
-                                 processing_widget.enable_buttons
-                                 ]
+        self.plots = {"raw data": raw_data_plot,}
+
+    def on_read_data(self, files:str|list[str]):
+        self.signals.runner.emit(("raw", {"fn_name": "read data",
+                                  "params":{"paths":files}}))
+        self.signals.finished.emit()
+
+    def on_change_mode(self, mode:Literal["fluorescence", "transmission"]):
+        self.signals.runner.emit(("raw", {"fn_name": "change mode",
+                                    "params": {"mode":mode}}))
+        self.signals.finished.emit()
+
+    def on_raw_data_change(self, data:ExpData):
+        # clear processed data widget + update raw
+        # data viewer.
+        self.dataset_viewer.widgets["raw data"].update_view(data)
+        self.plots["raw data"].plot_raw_data(data)
+        [widget.enable_buttons(data) for widget in self.processing_widgets]
         
-        self.proc_data_updates = [datasetviewer.widgets["proc data"].update_data,] 
 
-        # list of widgets which are able to alter the raw data:
-        self.raw_data_changes = {"mode": datasetviewer.widgets["raw data"].signals,
-                                 }
+    def on_proc_data_change(self, data:ProcData):
+        self.dataset_viewer.widgets["proc data"].update_view(data)
 
-        self.proc_data_changes = [prepocess_widget.signals, 
-                                  processing_widget.signals]
+    def on_save_new_data(self, new_data:ProcessingResult):
+        self.signals.runner.emit(("proc", new_data))
 
-        self.plots = {"raw": raw_data_plot}
-
+    def show_history(self):
+        if self.history_widget.isHidden() is True:
+            self.history_widget.show()
+            self.history_button.setText("Hide Processing History")
+        else:
+            self.history_widget.hide()
+            self.history_button.setText("Show Processing History")
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -65,4 +97,3 @@ class MainWindow(QMainWindow):
         self.main_widget = MainWidget(self)
         self.setCentralWidget(self.main_widget)
         self.show()
-

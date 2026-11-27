@@ -7,6 +7,14 @@ class WorkerSignals(QObject):
     error = Signal(tuple)
     result = Signal(object)
 
+class DataModelSignals(QObject):
+    finished = Signal()
+    error = Signal(tuple)
+    raw_data = Signal(object)
+    proc_data = Signal(object)
+    metadata = Signal(object)
+    runner = Signal(object)
+
 class Worker(QRunnable):
     def __init__(self, function, *args, **kwargs):
         super().__init__()
