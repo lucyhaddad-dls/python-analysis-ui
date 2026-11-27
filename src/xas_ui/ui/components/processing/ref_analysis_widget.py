@@ -121,6 +121,7 @@ class RefAnalysisWidget(QWidget):
             "meta": {"ref_edge": self.ref_edge,
                         "ref_symbol": self.ref_symbol},
             "name": None,
+            "overwrite":False
             }
         self.signals.finished.emit()
         

@@ -19,6 +19,7 @@ class ProcessingResult(TypedDict):
     meta: None | dict[str, Any]
     info: ProcessingStep
     name: None | str
+    overwrite: bool
 
 class ExpData(QObject):
     def __init__(self, data:XasMeasurement,
@@ -104,10 +105,13 @@ class FullDataModel(QObject):
         self.signals.finished.emit()
 
     def add_proc_data(self, result_dict:ProcessingResult):
+        
         data = result_dict["data"]
         info = result_dict["info"]
         name = result_dict["name"]
         meta = result_dict["meta"]
+
+        overwrite = result_dict["overwrite"]
 
         xlabel = "energy"; ylabel = "mu"
 
@@ -121,6 +125,12 @@ class FullDataModel(QObject):
                                   xlabel=xlabel,
                                   ylabel=ylabel, 
                                   meta=meta)
+
+        if overwrite is True:
+            if len(list(self.proc_data.keys())) > 0:
+                # delete most recent entry and replace with this one.
+                recent = list(self.proc_data.keys())[-1]
+                self.delete_proc_data(recent)
 
         self.proc_data[name] = proc_data
         self.signals.proc_data.emit(self.proc_data)
@@ -137,5 +147,10 @@ class FullDataModel(QObject):
         self.signals.finished.emit()
 
     def broadcast_processed_data(self):
+        self.signals.proc_data.emit(self.proc_data)
+        self.signals.finished.emit()
+
+    def delete_proc_data(self, key:str):
+        del self.proc_data[key]
         self.signals.proc_data.emit(self.proc_data)
         self.signals.finished.emit()

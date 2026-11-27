@@ -78,11 +78,13 @@ class PreprocessingWidgets(QWidget):
                                  "info": {"name": "stack data",
                                           "parameters":{}},
                                           "name": save_params["name"],
-                                          "meta": {}}
+                                          "meta": {},
+                                    "overwrite":save_params["overwrite"]}
 
         if method == "shift data":
             res: ProcessingResult = self.ref_widget.res
             res["name"] = save_params["name"]
+            res["overwrite"] = save_params["overwrite"]
 
         self.signals.result.emit(res)
         self.signals.finished.emit()

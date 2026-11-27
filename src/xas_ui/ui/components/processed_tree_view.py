@@ -32,6 +32,7 @@ class ProcessedTreeView(QWidget):
         widget = QWidget()
         tmp_layout = QVBoxLayout(); widget.setLayout(tmp_layout)
         dataview = QTreeWidget(columnCount=1)
+        dataview.setHeaderLabel("Saved Datasets")
         tmp_layout.addWidget(dataview)
         self.widgets = {"dataview": dataview, }
         [self.stackview.addWidget(w) for w in [empty, widget]]
@@ -66,7 +67,7 @@ class ProcessedTreeView(QWidget):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
             pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
-            self.setMaximumHeight(800)
+            self.setMaximumHeight(1000)
             
         else:
             self.stackview.setCurrentIndex(0)
