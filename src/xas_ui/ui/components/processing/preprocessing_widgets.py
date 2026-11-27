@@ -82,6 +82,7 @@ class PreprocessingWidgets(QWidget):
 
         if method == "shift data":
             res: ProcessingResult = self.ref_widget.res
+            res["name"] = save_params["name"]
 
         self.signals.result.emit(res)
         self.signals.finished.emit()

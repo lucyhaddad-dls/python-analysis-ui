@@ -48,14 +48,13 @@ class RawDataViewer(QWidget):
     def toggle_view(self):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
-            pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
-            
+            pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+            self.setMaximumHeight(100)
         else:
             self.stackview.setCurrentIndex(0)
-            pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+            pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
+            self.setMaximumHeight(200)
 
-        self.parent.hide_all()
-    
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
     def update_view(self, data:ExpData):

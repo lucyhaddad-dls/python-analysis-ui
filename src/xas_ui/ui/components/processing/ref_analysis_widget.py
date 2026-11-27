@@ -10,7 +10,6 @@ from xas_ui.model.signal_utils import WorkerSignals
 from xas_ui.ui.plotting.reference_data_plot import ReferenceDataPlot
 from xas_ui.model.__xas_toolbox import shift_to_iref
 from xas_ui.model.model import ExpData, ProcessingResult
-from xas_ui.ui.components.save_data_dialog import SaveDataDialog
 
 class RefAnalysisWidget(QWidget):
     def __init__(self, parent=None):
@@ -115,23 +114,21 @@ class RefAnalysisWidget(QWidget):
         
 
     def on_save_data(self):
-        self.dialog = SaveDataDialog()
-        self.dialog.show()
-        self.dialog.signals.result.connect(self.write_processed_data)
-            
-    def write_processed_data(self, save_params:dict[str, str|bool]):
-
         self.res: ProcessingResult = {
             "data": {"xdata":self.xdata, "ydata":self.ydata},
             "info": {"name":"shift data", 
-                     "parameters": {"Eshift":self._Eshifts}},
+                        "parameters": {"Eshift":self._Eshifts}},
             "meta": {"ref_edge": self.ref_edge,
-                     "ref_symbol": self.ref_symbol},
-            "name": save_params["name"],
+                        "ref_symbol": self.ref_symbol},
+            "name": None,
             }
         self.signals.finished.emit()
         
         self.close()
+            
+   
+
+        
 
     def get_scan_meta(self):
         atsym = self.absorber_field.text()
