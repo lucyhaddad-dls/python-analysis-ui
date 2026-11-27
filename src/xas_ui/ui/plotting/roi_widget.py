@@ -40,3 +40,6 @@ class RoiWidget(QWidget):
         
         self.plots[1].clear_plot()
         self.plots[1].plot_data(x, y, self._xymode)
+
+    def clear_plot(self):
+        [plot.clear_plot() for plot in self.plots]

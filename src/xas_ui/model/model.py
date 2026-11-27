@@ -90,11 +90,13 @@ class ProcData(QObject):
     def __init__(self, xdata, ydata,
                  xlabel:str="energy",
                  ylabel:str="mu",
-                 meta:None|dict[str,Any]=None):
+                 meta:None|dict[str,Any]=None,
+                 name:str=None):
 
         # make into properties + emit signal on change?
         self.xlabel:str = xlabel
         self.ylabel:str = ylabel
+        self.name = name
 
         self.signals = WorkerSignals()
         self.set_xy_data(xdata, ydata)
@@ -176,7 +178,8 @@ class FullDataModel(QObject):
                                   ydata=data["ydata"],
                                   xlabel=xlabel,
                                   ylabel=ylabel, 
-                                  meta=meta)
+                                  meta=meta,
+                                  name=name)
 
         if overwrite is True:
             if len(list(self.proc_data.keys())) > 0:

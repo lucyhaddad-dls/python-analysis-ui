@@ -30,6 +30,7 @@ class MainWidget(QWidget):
         self.file_dialog.signals.result.connect(self.on_read_data)
 
         self.dataset_select = MainDatasetSelect(self)
+        self.dataset_select.signals.axis_changed.connect(self.on_save_new_data)
 
         self.dataset_viewer = DatasetViewer(self)
         self.dataset_viewer.widgets["raw data"].signals.result.connect(self.on_change_mode)
