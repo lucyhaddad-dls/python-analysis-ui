@@ -63,24 +63,23 @@ class RoiCanvas(FigureCanvasQTAgg):
         if xy_mode == "multi":
             
             xmax = np.nanmax([len(x) for x in self.x])
-            xydata = np.vstack((np.arange(0, xmax, 1), self.y))
 
-            img = self.ax.imshow(xydata, vmin=np.min(self.y),
+            img = self.ax.imshow(self.y, vmin=np.min(self.y),
                             vmax=np.max(self.y), aspect="auto",
                             interpolation=None, origin="upper",
                             extent=[0, xmax, 0, len(x)])
-                            # extent wrong i think
+
             xticks = np.linspace(0, xmax, 5)
             emin = np.nanmin([x[0] for x in self.x])
             emax = np.nanmax([x[-1] for x in self.x])
             xlabels = [round(x, 2) for x in np.linspace(emin, emax, 5)]
 
             if len(x) < 20:
-                yticks = np.arange(0, len(x)-1, 1)
-                yticklabels = np.arange(1, len(x), 1)
+                yticks = np.arange(0, len(x), 1)
+                yticklabels = np.arange(1, len(x)+1, 1)
             else:
-                yticks = np.linspace(0, len(x)-1, 20)
-                yticklabels = np.linspace(1, len(x), 20, dtype=int)
+                yticks = np.linspace(0, len(x), 20)
+                yticklabels = np.linspace(1, len(x)+1, 20, dtype=int)
 
         self._colorbar = self.ax.figure.colorbar(img, ax=self.ax)
     
