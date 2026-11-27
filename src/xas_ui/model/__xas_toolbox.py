@@ -64,8 +64,10 @@ def crop_xy(
     else:
         upper = int(np.abs(x - bounds[-1]).argmin())
         lower = int(np.abs(x - bounds[0]).argmin())
-
-    xcrop = x[lower:upper]
+    if x.ndim == 1:
+        xcrop = x[lower:upper]
+    else:
+        xcrop = x[:, lower:upper]
     if y.ndim == 1:
         ycrop = y[lower:upper]
     else:
