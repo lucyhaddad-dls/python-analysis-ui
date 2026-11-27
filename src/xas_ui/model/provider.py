@@ -21,6 +21,7 @@ class Provider:
         self.app = app
 
         self.app.main_widget.signals.runner.connect(self.mutate_data)
+        self.app.main_widget.dataset_select.signals.result.connect(self.model.change_main_data)
 
         self.model.signals.raw_data.connect(self.on_raw_data_change)
         self.model.signals.proc_data.connect(self.on_proc_data_change)
@@ -75,7 +76,6 @@ class Provider:
         self.app.main_widget.on_raw_data_change(data)
 
     def on_main_data_change(self, data:ExpData|ProcData):
-        print("main data change.")
         self.app.main_widget.on_main_data_change(data)
 
     def change_proc_data(self, result:ProcessingResult):

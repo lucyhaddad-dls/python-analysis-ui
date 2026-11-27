@@ -46,9 +46,9 @@ class PreprocessingWidgets(QWidget):
             self.buttons["stack"].setDisabled(False)
         else:
             self.buttons["stack"].setDisabled(True)
-
-        if hasattr(data.data.refData, "murefer") and data.data.refData.murefer is not None:
-            self.buttons["ref"].setDisabled(False)
+        if isinstance(data, ExpData):
+            if hasattr(data.data.refData, "murefer") and data.data.refData.murefer is not None:
+                self.buttons["ref"].setDisabled(False)
         else:
             self.buttons["ref"].setDisabled(True)
 

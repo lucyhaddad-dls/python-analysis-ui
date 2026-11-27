@@ -6,6 +6,7 @@ import numpy as np
 from xas_ui.model.data_utils import get_xy_mode
 from xas_ui.model.signal_utils import WorkerSignals, DataModelSignals
 
+
 class ProcessingStep(TypedDict):
     name: str
     parameters: dict[str, Any]
@@ -52,6 +53,39 @@ class ExpData(QObject):
             self.ydata = self.data.mu
             self.signals.finished.emit()
 
+    def get_xy_options(self):
+        xy = [self.xlabel, self.ylabel]
+
+        if self.mode == "fluorescence":
+            _mu = "mufluor"
+            main_dset = self.data.fluorData
+            # get list of values to _get_value() for!
+        if self.mode == "transmission":
+            _mu = "mutrans"
+            main_dset = self.data.transData
+            # get list of values to _get_value() for!
+        aux_dset = self.data.auxData
+
+        for k in main_dset.__dict__.keys():
+            if k[0] == "_": continue
+            if k == _mu: continue
+            
+            tmp = self.data._get_value(k)
+            if tmp is not None:
+                if not isinstance(tmp, str) and not isinstance(tmp, float) and not isinstance(tmp, int):
+                    if len(tmp) > 1:
+                        xy.append(k)
+        for k in aux_dset.__dict__.keys():
+            if k[0] == "_": continue
+            tmp = self.data._get_value(k)
+            if tmp is not None:
+                if not isinstance(tmp, str) and not isinstance(tmp, float) and not isinstance(tmp, int):
+                    if len(tmp) > 1:
+                        xy.append(k)
+        return xy
+
+
+
 class ProcData(QObject):
     def __init__(self, xdata, ydata,
                  xlabel:str="energy",
@@ -77,6 +111,15 @@ class ProcData(QObject):
 
         self.signals.finished.emit()
 
+    def get_xy_options(self)->list[str]:
+
+        xy = [self.xlabel, self.ylabel]
+        for k, v in self.metadata.items():
+            if isinstance(v, str) and isinstance(v, float) and isinstance(v, int):
+                continue
+            if len(v) > 1:
+                xy.append(k)
+        return xy        
 
 class FullDataModel(QObject):
 
@@ -85,6 +128,8 @@ class FullDataModel(QObject):
     proc_data: None|dict[str, ProcData]
 
     main_data: ExpData | ProcData
+
+    _main_name: Literal["Raw Data"] | str
 
     proc_history: list[ProcessingStep] = []
 
@@ -156,6 +201,7 @@ class FullDataModel(QObject):
             if name in list(self.proc_data.keys()):
                 self.main_data = self.proc_data[name]
 
+        self._main_name = name
         self.signals.main_data.emit(self.main_data)
         self.main_data.signals.finished.connect(self.broadcast_main_data)
 

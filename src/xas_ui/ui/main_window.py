@@ -82,7 +82,7 @@ class MainWidget(QWidget):
     def on_main_data_change(self, data:ProcData|ExpData):
         self.plots["raw data"].plot_raw_data(data)
         [widget.enable_buttons(data) for widget in self.processing_widgets]
-        
+        self.dataset_select.set_xy_data(data)
 
     def on_save_new_data(self, new_data:ProcessingResult):
         self.signals.runner.emit(("proc", new_data))
