@@ -6,6 +6,7 @@ import numpy as np
 from xas_ui.model.data_utils import get_xy_mode
 from xas_ui.model.signal_utils import WorkerSignals, DataModelSignals
 
+
 class ProcessingStep(TypedDict):
     name: str
     parameters: dict[str, Any]
@@ -19,6 +20,7 @@ class ProcessingResult(TypedDict):
     meta: None | dict[str, Any]
     info: ProcessingStep
     name: None | str
+    overwrite: bool
 
 class ExpData(QObject):
     def __init__(self, data:XasMeasurement,
@@ -51,18 +53,55 @@ class ExpData(QObject):
             self.ydata = self.data.mu
             self.signals.finished.emit()
 
+    def get_xy_options(self):
+        xy = [self.xlabel, self.ylabel]
+
+        if self.mode == "fluorescence":
+            _mu = "mufluor"
+            main_dset = self.data.fluorData
+            # get list of values to _get_value() for!
+        if self.mode == "transmission":
+            _mu = "mutrans"
+            main_dset = self.data.transData
+            # get list of values to _get_value() for!
+        aux_dset = self.data.auxData
+
+        for k in main_dset.__dict__.keys():
+            if k[0] == "_": continue
+            if k == _mu: continue
+            
+            tmp = self.data._get_value(k)
+            if tmp is not None:
+                if not isinstance(tmp, str) and not isinstance(tmp, float) and not isinstance(tmp, int):
+                    if len(tmp) > 1:
+                        xy.append(k)
+        for k in aux_dset.__dict__.keys():
+            if k[0] == "_": continue
+            tmp = self.data._get_value(k)
+            if tmp is not None:
+                if not isinstance(tmp, str) and not isinstance(tmp, float) and not isinstance(tmp, int):
+                    if len(tmp) > 1:
+                        xy.append(k)
+        return xy
+
+
+
 class ProcData(QObject):
     def __init__(self, xdata, ydata,
                  xlabel:str="energy",
                  ylabel:str="mu",
-                 meta:None|dict[str,Any]=None):
+                 meta:None|dict[str,Any]=None,
+                 name:str=None):
 
         # make into properties + emit signal on change?
         self.xlabel:str = xlabel
         self.ylabel:str = ylabel
+        self.name = name
 
         self.signals = WorkerSignals()
         self.set_xy_data(xdata, ydata)
+
+        self.xy_mode = get_xy_mode(self.xdata, self.ydata)
 
         if meta is not None:
             self.metadata = meta
@@ -74,12 +113,26 @@ class ProcData(QObject):
 
         self.signals.finished.emit()
 
+    def get_xy_options(self)->list[str]:
+
+        xy = [self.xlabel, self.ylabel]
+        for k, v in self.metadata.items():
+            if isinstance(v, str) and isinstance(v, float) and isinstance(v, int):
+                continue
+            if len(v) > 1:
+                xy.append(k)
+        return xy        
 
 class FullDataModel(QObject):
 
     raw_data: None|ExpData
 
     proc_data: None|dict[str, ProcData]
+
+    main_data: ExpData | ProcData
+
+    _main_name: Literal["Raw Data"] | str
+
     proc_history: list[ProcessingStep] = []
 
     signals = DataModelSignals()
@@ -94,6 +147,8 @@ class FullDataModel(QObject):
         self.signals.proc_data.emit(self.proc_data)
         self.signals.metadata.emit(self.proc_history)
 
+        self.change_main_data("Raw Data")
+
         self.signals.finished.emit()
 
         self.raw_data.signals.finished.connect(self.broadcast_raw_data)
@@ -104,10 +159,13 @@ class FullDataModel(QObject):
         self.signals.finished.emit()
 
     def add_proc_data(self, result_dict:ProcessingResult):
+        
         data = result_dict["data"]
         info = result_dict["info"]
         name = result_dict["name"]
         meta = result_dict["meta"]
+
+        overwrite = result_dict["overwrite"]
 
         xlabel = "energy"; ylabel = "mu"
 
@@ -120,7 +178,14 @@ class FullDataModel(QObject):
                                   ydata=data["ydata"],
                                   xlabel=xlabel,
                                   ylabel=ylabel, 
-                                  meta=meta)
+                                  meta=meta,
+                                  name=name)
+
+        if overwrite is True:
+            if len(list(self.proc_data.keys())) > 0:
+                # delete most recent entry and replace with this one.
+                recent = list(self.proc_data.keys())[-1]
+                self.delete_proc_data(recent)
 
         self.proc_data[name] = proc_data
         self.signals.proc_data.emit(self.proc_data)
@@ -132,10 +197,31 @@ class FullDataModel(QObject):
         self.signals.metadata.emit(self.proc_history)
         self.signals.finished.emit()
 
+    def change_main_data(self, name:Literal["Raw Data"]| str):
+        if name == "Raw Data":
+            self.main_data = self.raw_data
+        else:
+            if name in list(self.proc_data.keys()):
+                self.main_data = self.proc_data[name]
+
+        self._main_name = name
+        self.signals.main_data.emit(self.main_data)
+        self.main_data.signals.finished.connect(self.broadcast_main_data)
+
     def broadcast_raw_data(self):
         self.signals.raw_data.emit(self.raw_data)
         self.signals.finished.emit()
 
+    def broadcast_main_data(self):
+        self.signals.main_data.emit(self.main_data)
+        self.signals.finished.emit()
+
+
     def broadcast_processed_data(self):
+        self.signals.proc_data.emit(self.proc_data)
+        self.signals.finished.emit()
+
+    def delete_proc_data(self, key:str):
+        del self.proc_data[key]
         self.signals.proc_data.emit(self.proc_data)
         self.signals.finished.emit()

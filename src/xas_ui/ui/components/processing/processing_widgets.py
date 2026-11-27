@@ -3,6 +3,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QComboBox, QLabel,
                                QPushButton, QListWidget, QWidget)
 
 from xas_ui.model.signal_utils import WorkerSignals
+from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 
 class ProcessingWidgets(QWidget):
     def __init__(self, parent=None):
@@ -40,7 +41,7 @@ class ProcessingWidgets(QWidget):
                         "outlier": outlier_button,
                         "pre_edge": pre_button}
 
-    def enable_buttons(self, data=None):
+    def enable_buttons(self, data:ExpData|ProcData=None):
         ...
         # for k, v in self.buttons.items():
             # v.setDisabled(False)

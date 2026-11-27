@@ -12,6 +12,7 @@ class DataModelSignals(QObject):
     error = Signal(tuple)
     raw_data = Signal(object)
     proc_data = Signal(object)
+    main_data = Signal(object)
     metadata = Signal(object)
     runner = Signal(object)
 

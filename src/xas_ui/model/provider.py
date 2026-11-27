@@ -8,6 +8,8 @@ from .data_utils import align_and_stack
 
 from .__xas_toolbox import shift_to_iref
 
+# change provider/model to have a main dataset.
+
 class MutationParams(TypedDict):
     fn_name: str
     params: dict[str, Any]
@@ -19,10 +21,12 @@ class Provider:
         self.app = app
 
         self.app.main_widget.signals.runner.connect(self.mutate_data)
+        self.app.main_widget.dataset_select.signals.main_changed.connect(self.model.change_main_data)
 
         self.model.signals.raw_data.connect(self.on_raw_data_change)
         self.model.signals.proc_data.connect(self.on_proc_data_change)
         self.model.signals.metadata.connect(self.on_metadata_change)
+        self.model.signals.main_data.connect(self.on_main_data_change)
 
 
     def mutate_data(self, args:tuple[Literal["raw", "proc"],
@@ -70,6 +74,9 @@ class Provider:
     def on_raw_data_change(self, data:ExpData):
         # update and clear things as needed.
         self.app.main_widget.on_raw_data_change(data)
+
+    def on_main_data_change(self, data:ExpData|ProcData):
+        self.app.main_widget.on_main_data_change(data)
 
     def change_proc_data(self, result:ProcessingResult):
         self.model.add_proc_data(result)
