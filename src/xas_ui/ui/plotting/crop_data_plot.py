@@ -151,7 +151,7 @@ class CropDataNdPlot(QDialog):
             self.crop_mode = "2d"
 
         self.plots[1].clear_plot()
-        self.plots[1].plot_data(self.x, self.y)
+        self.plots[1].plot_data(self.x, self.y, self.data_mode)
 
     def _accept(self):
         if self.crop_mode == "1d":
@@ -159,8 +159,9 @@ class CropDataNdPlot(QDialog):
         else:
             if self.data_mode == "stack":
                 x, y = crop_xy(self.x[self.yrange[0]:self.yrange[1]],
-                               self.y[self.yrange[0],self.yrange[1], :],
+                               self.y[self.yrange[0]:self.yrange[1], :],
                                self.xrange, mode="index")
+                
             if self.data_mode == "multi":
                 x, y = [], []
                 for i in range(self.yrange[0], self.yrange[-1]):
