@@ -13,6 +13,12 @@ from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from xas_ui.ui.plotting import StackedDataPlot
 from typing import Literal
 
+# todo: add different values to the main plot.
+# add in outlier correction
+# add in fitting routines
+# add in pca
+# add in exafs routines
+
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
