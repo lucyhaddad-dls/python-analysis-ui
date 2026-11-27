@@ -34,3 +34,4 @@ class MainDatasetSelect(QWidget):
         # open a window to select main x, y data if necessary?
         # send a signal to get data information to put into the window.
         print("changing dataset to ", self.dataset_combo.currentText())
+        self.signals.result.emit(self.dataset_combo.currentText())
