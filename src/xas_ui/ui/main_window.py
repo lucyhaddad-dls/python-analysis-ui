@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
 from .components.file_dialog_widget import FileDialogWidget
 from xas_ui.model.signal_utils import DataModelSignals
 from .components.stacked_data_viewer import DatasetViewer
+from .components.main_dataset_select import MainDatasetSelect
 from .components.metaview import HistoryView
 from .components.processing.preprocessing_widgets import PreprocessingWidgets
 from .components.processing.processing_widgets import ProcessingWidgets
@@ -12,7 +13,6 @@ from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from xas_ui.ui.plotting import StackedDataPlot
 from typing import Literal
 
-from .components.save_data_dialog import SaveDataDialog
 
 class MainWidget(QWidget):
     def __init__(self, parent=None):
@@ -29,6 +29,8 @@ class MainWidget(QWidget):
         self.file_dialog = FileDialogWidget(self)
         self.file_dialog.signals.result.connect(self.on_read_data)
 
+        self.dataset_select = MainDatasetSelect(self)
+
         self.dataset_viewer = DatasetViewer(self)
         self.dataset_viewer.widgets["raw data"].signals.result.connect(self.on_change_mode)
 
@@ -36,6 +38,8 @@ class MainWidget(QWidget):
         tmp_layout = QHBoxLayout()
         [tmp_layout.addWidget(w) for w in [self.file_dialog, self.history_button]]
         lhs_layout.addLayout(tmp_layout)
+
+        lhs_layout.addWidget(self.dataset_select)
 
         data_layout = QHBoxLayout()
         data_layout.addWidget(self.dataset_viewer)
@@ -74,8 +78,9 @@ class MainWidget(QWidget):
         [widget.enable_buttons(data) for widget in self.processing_widgets]
         
 
-    def on_proc_data_change(self, data:ProcData):
+    def on_proc_data_change(self, data:dict[str, ProcData]|None):
         self.dataset_viewer.widgets["proc data"].update_view(data)
+        self.dataset_select.update_view(data)
 
     def on_save_new_data(self, new_data:ProcessingResult):
         self.signals.runner.emit(("proc", new_data))
