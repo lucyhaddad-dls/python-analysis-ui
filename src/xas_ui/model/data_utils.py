@@ -110,8 +110,12 @@ def get_exp_properties(dataset:XasMeasurement)->dict[str, list[str]]:
             if k == "energy": continue
             k = str(k.split("_")[1:][0])
 
-            if propkeys == dataset.mode:
-                if "mu" in k: continue
+            if key == dataset.mode:
+                if "mu" in k:
+                    continue
+            if key == "auxilliary":
+                if k == "energy":
+                    continue
             try:
                 val = getattr(dset, k)
             except:
