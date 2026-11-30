@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QPushButton, Q
 from PySide6.QtCore import (QObject, Signal)
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 
-from .processing.change_xy_dialog import ChangeXYDialog
+from .processing.set_xy_dialog import SetXYDialog
 
 
 class SelectSignals(QObject):
@@ -40,10 +40,10 @@ class MainDatasetSelect(QWidget):
         self.dataset_combo.addItem("Raw Data")
         if data is None:
             self.button.setDisabled(True)
-            self.xy_button.setDisabled(True)
             return
 
         self.button.setDisabled(False)
+        self.xy_button.setDisabled(False)
 
         for k in data.keys():
             self.dataset_combo.addItem(k)
@@ -56,13 +56,10 @@ class MainDatasetSelect(QWidget):
 
     def set_xy_data(self, data:ExpData|ProcData):
         self.data = data
-        if isinstance(data, ProcData):
-            self.xy_button.setDisabled(False)
-        else:
-            self.xy_button.setDisabled(True)
 
     def on_change_xy(self):
-        self.win = ChangeXYDialog(data=self.data, parent=self)
+
+        self.win = SetXYDialog(data=self.data, parent=self)
         self.win.show()
 
         self.win.signals.result.connect(self.xy_changed)
