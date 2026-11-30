@@ -79,7 +79,6 @@ def get_e0_shifts(xdata, ydata, ref_symbol, xy_mode):
             e0_pred.append(e0p); e0_calc.append(e0c)
     return e0_pred, e0_calc
 
-
 def align_and_stack(data:XasMeasurement):
     """
     For data with many-dim x and y, interpolate and stack
@@ -94,3 +93,51 @@ def align_and_stack(data:XasMeasurement):
         data.transData.mutrans = data.mu
 
     return data
+
+def get_exp_properties(dataset:XasMeasurement)->dict[str, list[str]]:
+    """
+    Get data on arrays present in an XasMeasurement object.
+    """
+    props = {}
+
+    dsets = [dataset.fluorData, dataset.transData, dataset.auxData]
+    propkeys = ["fluorescence", "transmission", "auxilliary", "reference"]
+
+    for dset, key in list(zip(dsets, propkeys)):
+        props[key] = []
+        for k in dset.__dict__.keys():
+            if k == "_get_value": continue
+            if k == "energy": continue
+            k = str(k.split("_")[1:][0])
+
+            if propkeys == dataset.mode:
+                if "mu" in k: continue
+            try:
+                val = getattr(dset, k)
+            except:
+                continue
+            if val is not None:
+                if isinstance(val, np.ndarray):
+                    props[key].append(k)
+            else:
+                continue
+
+    props["main"] = ["mu", "energy"]
+
+    return props
+
+def value_from_prop(data:XasMeasurement, 
+                    dset:Literal["main", "fluorescence", "transmission", 
+                    "reference", "auxilliary"],
+                    val:str):
+    if dset == "main":
+        return getattr(data, val)
+
+    if dset == "fluorescence":
+        return getattr(data.fluorData, val)
+    if dset == "auxilliary":
+        return getattr(data.auxData, val)
+    if dset == "transmission":
+        return getattr(data.transData, val)
+    if dset == "reference":
+        return getattr(data.refData, val)
