@@ -16,6 +16,8 @@ class SetXYDialog(QDialog):
         self.setWindowTitle("Change X/Y")
         self.signals = WorkerSignals()
         self.data = data
+        self.xdata = data.xdata
+        self.ydata = data.ydata
 
         self.signals = WorkerSignals()
         layout = QVBoxLayout(); self.setLayout(layout)
