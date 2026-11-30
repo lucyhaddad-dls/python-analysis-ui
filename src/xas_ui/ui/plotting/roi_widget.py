@@ -16,9 +16,10 @@ class RoiWidget(QWidget):
         self.plots = [img_plot, line_plot]
         [layout.addWidget(w) for w in self.plots]
 
-    def plot_data(self, xdata, ydata, xy_mode):
+    def plot_data(self, xdata, ydata, xy_mode=None, labels=None):
         self._xymode = xy_mode
         [plot.plot_data(xdata, ydata, xy_mode) for plot in self.plots]
+        print("plot updated")
 
     def on_roi_change(self, eclick, erelease):
 
