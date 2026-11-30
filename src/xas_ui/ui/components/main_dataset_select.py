@@ -35,9 +35,13 @@ class MainDatasetSelect(QWidget):
         self.xy_button.setDisabled(True)
         self.xy_button.clicked.connect(self.on_change_xy)
 
-    def update_view(self, data:dict[str, ProcData]|None):
+    def update_view(self, data:dict[str, ProcData]|ExpData|None):
         self.dataset_combo.clear()
-        self.dataset_combo.addItem("Raw Data")
+        if isinstance(data, dict) and "Raw Data" not in data.keys():
+            self.dataset_combo.addItem("Raw Data")
+        else:
+            if isinstance(data, ExpData):
+                self.dataset_combo.addItem("Raw Data")
         if data is None:
             self.button.setDisabled(True)
             return
@@ -45,10 +49,11 @@ class MainDatasetSelect(QWidget):
         self.button.setDisabled(False)
         self.xy_button.setDisabled(False)
 
-        for k in data.keys():
-            self.dataset_combo.addItem(k)
-        idx = len(data.keys())
-        self.dataset_combo.setCurrentIndex(idx)
+        if isinstance(data, dict):
+            for k in data.keys():
+                self.dataset_combo.addItem(k)
+            idx = len(data.keys())
+            self.dataset_combo.setCurrentIndex(idx)
         self.on_change_dataset()
 
     def on_change_dataset(self):

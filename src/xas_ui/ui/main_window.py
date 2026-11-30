@@ -64,7 +64,7 @@ class MainWidget(QWidget):
         preprocessing_widget.signals.result.connect(self.on_save_new_data)
         processing_widget.signals.result.connect(self.on_save_new_data)
 
-        raw_data_plot = StackedDataPlot(self)
+        raw_data_plot = StackedDataPlot(parent=self)
         layout.addWidget(raw_data_plot)
 
         self.plots = {"raw data": raw_data_plot,}
@@ -83,6 +83,7 @@ class MainWidget(QWidget):
         # clear processed data widget + update raw
         # data viewer.
         self.dataset_viewer.widgets["raw data"].update_view(data)
+        self.dataset_select.update_view(data)
 
     def on_proc_data_change(self, data:dict[str, ProcData]|None):
         self.dataset_viewer.widgets["proc data"].update_view(data)

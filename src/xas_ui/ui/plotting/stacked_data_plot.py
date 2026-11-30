@@ -12,9 +12,10 @@ from .xy_combo import PlotCombos
 import numpy as np
 
 class StackedDataPlot(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, combo:bool=True, parent=None):
         super().__init__()
         self.parent = parent
+        self._combo = combo
 
         self._xlabel = "energy"
         self._ylabel = "mu"
@@ -28,9 +29,9 @@ class StackedDataPlot(QWidget):
         self.plots = [plot_1d, plot_nd]
 
         [self.stackview.addWidget(w) for w in self.plots]
-
-        self.combo = PlotCombos(self)
-        layout.addWidget(self.combo)
+        if self._combo is True:
+            self.combo = PlotCombos(self)
+            layout.addWidget(self.combo)
 
     def plot_data(self, xdata, ydata, xy_mode, labels=None):
         if xy_mode == "single":
@@ -46,9 +47,10 @@ class StackedDataPlot(QWidget):
     def plot_raw_data(self, data:ExpData|ProcData):
         xymode = get_xy_mode(data.xdata, data.ydata)
         self.plot_data(data.xdata, data.ydata, xy_mode=xymode)
-        self.combo.set_data(data)
+        if self._combo is True:
+            self.combo.set_data(data)
 
-        self.combo.signals.result.connect(partial(self.on_combo_change, data))
+            self.combo.signals.result.connect(partial(self.on_combo_change, data))
 
 
     def on_combo_change(self, data:ExpData|ProcData,

@@ -21,7 +21,7 @@ class SetXYDialog(QDialog):
         layout = QVBoxLayout(); self.setLayout(layout)
         layout.addWidget(QLabel("<h3>Change X/Y</h3>"))
 
-        clayout = QHBoxLayout()
+        clayout = QHBoxLayout(); layout.addLayout(clayout)
         xlayout = QVBoxLayout(); clayout.addLayout(xlayout)
         xlayout.addWidget(QLabel('<p style="color:grey">x</p>'))
         self.x_combo = HiddenComboBox(mode="radio")
@@ -38,9 +38,14 @@ class SetXYDialog(QDialog):
         self.x_combo.signals.finished.connect(self.on_selection_change)
         self.y_combo.signals.finished.connect(self.on_selection_change)
 
-        self.plot = StackedDataPlot(self)
+        self.plot = StackedDataPlot(parent=self, combo=False)
         layout.addWidget(self.plot)
+
         self.plot.plot_raw_data(data)
+
+        self.save_button = QPushButton("Accept")
+        layout.addWidget(self.save_button)
+        self.save_button.clicked.connect(self.on_accept)
 
     def on_selection_change(self):
         xlabel = self.x_combo.checked[0]
@@ -51,11 +56,17 @@ class SetXYDialog(QDialog):
 
         mode = get_xy_mode(self.xdata, self.ydata)
         self.plot.plot_data(self.xdata, self.ydata, mode)
+        self.xlabel = xlabel[1]
+        self.ylabel = ylabel[1]
 
     def on_accept(self):
+        if hasattr(self.data, "metadata"):
+            meta = self.data.metadata
+        else:
+            meta = {}
         res: ProcessingResult = {
             "data": {"xdata":self.xdata, "ydata":self.ydata},
-            "meta": self.data.metadata,
+            "meta": meta,
             "info": {"name": "change xy", 
                 "parameters":{"xlabel_old": self.data.xlabel, 
                               "xlabel": self.xlabel,
@@ -65,7 +76,7 @@ class SetXYDialog(QDialog):
             "name": self.data.name,
             "overwrite": True
         }
-        
+
         self.signals.result.emit(res)
         self.signals.finished.emit()
         self.accept()

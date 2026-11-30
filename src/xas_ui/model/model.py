@@ -29,7 +29,7 @@ class ExpData(QObject):
         super().__init__()
 
         self.signals = WorkerSignals()
-
+        self.name = "Raw Data"
         self.data:XasMeasurement = data
         self.xlabel:str = xlabel
         self.ylabel:str = ylabel
