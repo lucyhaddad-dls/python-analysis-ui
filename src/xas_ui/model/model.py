@@ -104,6 +104,7 @@ class ProcData(QObject):
 
     def get_xy_options(self)->dict[str, list[str]]:
         props = {}
+        props["metadata"] = []
         props["main"] = [self.xlabel, self.ylabel]
         for k, v in self.metadata.items():
             if isinstance(v, np.ndarray) or isinstance(v, list):
@@ -114,9 +115,12 @@ class ProcData(QObject):
     def value_from_prop(self, dset:Literal["main", "metadata"],
                         val:str):
         if dset == "main":
-            return getattr(self, val)
+            if val == self.xlabel:
+                return self.xdata
+            if val == self.ylabel:
+                return self.ydata
         if dset == "metadata":
-            return getattr(self.metadata, val)
+            return self.metadata[val]
 
 class FullDataModel(QObject):
 

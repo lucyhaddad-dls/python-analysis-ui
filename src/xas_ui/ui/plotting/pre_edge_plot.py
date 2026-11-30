@@ -63,7 +63,7 @@ class PreEdgePlotter(QWidget):
                                                 pre_order=pre_order, post_order=post_order)
                 norm.append(nrm); flat.append(flt); step.append(stp); pre.append(pr); post.append(pst)
 
-        self.result = {f"{val}": v for val, v in list(zip(["x", "y",
+        self.result = {f"{val}": v for val, v in list(zip(["xdata", "ydata",
                                                 "step", "pre",
                                                 "post", "norm", "flat"],
                                                 [self.data.xdata, self.data.ydata, 
@@ -89,7 +89,7 @@ class PreEdgePlotter(QWidget):
         self.plots[self.stackview.currentIndex()].plot_data(self.result)
 
     def on_save(self):
-        result:ProcessingResult = {"data": {"xdata":self.result["x"], "ydata":self.result["y"]},
+        result:ProcessingResult = {"data": {"xdata":self.result["xdata"], "ydata":self.result["ydata"]},
                                    "info": {"name": "pre edge", "parameters":{"pre_order": self.result["pre_order"],
                                                                               "post_order": self.result["post_order"]}},
                                     "meta": {"norm": self.result["norm"], "flat": self.result["flat"], "step": self.result["step"],
@@ -129,7 +129,7 @@ class PrePlot1d(QWidget):
         self.ax1[0].set_title("$\mu_{norm}(E)$")
         self.ax1[1].set_title("$\mu_{flat}(E)$")
         
-        self.mode = get_xy_mode(data["x"], data["y"])
+        self.mode = get_xy_mode(data["xdata"], data["ydata"])
         
         if self.mode == "single":
             self.plot_single_data(data)
@@ -143,7 +143,7 @@ class PrePlot1d(QWidget):
     def plot_single_data(self, data:dict):
         self.ax.set_title(f"Calculated Edge-Step = {round(data['step'], 3)}")
         self.ax.legend()
-        x = data["x"]; y = data["y"]
+        x = data["xdata"]; y = data["ydata"]
         pre = data["pre"]; post = data["post"]
         flat = data["flat"]; norm = data["norm"]
 
@@ -155,7 +155,7 @@ class PrePlot1d(QWidget):
         self.ax1[1].plot(x, flat)
 
     def plot_multi_data(self, data:dict):
-        x = data["x"]; y = data["y"]
+        x = data["xdata"]; y = data["ydata"]
         pre = data["pre"]; post = data["post"]
         flat = data["flat"]; norm = data["norm"]
 
@@ -192,8 +192,8 @@ class PrePlotROI(QWidget):
 
     def plot_data(self, data:dict):
         self.data = data
-        self.mode = get_xy_mode(self.data["x"], self.data["y"])
-        self.img_plot.plot_data(data["x"], data["y"], self.mode)
+        self.mode = get_xy_mode(self.data["xdata"], self.data["ydata"])
+        self.img_plot.plot_data(data["xdata"], data["ydata"], self.mode)
         self.line_plot.plot_data(data)
 
     def on_roi_change(self, eclick, erelease):
@@ -202,22 +202,22 @@ class PrePlotROI(QWidget):
         x2, y2 = int(erelease.xdata), int(erelease.ydata)
         
         if self.mode == "stack":
-            x = self.data["x"][x1:x2]
-            y = self.data["y"][y1:y2, x1:x2]
+            x = self.data["xdata"][x1:x2]
+            y = self.data["ydata"][y1:y2, x1:x2]
             pre = self.data["pre"][y1:y2, x1:x2]
             post = self.data["post"][y1:y2, x1:x2]
             norm = self.data["norm"][y1:y2, x1:x2]
             flat = self.data["flat"][y1:y2, x1:x2]
                     
         else:
-            x = [self.data["x"][i][x1:x2] for i in range(y1, y2-1)]
-            y = [self.data["y"][i][x1:x2] for i in range(y1, y2-1)]
+            x = [self.data["xdata"][i][x1:x2] for i in range(y1, y2-1)]
+            y = [self.data["ydata"][i][x1:x2] for i in range(y1, y2-1)]
             pre = [self.data["pre"][i][x1:x2] for i in range(y1, y2-1)]
             post = [self.data["post"][i][x1:x2] for i in range(y1, y2-1)]
             norm = [self.data["norm"][i][x1:x2] for i in range(y1, y2-1)]
             flat = [self.data["flat"][i][x1:x2] for i in range(y1, y2-1)]
         
-        data = {"x":x, "y":y, "pre":pre, "post":post,
+        data = {"xdata":x, "ydata":y, "pre":pre, "post":post,
                  "norm":norm, "flat":flat}
                 
         self.line_plot.plot_data(data)
