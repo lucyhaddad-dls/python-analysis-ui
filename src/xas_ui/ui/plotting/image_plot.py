@@ -37,7 +37,8 @@ class RoiCanvas(FigureCanvasQTAgg):
         
     def plot_data(self, x:np.ndarray|list[np.ndarray],
                   y:np.ndarray|list[np.ndarray],
-                 xy_mode:Literal["single", "stack", "multi"]):
+                 xy_mode:Literal["single", "stack", "multi", "multi-stack"],
+                 labels=None):
         
         self.x = x
         self.y = y
@@ -48,7 +49,8 @@ class RoiCanvas(FigureCanvasQTAgg):
             img = self.ax.imshow(self.y, aspect="auto",
                         interpolation=None, origin="upper",
                         extent=[0, len(x), 0, y.shape[0]-1],
-                        vmin =self.y.min(), vmax=self.y.max())
+                        vmin =self.y.min(), vmax=self.y.max(),
+                        norm=None)
             xticks = np.linspace(0, len(x), 5)
 
             if self.y.shape[0] < 20:
@@ -57,7 +59,8 @@ class RoiCanvas(FigureCanvasQTAgg):
             else:
                 yticks = np.linspace(0, self.y.shape[0]-1, 20)
                 yticklabels = np.linspace(1, self.y.shape[0], 20, dtype=int)
-            xlabels = [round(x, 2) for x in np.linspace(x[0], x[-1], 5)]
+  
+            xlabels = [round(xi, 2) for xi in np.linspace(x[0], x[-1], 5)]
 
         if xy_mode == "multi":
             
@@ -79,6 +82,10 @@ class RoiCanvas(FigureCanvasQTAgg):
             else:
                 yticks = np.linspace(0, len(x), 20)
                 yticklabels = np.linspace(1, len(x)+1, 20, dtype=int)
+
+        if xy_mode == "multi-stack":
+            self.ax.clear(); self.draw_idle()
+            return
 
         self._colorbar = self.ax.figure.colorbar(img, ax=self.ax)
     

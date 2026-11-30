@@ -3,7 +3,8 @@ from PySide6.QtCore import QObject
 from xas_toolbox.io import XasMeasurement, read_data
 from typing import Literal, Any, TypedDict
 import numpy as np
-from xas_ui.model.data_utils import get_xy_mode
+from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties,
+                                     )
 from xas_ui.model.signal_utils import WorkerSignals, DataModelSignals
 
 
@@ -54,36 +55,24 @@ class ExpData(QObject):
             self.signals.finished.emit()
 
     def get_xy_options(self):
-        xy = [self.xlabel, self.ylabel]
+        propdict = get_exp_properties(self.data)
+        return propdict
 
-        if self.mode == "fluorescence":
-            _mu = "mufluor"
-            main_dset = self.data.fluorData
-            # get list of values to _get_value() for!
-        if self.mode == "transmission":
-            _mu = "mutrans"
-            main_dset = self.data.transData
-            # get list of values to _get_value() for!
-        aux_dset = self.data.auxData
-
-        for k in main_dset.__dict__.keys():
-            if k[0] == "_": continue
-            if k == _mu: continue
-            
-            tmp = self.data._get_value(k)
-            if tmp is not None:
-                if not isinstance(tmp, str) and not isinstance(tmp, float) and not isinstance(tmp, int):
-                    if len(tmp) > 1:
-                        xy.append(k)
-        for k in aux_dset.__dict__.keys():
-            if k[0] == "_": continue
-            tmp = self.data._get_value(k)
-            if tmp is not None:
-                if not isinstance(tmp, str) and not isinstance(tmp, float) and not isinstance(tmp, int):
-                    if len(tmp) > 1:
-                        xy.append(k)
-        return xy
-
+    def value_from_prop(self,
+                    dset:Literal["main", "fluorescence",
+                     "transmission", "reference", "auxilliary"],
+                     val:str):
+        
+        if dset == "main":
+            return getattr(self.data, val)
+        if dset == "fluorescence":
+            return getattr(self.data.fluorData, val)
+        if dset == "auxilliary":
+            return getattr(self.data.auxData, val)
+        if dset == "transmission":
+            return getattr(self.data.transData, val)
+        if dset == "reference":
+            return getattr(self.data.refData, val)
 
 
 class ProcData(QObject):
@@ -107,21 +96,31 @@ class ProcData(QObject):
             self.metadata = meta
         
     def set_xy_data(self, xdata, ydata):
-        # make into properties + emit signal on change?
         self.xdata = xdata
         self.ydata = ydata
 
         self.signals.finished.emit()
 
-    def get_xy_options(self)->list[str]:
 
-        xy = [self.xlabel, self.ylabel]
+    def get_xy_options(self)->dict[str, list[str]]:
+        props = {}
+        props["metadata"] = []
+        props["main"] = [self.xlabel, self.ylabel]
         for k, v in self.metadata.items():
-            if isinstance(v, str) and isinstance(v, float) and isinstance(v, int):
-                continue
-            if len(v) > 1:
-                xy.append(k)
-        return xy        
+            if isinstance(v, np.ndarray) or isinstance(v, list):
+                if len(v) > 1:
+                    props["metadata"].append(k)
+        return props
+
+    def value_from_prop(self, dset:Literal["main", "metadata"],
+                        val:str):
+        if dset == "main":
+            if val == self.xlabel:
+                return self.xdata
+            if val == self.ylabel:
+                return self.ydata
+        if dset == "metadata":
+            return self.metadata[val]
 
 class FullDataModel(QObject):
 

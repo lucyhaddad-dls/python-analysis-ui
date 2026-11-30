@@ -47,6 +47,9 @@ class MainDatasetSelect(QWidget):
 
         for k in data.keys():
             self.dataset_combo.addItem(k)
+        idx = len(data.keys())
+        self.dataset_combo.setCurrentIndex(idx)
+        self.on_change_dataset()
 
     def on_change_dataset(self):
         self.signals.main_changed.emit(self.dataset_combo.currentText())

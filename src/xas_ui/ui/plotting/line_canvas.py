@@ -15,9 +15,9 @@ class LineCanvas(FigureCanvasQTAgg):
     def clear_plot(self):
         self.ax.clear()
 
-    def plot_data(self, x:np.ndarray|list[np.ndarray], 
+    def plot_single_data(self, x:np.ndarray|list[np.ndarray], 
                 y:np.ndarray|list[np.ndarray],
-                xy_mode:Literal["single", "stack", "multi"]):
+                xy_mode:Literal["single", "stack", "multi", "multi-stack"]):
         
         self.clear_plot()
         if xy_mode == "single":
@@ -27,4 +27,35 @@ class LineCanvas(FigureCanvasQTAgg):
         if xy_mode == "stack":
             self.ax.plot(x, y.T)
 
+
+        self.draw_idle()
+
+    def plot_data(self, x:np.ndarray|list[np.ndarray],
+                        y:np.ndarray|list[np.ndarray]|list[list[np.ndarray]],
+                        xy_mode:Literal["single", "stack", "multi"]|None=None,
+                        labels = None):
+        if labels is None:
+            self.plot_single_data(x, y, xy_mode)
+        else:
+            self.plot_multi_data(x, y, labels)
+
+    def plot_multi_data(self, x:np.ndarray|list[np.ndarray], 
+                        y:list[np.ndarray]|list[list[np.ndarray]], 
+                        labels:list[str]):
+        self.clear_plot()
+
+        if isinstance(x, np.ndarray):
+            for i in range(len(y)):
+                if isinstance(y[i], np.ndarray) and y[i].ndim > 1:
+                        self.ax.plot(x, y[i].T, label=labels[i])
+                else:
+                    self.ax.plot(x, y[i], label=labels[i])
+        else:
+            for i in range(len(x)):
+                if isinstance(y, np.ndarray) and y.ndim > 1:
+                    self.ax.plot(x[i], y[i].T, label=labels[i])
+                else:
+                    self.ax.plot(x[i], y[i], label=labels[i])
+
+        self.ax.legend()
         self.draw_idle()
