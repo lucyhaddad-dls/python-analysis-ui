@@ -45,7 +45,7 @@ class StackedDataPlot(QWidget):
 
     def plot_raw_data(self, data:ExpData|ProcData):
         xymode = get_xy_mode(data.xdata, data.ydata)
-        self.plot_data(data.xdata, data.ydata, xymode)
+        self.plot_data(data.xdata, data.ydata, xy_mode=xymode)
         self.combo.get_xy_data(data)
 
         self.combo.signals.result.connect(partial(self.on_combo_change, data))
@@ -78,4 +78,10 @@ class StackedDataPlot(QWidget):
                                 xy_mode="stack")
                 else:
                     self.plot_data(xdata, np.array(ydata[0]), xy_mode="multi")
-  
+            # what do if multi y, multi x?
+            if xdata.ndim == 1:
+                self.plot_data(xdata, ydata, xy_mode="multi", 
+                               labels=ylabels)
+            else:
+                # clear?
+                ...

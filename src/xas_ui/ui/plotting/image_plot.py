@@ -37,7 +37,8 @@ class RoiCanvas(FigureCanvasQTAgg):
         
     def plot_data(self, x:np.ndarray|list[np.ndarray],
                   y:np.ndarray|list[np.ndarray],
-                 xy_mode:Literal["single", "stack", "multi"]):
+                 xy_mode:Literal["single", "stack", "multi", "multi-stack"],
+                 labels=None):
         
         self.x = x
         self.y = y
@@ -81,6 +82,10 @@ class RoiCanvas(FigureCanvasQTAgg):
             else:
                 yticks = np.linspace(0, len(x), 20)
                 yticklabels = np.linspace(1, len(x)+1, 20, dtype=int)
+
+        if xy_mode == "multi-stack":
+            self.ax.clear(); self.draw_idle()
+            return
 
         self._colorbar = self.ax.figure.colorbar(img, ax=self.ax)
     
