@@ -126,18 +126,3 @@ def get_exp_properties(dataset:XasMeasurement)->dict[str, list[str]]:
 
     return props
 
-def value_from_prop(data:XasMeasurement, 
-                    dset:Literal["main", "fluorescence", "transmission", 
-                    "reference", "auxilliary"],
-                    val:str):
-    if dset == "main":
-        return getattr(data, val)
-
-    if dset == "fluorescence":
-        return getattr(data.fluorData, val)
-    if dset == "auxilliary":
-        return getattr(data.auxData, val)
-    if dset == "transmission":
-        return getattr(data.transData, val)
-    if dset == "reference":
-        return getattr(data.refData, val)

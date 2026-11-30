@@ -4,7 +4,7 @@ from xas_toolbox.io import XasMeasurement, read_data
 from typing import Literal, Any, TypedDict
 import numpy as np
 from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties,
-                                     value_from_prop)
+                                     )
 from xas_ui.model.signal_utils import WorkerSignals, DataModelSignals
 
 
@@ -58,6 +58,23 @@ class ExpData(QObject):
         propdict = get_exp_properties(self.data)
         return propdict
 
+    def value_from_prop(self,
+                    dset:Literal["main", "fluorescence",
+                     "transmission", "reference", "auxilliary"],
+                     val:str):
+        
+        if dset == "main":
+            return getattr(self.data, val)
+        if dset == "fluorescence":
+            return getattr(self.data.fluorData, val)
+        if dset == "auxilliary":
+            return getattr(self.data.auxData, val)
+        if dset == "transmission":
+            return getattr(self.data.transData, val)
+        if dset == "reference":
+            return getattr(self.data.refData, val)
+
+
 class ProcData(QObject):
     def __init__(self, xdata, ydata,
                  xlabel:str="energy",
@@ -85,13 +102,22 @@ class ProcData(QObject):
 
         self.signals.finished.emit()
 
-    def get_xy_options(self)->list[str]:
 
-        xy = [self.xlabel, self.ylabel]
+    def get_xy_options(self)->dict[str, list[str]]:
+        props = {}
+        props["main"] = [self.xlabel, self.ylabel]
         for k, v in self.metadata.items():
             if isinstance(v, np.ndarray) or isinstance(v, list):
-                if len(v) > 1: xy.append(k)
-        return xy
+                if len(v) > 1:
+                    props["metadata"].append(k)
+        return props
+
+    def value_from_prop(self, dset:Literal["main", "metadata"],
+                        val:str):
+        if dset == "main":
+            return getattr(self, val)
+        if dset == "metadata":
+            return getattr(self.metadata, val)
 
 class FullDataModel(QObject):
 

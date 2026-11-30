@@ -134,3 +134,4 @@ class ChangeXYDialog(QDialog):
         self.signals.finished.emit()
         self.accept()
 
+# need to rewrite this with new xy stuff.
