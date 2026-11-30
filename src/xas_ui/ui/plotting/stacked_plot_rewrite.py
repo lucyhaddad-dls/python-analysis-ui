@@ -46,15 +46,16 @@ class StackedDataPlot(QWidget):
 
         if xy_mode == "single":
             self.stackview.setCurrentIndex(0)
+            self.combo.y_combo.mode = "default"
         else:
             self.stackview.setCurrentIndex(1)
+            self.combo.y_combo.mode = "radio"
 
         current_plot = self.plots[self.stackview.currentIndex()]
         if multiple is False:
             current_plot.plot_data(xdata, ydata, xy_mode)
         else:
             current_plot.plot_data(xdata, ydata, xy_mode, labels=labels)
-            # current plot plot datas.
 
 
     def on_combo_change(self, data:ExpData|ProcData,
