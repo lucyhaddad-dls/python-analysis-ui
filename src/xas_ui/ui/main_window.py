@@ -10,8 +10,8 @@ from .components.metaview import HistoryView
 from .components.processing.preprocessing_widgets import PreprocessingWidgets
 from .components.processing.processing_widgets import ProcessingWidgets
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
-# from xas_ui.ui.plotting import StackedDataPlot
-from xas_ui.ui.plotting.new_stacked_data_plot import StackedDataPlot
+from xas_ui.ui.plotting import StackedDataPlot
+
 from typing import Literal
 
 # todo: add different values to the main plot. [wip]

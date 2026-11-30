@@ -42,9 +42,11 @@ class CropData1dPlot(QDialog):
         else: self.meta = {}
         self.x = data.xdata
         self.y = data.ydata
+        self.xy_mode = data.xy_mode
         self.plots[0].ax.set_xlim(self.x[0]-10, self.x[-1]+10)
         self.plots[0].draw_idle()
-        [plot.plot_data(self.x, self.y) for plot in self.plots]
+        
+        [plot.plot_data(self.x, self.y, self.xy_mode) for plot in self.plots]
 
     def on_range_select(self, xmin, xmax):
         i0, i1 = np.searchsorted(self.x, (xmin, xmax))
@@ -52,7 +54,7 @@ class CropData1dPlot(QDialog):
         self.xrange = (i0, i1)
         x = self.x[i0:i1]; y = self.y[i0:i1]
         self.plots[1].clear_plot()
-        self.plots[1].plot_data(x, y)    
+        self.plots[1].plot_data(x, y, self.xy_mode)    
 
     def _accept(self):
         x, y = crop_xy(self.x, self.y, self.xrange, mode="index")

@@ -18,7 +18,6 @@ class PreEdgeWidget(QWidget):
         self.button.setDisabled(False)
 
     def on_button_press(self):
-        print("open pre edge window.")
         self.win = PreEdgePlotter(self.data, pre_order=1, post_order=2)
         self.win.show()
         self.win.signals.result.connect(self.parent.save_data)
