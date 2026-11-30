@@ -46,7 +46,7 @@ class StackedDataPlot(QWidget):
     def plot_raw_data(self, data:ExpData|ProcData):
         xymode = get_xy_mode(data.xdata, data.ydata)
         self.plot_data(data.xdata, data.ydata, xy_mode=xymode)
-        self.combo.get_xy_data(data)
+        self.combo.set_data(data)
 
         self.combo.signals.result.connect(partial(self.on_combo_change, data))
 
