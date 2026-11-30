@@ -96,7 +96,6 @@ class ProcData(QObject):
             self.metadata = meta
         
     def set_xy_data(self, xdata, ydata):
-        # make into properties + emit signal on change?
         self.xdata = xdata
         self.ydata = ydata
 

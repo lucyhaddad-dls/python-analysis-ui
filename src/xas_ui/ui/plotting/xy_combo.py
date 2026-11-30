@@ -14,6 +14,10 @@ class PlotCombos(QWidget):
     def __init__(self,
                  parent=None):
         super().__init__()
+
+        self.signals = WorkerSignals()
+
+
         layout = QHBoxLayout(); self.setLayout(layout)
 
         xlayout = QVBoxLayout(); layout.addLayout(xlayout)
@@ -89,7 +93,6 @@ class PlotCombos(QWidget):
             self.x_combo.clear(); self.y_combo.clear()
 
     def on_selection_change(self):
-        # get ALL selected from x, y:
         x_checked = []
         y_checked = []
         if self.x_combo.model().rowCount() < 1:
@@ -105,4 +108,8 @@ class PlotCombos(QWidget):
             if itmy.checkState() == Qt.CheckState.Checked:
                 y_checked.append((dtypey.text(), itmy.text()))
 
+        self.signals.result.emit({"xlabels": x_checked,
+                                  "ylabels": y_checked})
+
+        self.signals.finished.emit()
 
