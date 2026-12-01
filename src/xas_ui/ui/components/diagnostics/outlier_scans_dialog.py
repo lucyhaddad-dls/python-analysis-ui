@@ -17,10 +17,10 @@ class OutlierScansDialog(QWidget):
         # self.setGeometry(500, 100, 600, 600)
         self.setGeometry(2500, 100, 800, 600)
         self.signals = WorkerSignals()
-
         self.data = data
         self.params ={"y":data.ydata.T, "scaling": 3}
 
+        self.setWindowTitle("Outlier Scans")
         layout = QVBoxLayout(); self.setLayout(layout)
         header = QHBoxLayout(); header.addWidget(QLabel("<h5>Outlier Scans</h5>"))
 
