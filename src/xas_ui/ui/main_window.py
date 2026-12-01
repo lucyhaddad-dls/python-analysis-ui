@@ -10,11 +10,10 @@ from .components.metaview import HistoryView
 from .components.processing.preprocessing_widgets import PreprocessingWidgets
 from .components.processing.processing_widgets import ProcessingWidgets
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
-from xas_ui.ui.plotting import StackedDataPlot
+from xas_ui.ui.plotting.stacked_data_plot import StackedDataPlot
 
 from typing import Literal
 
-# todo: add different values to the main plot. [wip]
 # add in outlier correction
 # add in fitting routines
 # add in pca
@@ -64,7 +63,7 @@ class MainWidget(QWidget):
         preprocessing_widget.signals.result.connect(self.on_save_new_data)
         processing_widget.signals.result.connect(self.on_save_new_data)
 
-        raw_data_plot = StackedDataPlot(self)
+        raw_data_plot = StackedDataPlot(parent=self)
         layout.addWidget(raw_data_plot)
 
         self.plots = {"raw data": raw_data_plot,}
@@ -80,16 +79,17 @@ class MainWidget(QWidget):
         self.signals.finished.emit()
 
     def on_raw_data_change(self, data:ExpData):
-        # clear processed data widget + update raw
-        # data viewer.
         self.dataset_viewer.widgets["raw data"].update_view(data)
+        self.dataset_select.update_view(data)
+        # self.plots["raw data"].plot_data(data)
 
     def on_proc_data_change(self, data:dict[str, ProcData]|None):
         self.dataset_viewer.widgets["proc data"].update_view(data)
         self.dataset_select.update_view(data)
 
     def on_main_data_change(self, data:ProcData|ExpData):
-        self.plots["raw data"].plot_raw_data(data)
+        self.plots["raw data"].set_data(data)
+
         [widget.enable_buttons(data) for widget in self.processing_widgets]
         self.dataset_select.set_xy_data(data)
 

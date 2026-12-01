@@ -12,76 +12,70 @@ from .xy_combo import PlotCombos
 import numpy as np
 
 class StackedDataPlot(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, combo:bool=True,
+                 parent=None):
         super().__init__()
         self.parent = parent
-
-        self._xlabel = "energy"
-        self._ylabel = "mu"
+        self._combo = combo
 
         self.stackview = QStackedWidget(self)
         layout = QVBoxLayout(); self.setLayout(layout)
-        layout.addWidget(self.stackview)
-
         plot_1d = LineCanvas(self)
         plot_nd = RoiWidget(self)
-        self.plots = [plot_1d, plot_nd]
+        self.plots:list[LineCanvas, RoiWidget] = [plot_1d, plot_nd]
+        layout.addWidget(self.stackview)
 
         [self.stackview.addWidget(w) for w in self.plots]
+        if self._combo is True:
+            self.combo = PlotCombos(self)
+            layout.addWidget(self.combo)
 
-        self.combo = PlotCombos(self)
-        layout.addWidget(self.combo)
+    def set_data(self, data:ExpData|ProcData):
+        self.plot_data(data.xdata, data.ydata)
+        if self._combo is True:
+            self.combo.set_data(data)
+            self.combo.signals.result.connect(partial(self.on_combo_change, data))
+        
+    def plot_data(self,
+                  xdata:np.ndarray|list, 
+                  ydata:np.ndarray|list,
+                  multiple:bool=False,
+                 labels:list[str]=None):
 
-    def plot_data(self, xdata, ydata, xy_mode, labels=None):
+        try:
+            xy_mode = get_xy_mode(xdata, ydata)
+        except:
+            xy_mode = "single"
+
         if xy_mode == "single":
             self.stackview.setCurrentIndex(0)
+            self.combo.y_combo.mode = "default"
         else:
             self.stackview.setCurrentIndex(1)
+            self.combo.y_combo.mode = "radio"
 
         current_plot = self.plots[self.stackview.currentIndex()]
-        
-        current_plot.plot_data(xdata, ydata, xy_mode,
-                               labels)
 
-    def plot_raw_data(self, data:ExpData|ProcData):
-        xymode = get_xy_mode(data.xdata, data.ydata)
-        self.plot_data(data.xdata, data.ydata, xy_mode=xymode)
-        self.combo.get_xy_data(data)
-
-        self.combo.signals.result.connect(partial(self.on_combo_change, data))
+        current_plot.plot_data(xdata, ydata, xy_mode, labels=labels)
 
 
     def on_combo_change(self, data:ExpData|ProcData,
-                       xylabels):
+                        xylabels):
         xlabels = xylabels["xlabels"]
         ylabels = xylabels["ylabels"]
-        if len(ylabels) < 1 or len(xlabels) < 1:
+        if len(ylabels) == 0 or len(xlabels) == 0:
             current_plot = self.plots[self.stackview.currentIndex()]
             current_plot.clear_plot()
             return
-        
-        xdata = data.value_from_prop(dset =xlabels[0][0], val=xlabels[0][1])
 
+        xdata = data.value_from_prop(xlabels[0][0], xlabels[0][1])
         ydata = []
         for i in range(len(ylabels)):
-            ydata.append(data.value_from_prop(dset=ylabels[i][0],
-                                              val=ylabels[i][1]))
-
-        if data.xy_mode == "single":
-            self.plot_data(xdata, ydata, xy_mode="single", 
-                        labels=([yl[1] for yl in ylabels]))
+            ydata.append(data.value_from_prop(ylabels[i][0], 
+                                              ylabels[i][1]))
+        
+        if len(ylabels) > 1:
+            self.plot_data(xdata=xdata, ydata=ydata,
+                       labels=[yl[1] for yl in ylabels])
         else:
-            if len(ylabels) == 1:
-                xy_mode = get_xy_mode(xdata, np.array(ydata[0]))
-                if xy_mode == "stack":
-                    self.plot_data(xdata, np.array(ydata[0]),
-                                xy_mode="stack")
-                else:
-                    self.plot_data(xdata, np.array(ydata[0]), xy_mode="multi")
-            # what do if multi y, multi x?
-            if xdata.ndim == 1:
-                self.plot_data(xdata, ydata, xy_mode="multi", 
-                               labels=ylabels)
-            else:
-                # clear?
-                ...
+            self.plot_data(xdata=xdata, ydata=ydata[0])

@@ -17,7 +17,7 @@ class LineCanvas(FigureCanvasQTAgg):
 
     def plot_single_data(self, x:np.ndarray|list[np.ndarray], 
                 y:np.ndarray|list[np.ndarray],
-                xy_mode:Literal["single", "stack", "multi", "multi-stack"]):
+                xy_mode:Literal["single", "stack", "multi"]):
         
         self.clear_plot()
         if xy_mode == "single":
