@@ -6,6 +6,7 @@ from xas_ui.model.model import ExpData, ProcessingResult, ProcData
 from .ref_analysis_widget import RefAnalysisWidget
 from .stack_data_dialog import StackDataDialog
 from ..save_data_dialog import SaveDataDialog
+from .crop_data_widget import CropDataWidget
 from functools import partial
 from typing import Literal
 
@@ -35,12 +36,20 @@ class PreprocessingWidgets(QWidget):
         [tmp_layout.addWidget(w) for w in [label, stack_button]]
         layout.addLayout(tmp_layout)
 
+        tmp_layout = QHBoxLayout()
+        label = QLabel("<h5>Crop Data</h5>")
+        self.crop_widget = CropDataWidget(self)
+        [tmp_layout.addWidget(w) for w in [label, self.crop_widget]]
+        layout.addLayout(tmp_layout)
+
+
         self.buttons = {"ref":ref_button, 
                         "stack": stack_button,}
 
 
     def enable_buttons(self, data:ExpData|ProcData):
         self.data = data
+        self.crop_widget.update_data(data)
 
         if data.xy_mode == "multi":
             self.buttons["stack"].setDisabled(False)
@@ -63,14 +72,16 @@ class PreprocessingWidgets(QWidget):
         self.stack_dialog.show()
         self.stack_dialog.accepted.connect(partial(self.save_data, "stack data"))
 
-    def save_data(self, method:Literal["stack data", "shift data"]):
+    def save_data(self, method:Literal["stack data", "shift data", "crop"],
+                  result:ProcessingResult|None=None):
         self.dialog = SaveDataDialog()
         self.dialog.show()
         self.dialog.signals.result.connect(partial(self.write_processed_data, 
-                                                   method))
+                                                   method, result))
         
 
-    def write_processed_data(self, method:Literal["stack data", "shift data"],
+    def write_processed_data(self, method:Literal["stack data", "shift data", "crop"],
+                             result:ProcessingResult|None,
                              save_params:dict[str, str| bool]):
 
         if method == "stack data":
@@ -83,6 +94,11 @@ class PreprocessingWidgets(QWidget):
 
         if method == "shift data":
             res: ProcessingResult = self.ref_widget.res
+            res["name"] = save_params["name"]
+            res["overwrite"] = save_params["overwrite"]
+
+        if method == "crop":
+            res = result
             res["name"] = save_params["name"]
             res["overwrite"] = save_params["overwrite"]
 

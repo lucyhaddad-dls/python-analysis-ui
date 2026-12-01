@@ -1,12 +1,11 @@
 
-from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QComboBox, QLabel,
-                               QPushButton, QListWidget, QWidget)
+from PySide6.QtWidgets import (QHBoxLayout, QVBoxLayout, QLabel,
+                               QWidget)
 
 from xas_ui.model.signal_utils import WorkerSignals
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from functools import partial
 from ..save_data_dialog import SaveDataDialog
-from .crop_data_widget import CropDataWidget
 from .pre_edge_widget import PreEdgeWidget
 
 class ProcessingWidgets(QWidget):
@@ -18,22 +17,24 @@ class ProcessingWidgets(QWidget):
         title = QLabel("<h4>Processing Options<h4/>")
         layout.addWidget(title)
 
-        # move cropping to preprocesssing options.
-        tmp_layout = QHBoxLayout()
-        label = QLabel("<h5>Crop Data</h5>")
-        self.crop_widget = CropDataWidget(self)
-        [tmp_layout.addWidget(w) for w in [label, self.crop_widget]]
-        layout.addLayout(tmp_layout)
-
         tmp_layout = QHBoxLayout()
         label = QLabel("<h5>Pre Edge Background</h5>")
         self.pre_edge_widget = PreEdgeWidget(self)
         [tmp_layout.addWidget(w) for w in [label, self.pre_edge_widget]]
         layout.addLayout(tmp_layout)
 
+        tmp_layout = QHBoxLayout()
+        label = QLabel("<h5><Post Edge Background/h5>")
+        [tmp_layout.addWidget(w) for w in [label,]]
+        layout.addLayout(tmp_layout)
+
+        tmp_layout = QHBoxLayout()
+        label = QLabel("<h5>K-space / Fourier / Wavelet Transform</h5>")
+        [tmp_layout.addWidget(w) for w in [label,]]
+        layout.addLayout(tmp_layout)
+
 
     def enable_buttons(self, data:ExpData|ProcData=None):
-        self.crop_widget.update_data(data)
         self.pre_edge_widget.update_data(data)
 
     def save_data(self, result:ProcessingResult):
