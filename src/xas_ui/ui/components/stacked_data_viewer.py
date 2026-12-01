@@ -9,7 +9,7 @@ from .processed_tree_view import ProcessedTreeView
 class DatasetViewer(QWidget):
     def __init__(self, parent=None):
         super().__init__()
-        self.setMaximumHeight(300)
+        self.setMaximumHeight(50)
 
         layout = QVBoxLayout(); self.setLayout(layout)
         tmp = QHBoxLayout(); layout.addLayout(tmp)
@@ -22,11 +22,11 @@ class DatasetViewer(QWidget):
 
         self.stackview = QStackedWidget(); layout.addWidget(self.stackview)
         empty = EmptyWidget()
-        widget = QWidget(); layout = QHBoxLayout()
-        widget.setLayout(layout)
+        widget = QWidget(); tlayout = QHBoxLayout()
+        widget.setLayout(tlayout)
         
-        data_layout = QHBoxLayout(); layout.addLayout(data_layout)
-        tmp_layout = QHBoxLayout(); layout.addLayout(tmp_layout)
+        data_layout = QHBoxLayout(); tlayout.addLayout(data_layout)
+        tmp_layout = QHBoxLayout(); tlayout.addLayout(tmp_layout)
 
         widget_raw = RawDataViewer(self); tmp_layout.addWidget(widget_raw)
         widget_proc = ProcessedTreeView(self); tmp_layout.addWidget(widget_proc)
@@ -43,9 +43,11 @@ class DatasetViewer(QWidget):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
             pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
+            self.setMaximumHeight(300)
         else:
             self.stackview.setCurrentIndex(0)
             pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
+            self.setMaximumHeight(50)
 
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 

@@ -67,11 +67,11 @@ class ProcessedTreeView(QWidget):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
             pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
-            
+            self.view_signals.finished.emit()
         else:
             self.stackview.setCurrentIndex(0)
             pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
 
-        self.view_signals.finished.emit()
+        
         self.view_button.setIcon(self.style().standardIcon(pxmap))
 
