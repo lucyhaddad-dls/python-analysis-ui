@@ -14,7 +14,7 @@ from xas_ui.ui.plotting.stacked_data_plot import StackedDataPlot
 
 from typing import Literal
 
-# add in outlier correction
+# add in outlier correction [wip]
 # add in fitting routines
 # add in pca
 # add in exafs routines
