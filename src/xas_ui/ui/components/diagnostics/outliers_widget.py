@@ -1,9 +1,10 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, 
                                QComboBox, QPushButton, QLabel,
                                )
-from xas_ui.model.model import ExpData, ProcData
+from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from .outlier_scans_dialog import OutlierScansDialog
 from .outlier_points_dialog import OutlierPointsDialog
+
 
 class OutliersWidget(QWidget):
     def __init__(self, parent=None):

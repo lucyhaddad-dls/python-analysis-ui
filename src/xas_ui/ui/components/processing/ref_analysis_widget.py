@@ -1,5 +1,3 @@
-# e0 viewer !
-# need: xdata, ydata, metadata, (XYData ?)
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QPushButton, QLabel, QLineEdit, QDialog,
                                QDialogButtonBox)

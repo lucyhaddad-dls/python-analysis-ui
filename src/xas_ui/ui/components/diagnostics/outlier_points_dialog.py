@@ -115,6 +115,9 @@ class OutlierPointsDialog(QWidget):
         self.paramview.setCurrentIndex(0)
         self.metric_combo.currentIndexChanged.connect(self.on_metric_change)
 
+        run_button = QPushButton("Run With These Parameters")
+        layout.addWidget(run_button)
+
     def on_metric_change(self):
         index = self.metric_combo.currentIndex()
         self.paramview.setCurrentIndex(index)

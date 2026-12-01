@@ -293,9 +293,8 @@ def interpolate_fit_data(
 
 # outliers:
 
-
 def detect_outlier_scans(y:np.ndarray, scaling:float=3)\
-    ->tuple[np.ndarray, np.ndarray|None]:
+    ->tuple:
     """
     Routine previously from b18 repetitions (autoprocessing) for
     identifying if a scan in a series of repetition scans is an outlier.
@@ -307,9 +306,10 @@ def detect_outlier_scans(y:np.ndarray, scaling:float=3)\
 
     Returns:
         tuple (tuple): tuple containing:
-            med_baseline (np.ndarray): median fitted baseline
+            med_ssq (np.ndarray): ssq.
             out_pos (np.ndarray | None): Scan numbers for outliers\
                 (`None` if no outliers found).
+            mad (float): MAD.
     """
     out_pos = None
     y_n = (y.T - y.mean(axis=1)) / y.std(axis=1).T
@@ -332,4 +332,10 @@ def detect_outlier_scans(y:np.ndarray, scaling:float=3)\
     if np.any(test):
         out_pos = np.nonzero(test)[0]
 
-    return med_baseline, out_pos
+    return vals, out_pos, mad
+
+def remove_outlier_scans(ydata, out_pos)->tuple[np.ndarray,np.ndarray]:
+    keep = np.array([i for i in range(ydata.shape[0]) if i not in out_pos])
+    outscans = ydata[out_pos,:]
+    corrected = ydata[keep,:]
+    return corrected, outscans
