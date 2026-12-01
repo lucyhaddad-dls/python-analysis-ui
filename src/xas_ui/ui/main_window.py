@@ -9,6 +9,7 @@ from .components.main_dataset_select import MainDatasetSelect
 from .components.metaview import HistoryView
 from .components.processing.preprocessing_widgets import PreprocessingWidgets
 from .components.processing.processing_widgets import ProcessingWidgets
+from .components.diagnostics.diagnostics_widgets import DiagnosticsWidgets
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from xas_ui.ui.plotting.stacked_data_plot import StackedDataPlot
 
@@ -55,7 +56,10 @@ class MainWidget(QWidget):
         processing_layout = QVBoxLayout()
         preprocessing_widget = PreprocessingWidgets(self)
         processing_widget = ProcessingWidgets(self)
-        [processing_layout.addWidget(w) for w in [preprocessing_widget, processing_widget]]
+        diagnostic_widget = DiagnosticsWidgets(self)
+        [processing_layout.addWidget(w) for w in [preprocessing_widget,
+                                                   processing_widget,
+                                                   diagnostic_widget]]
         lhs_layout.addLayout(processing_layout)
 
         self.processing_widgets = [preprocessing_widget, processing_widget]
@@ -81,7 +85,6 @@ class MainWidget(QWidget):
     def on_raw_data_change(self, data:ExpData):
         self.dataset_viewer.widgets["raw data"].update_view(data)
         self.dataset_select.update_view(data)
-        # self.plots["raw data"].plot_data(data)
 
     def on_proc_data_change(self, data:dict[str, ProcData]|None):
         self.dataset_viewer.widgets["proc data"].update_view(data)
