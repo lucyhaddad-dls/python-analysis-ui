@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
 import numpy as np
 from xas_ui.model.data_utils import guess_edge_meta, get_e0_shifts
 from xas_ui.model.signal_utils import WorkerSignals
-from xas_ui.ui.plotting.reference_data_plot import ReferenceDataPlot
+from .reference_data_plot import ReferenceDataPlot
 from xas_ui.model.__xas_toolbox import shift_to_iref
 from xas_ui.model.model import ExpData, ProcessingResult, ProcData
 

@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, 
                                QComboBox, QPushButton, QLabel)
 from xas_ui.model.model import ExpData, ProcData
-from xas_ui.ui.plotting.pre_edge_plot import PreEdgePlotter
+from .pre_edge_plot import PreEdgePlotter
 
 class PreEdgeWidget(QWidget):
     def __init__(self, parent=None):

@@ -2,9 +2,8 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QComboBox, QStackedWidget)
 import numpy as np
 from typing import Literal
-from .line_canvas import LineCanvas
-from .base_canvas import BaseCanvas
-
+from xas_ui.ui.plotting.line_canvas import LineCanvas
+from xas_ui.ui.plotting.base_canvas import BaseCanvas
 
 class ReferenceDataPlot(QWidget):
     def __init__(self, parent=None):

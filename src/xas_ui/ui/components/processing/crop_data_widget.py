@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, 
                                QComboBox, QPushButton)
-from xas_ui.ui.plotting.crop_data_plot import CropDataNdPlot, CropData1dPlot
+from .crop_data_plot import CropDataNdPlot, CropData1dPlot
 from xas_ui.model.model import ExpData, ProcData
 from functools import partial
 

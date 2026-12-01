@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QComboBox,
                                QLabel, QDialog, QDialogButtonBox)
-from .line_canvas import LineCanvas
-from .image_plot import RoiCanvas
+from ...plotting.line_canvas import LineCanvas
+from ...plotting.image_plot import RoiCanvas
 from typing import Literal
 from matplotlib.widgets import SpanSelector
 import numpy as np
