@@ -55,14 +55,18 @@ class MainWidget(QWidget):
 
         processing_layout = QVBoxLayout()
         preprocessing_widget = PreprocessingWidgets(self)
-        processing_widget = ProcessingWidgets(self)
         diagnostic_widget = DiagnosticsWidgets(self)
+        processing_widget = ProcessingWidgets(self)
+        
         [processing_layout.addWidget(w) for w in [preprocessing_widget,
+                                                   diagnostic_widget,
                                                    processing_widget,
-                                                   diagnostic_widget]]
+                                                  ]]
         lhs_layout.addLayout(processing_layout)
 
-        self.processing_widgets = [preprocessing_widget, processing_widget]
+        self.processing_widgets = [preprocessing_widget, 
+                                   diagnostic_widget,
+                                    processing_widget]
 
         preprocessing_widget.signals.result.connect(self.on_save_new_data)
         processing_widget.signals.result.connect(self.on_save_new_data)

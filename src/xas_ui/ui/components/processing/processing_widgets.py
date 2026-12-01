@@ -18,7 +18,7 @@ class ProcessingWidgets(QWidget):
         title = QLabel("<h4>Processing Options<h4/>")
         layout.addWidget(title)
 
-
+        # move cropping to preprocesssing options.
         tmp_layout = QHBoxLayout()
         label = QLabel("<h5>Crop Data</h5>")
         self.crop_widget = CropDataWidget(self)
@@ -26,21 +26,11 @@ class ProcessingWidgets(QWidget):
         layout.addLayout(tmp_layout)
 
         tmp_layout = QHBoxLayout()
-        label = QLabel("<h5>Outlier Rejection</h5>")
-        outlier_button = QPushButton("Run")
-        outlier_button.setDisabled(True)
-        [tmp_layout.addWidget(w) for w in [label, outlier_button]]
-        layout.addLayout(tmp_layout)
-
-
-        tmp_layout = QHBoxLayout()
         label = QLabel("<h5>Pre Edge Background</h5>")
         self.pre_edge_widget = PreEdgeWidget(self)
         [tmp_layout.addWidget(w) for w in [label, self.pre_edge_widget]]
         layout.addLayout(tmp_layout)
 
-        self.buttons = {
-                        "outlier": outlier_button,}
 
     def enable_buttons(self, data:ExpData|ProcData=None):
         self.crop_widget.update_data(data)
