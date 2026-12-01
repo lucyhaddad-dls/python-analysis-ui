@@ -4,7 +4,8 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
 from xas_ui.model.model import ExpData, ProcData, ProcessingResult
 from xas_ui.model.data_utils import get_xy_mode
 from xas_ui.model.signal_utils import WorkerSignals
-
+from typing import Literal
+from functools import partial
 
 class OutlierScansDialog(QWidget):
     def __init__(self, data:ExpData|ProcData, 
@@ -15,16 +16,22 @@ class OutlierScansDialog(QWidget):
         self.signals = WorkerSignals()
         self.data = data
 
+        self.params ={"scaling": 3}
+
         layout = QVBoxLayout(); self.setLayout(layout)
         layout.addWidget(QLabel("<h5>Outlier Scans</h5>"))
 
         tmp_layout = QHBoxLayout()
         tmp_layout.addWidget(QLabel("<small>Scaling:</small>"))
-        self.scaling_box = QDoubleSpinBox(decimals=0.5,
+        scaling_box = QDoubleSpinBox(decimals=0.5,
                                           maximum=100,
                                           minimum=0,
                                           value=3)
-        tmp_layout.addWidget(self.scaling_box)
+        scaling_box.valueChanged.connect(partial(self.on_param_change, "scaling"))
+        tmp_layout.addWidget(scaling_box)
         layout.addLayout(tmp_layout)
 
 
+    def on_param_change(self, param_name:Literal["scaling"], 
+                        value:int|float):
+        self.params[param_name] = value

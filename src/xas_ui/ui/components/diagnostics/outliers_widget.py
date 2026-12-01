@@ -12,9 +12,7 @@ class OutliersWidget(QWidget):
 
         layout = QHBoxLayout(); self.setLayout(layout)
 
-        scan_mode_options = ["Outlier Points", "Outlier Scans"]
         self.scan_mode_combo = QComboBox()
-        self.scan_mode_combo.addItems(scan_mode_options)
         layout.addWidget(self.scan_mode_combo)
 
         self.button = QPushButton("Run"); self.button.setDisabled(True)
@@ -24,6 +22,12 @@ class OutliersWidget(QWidget):
     def update_data(self, data:ExpData|ProcData):
         self.data = data
         self.button.setDisabled(False)
+        if data.xy_mode == "single":
+            self.scan_mode_combo.clear()
+            self.scan_mode_combo.addItem("Outlier Points")
+        else:
+            self.scan_mode_combo.clear()
+            self.scan_mode_combo.addItems(["Outlier Points", "Outlier Scans"])
 
     def on_button_press(self):
         mode = self.scan_mode_combo.currentText()

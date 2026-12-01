@@ -12,7 +12,6 @@ class CropDataWidget(QWidget):
         layout = QHBoxLayout()
         self.setLayout(layout)
         self.combo = QComboBox()
-        self.combo.addItems(["Crop by Plot"])
         # have a "remove scans" option?
         self.combo.setCurrentIndex(0)
         layout.addWidget(self.combo)
@@ -23,6 +22,8 @@ class CropDataWidget(QWidget):
 
     def update_data(self, data:ExpData|ProcData):
         self.data = data
+        self.combo.clear()
+        self.combo.addItems(["Crop by Plot", "Crop by Index"])
         self.button.setDisabled(False)
 
     def on_button_press(self):
@@ -34,6 +35,8 @@ class CropDataWidget(QWidget):
             else:
                 self.win = CropDataNdPlot()
                 self.win.set_data(self.data)
+            self.win.show()
+            self.win.signals.result.connect(partial(self.parent.save_data, "crop"))
+        else:
+            print("not yet implemented.")
                
-        self.win.show()
-        self.win.signals.result.connect(partial(self.parent.save_data, "crop"))
