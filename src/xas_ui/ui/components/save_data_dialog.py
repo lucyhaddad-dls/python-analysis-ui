@@ -7,7 +7,8 @@ from xas_ui.model.signal_utils import WorkerSignals
 class SaveDataDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__()
-        self.setGeometry(350, 500, 400, 70)
+        # self.setGeometry(350, 500, 400, 70)
+        self.setGeometry(2350, 500, 400, 70)
         self.setWindowTitle("Save Processed")
         self.signals = WorkerSignals()
 

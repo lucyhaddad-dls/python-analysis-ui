@@ -17,21 +17,21 @@ class ProcessingWidgets(QWidget):
         title = QLabel("<h4>Processing Options<h4/>")
         layout.addWidget(title)
 
-        tmp_layout = QHBoxLayout()
+        tmp_layout = QHBoxLayout(); layout.addLayout(tmp_layout)
         label = QLabel("<h5>Pre Edge Background</h5>")
         self.pre_edge_widget = PreEdgeWidget(self)
         [tmp_layout.addWidget(w) for w in [label, self.pre_edge_widget]]
-        layout.addLayout(tmp_layout)
 
-        tmp_layout = QHBoxLayout()
-        label = QLabel("<h5><Post Edge Background/h5>")
+        tmp_layout = QHBoxLayout(); layout.addLayout(tmp_layout)
+        label = QLabel("<h5>Post Edge Background</h5>")
         [tmp_layout.addWidget(w) for w in [label,]]
-        layout.addLayout(tmp_layout)
 
-        tmp_layout = QHBoxLayout()
+        tmp_layout = QHBoxLayout(); layout.addLayout(tmp_layout)
         label = QLabel("<h5>K-space / Fourier / Wavelet Transform</h5>")
         [tmp_layout.addWidget(w) for w in [label,]]
-        layout.addLayout(tmp_layout)
+
+       
+        
 
 
     def enable_buttons(self, data:ExpData|ProcData=None):

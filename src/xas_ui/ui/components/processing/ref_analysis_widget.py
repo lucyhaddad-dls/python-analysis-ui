@@ -14,7 +14,8 @@ from xas_ui.model.model import ExpData, ProcessingResult, ProcData
 class RefAnalysisWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__()
-        self.setGeometry(500, 100, 600, 600)
+        # self.setGeometry(500, 100, 600, 600)
+        self.setGeometry(2500, 100, 600, 600)
         self.setWindowTitle("Reference Dataset Analysis")
 
         self.signals = WorkerSignals()

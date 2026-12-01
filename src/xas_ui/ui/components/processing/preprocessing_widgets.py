@@ -46,6 +46,7 @@ class PreprocessingWidgets(QWidget):
         self.buttons = {"ref":ref_button, 
                         "stack": stack_button,}
 
+    # should update this to use same format as the processing/diagnostics widgets.
 
     def enable_buttons(self, data:ExpData|ProcData):
         self.data = data

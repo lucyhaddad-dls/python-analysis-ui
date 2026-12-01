@@ -17,7 +17,7 @@ from typing import Literal
 
 # add in outlier correction [wip]
 # add in fitting routines
-# add in pca
+# add in pca [wip]
 # add in exafs routines
 
 
@@ -114,7 +114,8 @@ class MainWidget(QWidget):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setGeometry(250, 100, 1500, 1000)
+        # self.setGeometry(250, 100, 1500, 1000)
+        self.setGeometry(2000, 100, 1500, 1000)
         self.setWindowTitle("XAS UI")
         self.setProperty("cssClass", "light")
         self.main_widget = MainWidget(self)

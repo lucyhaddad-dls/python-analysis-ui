@@ -4,7 +4,8 @@ from PySide6.QtWidgets import (QWidget, QDialog, QDialogButtonBox,
 class StackDataDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__()
-        self.setGeometry(300, 500, 100, 50)
+        # self.setGeometry(300, 500, 100, 50)
+        self.setGeometry(2300, 500, 100, 50)
         self.setWindowTitle("Stack Data")
 
         button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )

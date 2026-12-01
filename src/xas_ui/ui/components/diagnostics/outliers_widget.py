@@ -2,6 +2,8 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QComboBox, QPushButton, QLabel,
                                )
 from xas_ui.model.model import ExpData, ProcData
+from .outlier_scans_dialog import OutlierScansDialog
+from .outlier_points_dialog import OutlierPointsDialog
 
 class OutliersWidget(QWidget):
     def __init__(self, parent=None):
@@ -25,9 +27,9 @@ class OutliersWidget(QWidget):
 
     def on_button_press(self):
         mode = self.scan_mode_combo.currentText()
-        # if "scan" in mode.lower():
-            # self.win = OutlierScanDialog()
-        # if "points" in mode.lower():
-            # self.win = OutlierPointsDialog()
-        # self.win.show()
+        if "scan" in mode.lower():
+            self.win = OutlierScansDialog(data=self.data)
+        if "points" in mode.lower():
+            self.win = OutlierPointsDialog(data=self.data)
+        self.win.show()
         # self.win.signals.result.connect(self.parent.save_data)
