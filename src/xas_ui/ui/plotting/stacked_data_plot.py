@@ -49,10 +49,12 @@ class StackedDataPlot(QWidget):
 
         if xy_mode == "single":
             self.stackview.setCurrentIndex(0)
-            self.combo.y_combo.mode = "default"
+            if hasattr(self, "combo"):
+                self.combo.y_combo.mode = "default"
         else:
             self.stackview.setCurrentIndex(1)
-            self.combo.y_combo.mode = "radio"
+            if hasattr(self, "combo"):
+                self.combo.y_combo.mode = "radio"
 
         current_plot = self.plots[self.stackview.currentIndex()]
 

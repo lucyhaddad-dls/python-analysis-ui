@@ -12,7 +12,8 @@ from ..hidden_combo_box import HiddenComboBox
 class SetXYDialog(QDialog):
     def __init__(self, data:ProcData|ExpData, parent=None):
         super().__init__()
-        self.setGeometry(300, 500, 500, 500)
+        # self.setGeometry(300, 500, 500, 500)
+        self.setGeometry(2300, 500, 500, 500)
         self.setWindowTitle("Change X/Y")
         self.signals = WorkerSignals()
         self.data = data
@@ -43,7 +44,7 @@ class SetXYDialog(QDialog):
         self.plot = StackedDataPlot(parent=self, combo=False)
         layout.addWidget(self.plot)
 
-        self.plot.plot_raw_data(data)
+        self.plot.plot_data(data.xdata, data.ydata)
 
         self.save_button = QPushButton("Accept")
         layout.addWidget(self.save_button)

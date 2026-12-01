@@ -11,6 +11,7 @@ from xas_toolbox.utils.maths.interpolate import interpolate_with_bounds
 import logging
 from xas_toolbox.utils.typing import _Array1dFloat, _ArrayNdFloat, _Array1d, _ArrayNd
 from typing import Literal
+from numpy.linalg import lstsq
 
 
 logger = logging.getLogger(__name__)
@@ -289,3 +290,52 @@ def interpolate_fit_data(
 
     return dtmp, ctmp
 
+
+# outliers:
+
+def detect_outlier_scans(y:np.ndarray, scaling:float=3)\
+    ->tuple:
+    """
+    Routine previously from b18 repetitions (autoprocessing) for
+    identifying if a scan in a series of repetition scans is an outlier.
+
+    Arguments:
+        y (np.ndarray): Stacked absorption data.
+        scaling (float, optional): Tolerance factor for outlier scans (larger = higher\
+              tolerance).
+
+    Returns:
+        tuple (tuple): tuple containing:
+            med_ssq (np.ndarray): ssq.
+            out_pos (np.ndarray | None): Scan numbers for outliers\
+                (`None` if no outliers found).
+            mad (float): MAD.
+    """
+    out_pos = None
+    y_n = (y.T - y.mean(axis=1)) / y.std(axis=1).T
+    y_med = np.median(y_n, axis=0)
+
+    fit_data = np.ones([4, y_med.shape[0]])
+    fit_data[0, :] = y_med
+    fit_data[2, :] = np.arange(y_med.shape[0])
+    fit_data[3, :] = np.arange(y_med.shape[0]) ** 2
+
+    fitted = lstsq(fit_data.T, y_n.T)[0]
+    med_baseline = fit_data.T @ fitted
+    med_diff = y_n - med_baseline.T
+
+    med_ssq = (med_diff**2).sum(axis=1)
+    mad = np.median(np.abs(med_ssq - np.median(med_ssq)))
+    vals = np.abs(med_ssq - np.mean(med_ssq)) - mad
+
+    test = vals > mad * scaling
+    if np.any(test):
+        out_pos = np.nonzero(test)[0]
+
+    return vals, out_pos, mad
+
+def remove_outlier_scans(ydata, out_pos)->tuple[np.ndarray,np.ndarray]:
+    keep = np.array([i for i in range(ydata.shape[0]) if i not in out_pos])
+    outscans = ydata[out_pos,:]
+    corrected = ydata[keep,:]
+    return corrected, outscans

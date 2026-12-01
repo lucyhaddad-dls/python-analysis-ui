@@ -101,7 +101,7 @@ class PreEdgePlotter(QWidget):
         self.close()
 
 
-from .base_canvas import BaseCanvas
+from ...plotting.base_canvas import BaseCanvas
 
 class PrePlot1d(QWidget):
     def __init__(self):
@@ -178,7 +178,7 @@ class PrePlot1d(QWidget):
         line3[0].set_label("$\mu_{post}(E)$")
         self.ax.legend()
 
-from .image_plot import RoiCanvas
+from ...plotting.image_plot import RoiCanvas
 
 class PrePlotROI(QWidget):
     def __init__(self):

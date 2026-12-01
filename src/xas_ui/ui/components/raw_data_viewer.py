@@ -16,6 +16,7 @@ class RawDataViewer(QWidget):
         self.parent = parent
 
         self.signals = WorkerSignals()
+        self.view_signals = WorkerSignals()
 
         header = QHBoxLayout(); layout.addLayout(header)
         header.addWidget(QLabel("<h4>Raw Data</h4>"))
@@ -49,13 +50,14 @@ class RawDataViewer(QWidget):
         if self.stackview.currentIndex() == 0:
             self.stackview.setCurrentIndex(1)
             pxmap = getattr(QStyle, "SP_TitleBarUnshadeButton")
-            self.setMaximumHeight(100)
+            self.view_signals.finished.emit()
+            
         else:
             self.stackview.setCurrentIndex(0)
             pxmap = getattr(QStyle, "SP_TitleBarShadeButton")
-            self.setMaximumHeight(200)
-
+            
         self.view_button.setIcon(self.style().standardIcon(pxmap))
+
 
     def update_view(self, data:ExpData):
         [w.clear() for w in self.widgets]

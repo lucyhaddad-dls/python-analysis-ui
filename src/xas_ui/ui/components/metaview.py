@@ -9,7 +9,8 @@ class HistoryView(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         layout = QVBoxLayout()
-        self.setGeometry(300, 250, 300, 500)
+        # self.setGeometry(300, 250, 300, 500)
+        self.setGeometry(2300, 250, 300, 500)
         self.setLayout(layout)
 
         self.treeview = QTreeWidget(columnCount=2)
