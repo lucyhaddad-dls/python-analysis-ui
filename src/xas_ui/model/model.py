@@ -1,6 +1,7 @@
 from .data_model import ExpData, ProcData, ProcessingStep, XYData, ProcessingResult
 from xas_toolbox.io import XasMeasurement, read_data
 import numpy as np
+from typing import Literal, Any, TypedDict
 
 class FullDataModel:
     raw_data: None | ExpData = None
@@ -70,5 +71,35 @@ class FullDataModel:
         if len(list(self.proc_data.keys())) > 0:
             if name in self.proc_data.keys():
                 del self.proc_data[name]
+
+    def change_mode(self,
+                    name:Literal["raw", "main"], 
+                    mode:Literal["transmission", "fluorescence"],):
+        if name == "main":
+            old_mode = None
+            if isinstance(self.main_dataset, ExpData):
+                old_mode = self.main_dataset.mode
+            else:
+                old_mode = self.main_dataset.metadata
+                if "mode" in self.main_dataset.metadata.keys():
+                    old_mode = self.main_dataset.metadata["mode"]
+            if old_mode == mode:
+                return
+            
+            mode_change = getattr(self.main_dataset, "change_mode")
+            if callable(mode_change):
+                self.main_dataset.change_mode(mode)
+        else:
+            if self.raw_data.mode == mode:
+                return
+            self.raw_data.change_mode(mode)
+
+        step: ProcessingStep = {"name": "change mode", "parameters":
+                            {
+                            "dataset name":name, "mode":mode
+                            }}
+        
+        self.update_proc_history(step)
+
             
             
