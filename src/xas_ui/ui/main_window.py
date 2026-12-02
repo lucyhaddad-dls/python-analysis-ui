@@ -1,14 +1,16 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QPushButton, QMainWindow, QApplication)
-from .components.file_dialog import FileDialogWidget
+
 from functools import partial
 
-from xas_ui.model.data_model import ExpData, ProcData
+from xas_ui.model.data_model import ExpData, ProcData, ProcessingStep
 from xas_ui.model.view_model import FullDataViewModel
 from xas_ui.misc.signal_utils import SignalManager
 
 from .components.dataview.stacked_data_view import StackedDataView
 from .components.dataview.main_dataset_select import MainDatasetSelect
+
+from .components.menu_bar import MenuBar
 
 class MainWidget(QWidget):
     def __init__(self, model_view: FullDataViewModel, 
@@ -26,9 +28,8 @@ class MainWidget(QWidget):
         layout = QHBoxLayout(); self.setLayout(layout)
         lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
 
-        file_dialog = FileDialogWidget(signal=raw_data_signal)
-        
-        lhs_layout.addWidget(file_dialog)
+        self.menu = MenuBar(file_open_signal=raw_data_signal)
+        lhs_layout.addWidget(self.menu)
 
         self.main_data_select = MainDatasetSelect(main_data_signal=main_data_signal,
                                                   proc_data_signal=proc_data_signal)
@@ -44,9 +45,9 @@ class MainWidget(QWidget):
 
         # signals from data view to app
         self._dataViewModel.rawDataChanged.result.connect(self.on_raw_data_change)
-
         self._dataViewModel.procDataChanged.result.connect(self.on_proc_data_change)
         self._dataViewModel.mainDatasetChanged.result.connect(self.on_main_data_change)
+        self._dataViewModel.historyUpdate.result.connect(self.on_update_history)
     
     def on_raw_data_change(self, data:ExpData):
         self.data_viewer.widgets["raw data"].update_view(data)
@@ -58,6 +59,9 @@ class MainWidget(QWidget):
 
     def on_main_data_change(self, data:ExpData|ProcData):
         print("main data change")
+
+    def on_update_history(self, steps:None|list[ProcessingStep]):
+        self.menu.update_history(steps)
 
 class MainWindow(QMainWindow):
     def __init__(self, model_view: FullDataViewModel,
