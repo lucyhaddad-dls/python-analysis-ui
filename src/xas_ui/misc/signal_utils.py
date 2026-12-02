@@ -32,10 +32,16 @@ class Worker(QRunnable):
         finally:
             self.signals.finished.emit()
 
+class RawDataSignals(QObject):
+    readNewData = Signal(object)
+    changeMode = Signal(str)
+    replace = Signal(object)
+    rawData = Signal(object)
+    finished = Signal()
 
 class SignalManager(QObject): 
 
-    rawDataChanged = WorkerSignals()
+    rawDataChanged = RawDataSignals()
     procDataChanged = WorkerSignals()
     mainDatasetChanged = WorkerSignals()
 
