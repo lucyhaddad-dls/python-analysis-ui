@@ -1,10 +1,11 @@
 from PySide6.QtWidgets import (QFileDialog, QPushButton, QWidget, QHBoxLayout,
                                QApplication,)
-from xas_ui.misc.signal_utils import WorkerSignals
+from xas_ui.misc.signal_utils import RawDataSignals
 from functools import partial
 
 class FileDialogWidget(QWidget):
-    def __init__(self, parent=None, signal:WorkerSignals=None):
+    def __init__(self, parent=None, 
+                 signal:RawDataSignals=None):
         super().__init__()
 
         layout = QHBoxLayout()
@@ -14,7 +15,7 @@ class FileDialogWidget(QWidget):
         layout.addWidget(button)
         button.clicked.connect(partial(self.on_read_data, signal))
 
-    def on_read_data(self, signal:WorkerSignals):
+    def on_read_data(self, signal:RawDataSignals):
         filenames, _ = QFileDialog.getOpenFileNames(parent=self,
                                         caption="Select File(s)",
                                         dir="/example_data")
@@ -24,5 +25,5 @@ class FileDialogWidget(QWidget):
             else:
                 files = [str(f) for f in filenames]
         
-            signal.result.emit(filenames)
+            signal.readNewData.emit(filenames)
             signal.finished.emit()
