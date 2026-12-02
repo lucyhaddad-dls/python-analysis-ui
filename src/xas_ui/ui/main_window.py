@@ -9,6 +9,7 @@ from xas_ui.misc.signal_utils import SignalManager
 
 from .components.dataview.stacked_data_view import StackedDataView
 from .components.dataview.main_dataset_select import MainDatasetSelect
+from .components.plotting.stacked_data_plot import StackedDataPlot
 
 from .components.menu_bar import MenuBar
 
@@ -25,11 +26,13 @@ class MainWidget(QWidget):
         proc_data_signal = self._signalManager.procDataChanged
         main_data_signal = self._signalManager.mainDatasetChanged
 
-        layout = QHBoxLayout(); self.setLayout(layout)
-        lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
+        v_layout = QVBoxLayout(); self.setLayout(v_layout)
 
         self.menu = MenuBar(file_open_signal=raw_data_signal)
-        lhs_layout.addWidget(self.menu)
+        v_layout.addWidget(self.menu)
+
+        layout = QHBoxLayout(); v_layout.addLayout(layout)
+        lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
 
         self.main_data_select = MainDatasetSelect(main_data_signal=main_data_signal,
                                                   proc_data_signal=proc_data_signal)
@@ -38,6 +41,9 @@ class MainWidget(QWidget):
 
         self.data_viewer = StackedDataView(mode_signal=raw_data_signal.changeMode)
         lhs_layout.addWidget(self.data_viewer)
+
+        self.data_plot = StackedDataPlot()
+        layout.addWidget(self.data_plot)
 
         # signals from app to data view
         raw_data_signal.readNewData.connect(self._dataViewModel.add_raw_data)
@@ -59,6 +65,7 @@ class MainWidget(QWidget):
 
     def on_main_data_change(self, data:ExpData|ProcData):
         print("main data change")
+        self.data_plot.set_data(data)
 
     def on_update_history(self, steps:None|list[ProcessingStep]):
         self.menu.update_history(steps)

@@ -1,8 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, 
                                QComboBox, QPushButton, QLabel,
                                QDialog,)
-
-# from xas_ui.ui.plotting.stacked_data_plot import StackedDataPlot
+from xas_ui.ui.components.plotting.stacked_data_plot import StackedDataPlot
 from xas_ui.model.model import ProcData, ProcessingResult, ExpData
 from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.model.data_utils import get_xy_mode
@@ -41,10 +40,10 @@ class SetAxisDialog(QDialog):
         self.x_combo.signals.finished.connect(self.on_selection_change)
         self.y_combo.signals.finished.connect(self.on_selection_change)
 
-        # self.plot = StackedDataPlot(parent=self, combo=False)
-        # layout.addWidget(self.plot)
+        self.plot = StackedDataPlot(parent=self, combo=False)
+        layout.addWidget(self.plot)
 
-        # self.plot.plot_data(data.xdata, data.ydata)
+        self.plot.plot_data(data.xdata, data.ydata)
 
         self.save_button = QPushButton("Accept")
         layout.addWidget(self.save_button)
@@ -58,7 +57,7 @@ class SetAxisDialog(QDialog):
         self.ydata = self.data.value_from_prop(dset=ylabel[0], val=ylabel[1])
 
         mode = get_xy_mode(self.xdata, self.ydata)
-        # self.plot.plot_data(self.xdata, self.ydata, mode)
+        self.plot.plot_data(self.xdata, self.ydata, mode)
         self.xlabel = xlabel[1]
         self.ylabel = ylabel[1]
 
