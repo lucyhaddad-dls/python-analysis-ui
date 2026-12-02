@@ -31,3 +31,14 @@ class Worker(QRunnable):
             self.signals.result.emit(result)
         finally:
             self.signals.finished.emit()
+
+
+class SignalManager(QObject): 
+
+    rawDataChanged = WorkerSignals()
+    procDataChanged = WorkerSignals()
+    mainDatasetChanged = WorkerSignals()
+
+    workerRun = WorkerSignals()
+
+    worker = Worker

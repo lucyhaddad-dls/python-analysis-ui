@@ -1,10 +1,10 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QPushButton, QMainWindow, QApplication)
 from .components.file_dialog import FileDialogWidget
-from xas_ui.misc.app import App
+
 from xas_ui.model.data_model import ExpData, ProcData
 from xas_ui.model.view_model import FullDataViewModel
-from xas_ui.misc.signal_manager import SignalManager
+from xas_ui.misc.signal_utils import SignalManager
 
 class MainWidget(QWidget):
     def __init__(self, model_view: FullDataViewModel, 
@@ -16,6 +16,7 @@ class MainWidget(QWidget):
         self._signalManager = signal_manager
 
         layout = QHBoxLayout(); self.setLayout(layout)
+
         file_dialog = FileDialogWidget(signal=self._signalManager.rawDataChanged)
         layout.addWidget(file_dialog)
 

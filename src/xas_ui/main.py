@@ -1,9 +1,7 @@
 import sys
 from PySide6.QtWidgets import QApplication
 from xas_ui.ui.main_window import MainWindow
-from xas_ui.misc.signal_utils import DataSignals, WorkerSignals
-from xas_ui.misc.signal_manager import SignalManager
-from xas_ui.misc.app import App
+from xas_ui.misc.signal_utils import SignalManager
 from xas_ui.model import FullDataViewModel, FullDataModel
 
 def run():
