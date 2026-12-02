@@ -5,6 +5,7 @@ from typing import Callable, Any
 class DataSignals(QObject):
     rawData = Signal(object)
     procData = Signal(object)
+    main_data = Signal(object)
     finished = Signal()
 
 class WorkerSignals(QObject):

@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QPushButton, QMainWindow, QApplication)
 from .components.file_dialog import FileDialogWidget
+from functools import partial
 
 from xas_ui.model.data_model import ExpData, ProcData
 from xas_ui.model.view_model import FullDataViewModel
@@ -17,23 +18,39 @@ class MainWidget(QWidget):
         self._dataViewModel = model_view
         self._signalManager = signal_manager
 
+        raw_data_signal = self._signalManager.rawDataChanged
+        proc_data_signal = self._signalManager.procDataChanged
+        main_data_signal = self._signalManager.mainDatasetChanged
+
         layout = QHBoxLayout(); self.setLayout(layout)
         lhs_layout = QVBoxLayout(); layout.addLayout(lhs_layout)
 
-        file_dialog = FileDialogWidget(signal=self._signalManager.rawDataChanged)
+        file_dialog = FileDialogWidget(signal=raw_data_signal)
         
         lhs_layout.addWidget(file_dialog)
 
-        self.data_viewer = StackedDataView(mode_signal=self._signalManager.rawDataChanged.changeMode)
+        self.data_viewer = StackedDataView(mode_signal=raw_data_signal.changeMode)
         lhs_layout.addWidget(self.data_viewer)
 
-        self._signalManager.rawDataChanged.readNewData.connect(self._dataViewModel.add_raw_data)
 
-        self._dataViewModel.dataSignals.rawData.connect(self.raw_data_change)
+        # signals from app to data view
+        raw_data_signal.readNewData.connect(self._dataViewModel.add_raw_data)
+        raw_data_signal.changeMode.connect(partial(self._dataViewModel.change_data_mode, "raw"))
 
+        # signals from data view to app
+        self._dataViewModel.rawDataChanged.result.connect(self.on_raw_data_change)
+
+        self._dataViewModel.procDataChanged.result.connect(self.on_proc_data_change)
+        self._dataViewModel.mainDatasetChanged.result.connect(self.on_main_data_change)
     
-    def raw_data_change(self, data:ExpData):
+    def on_raw_data_change(self, data:ExpData):
         self.data_viewer.widgets["raw data"].update_view(data)
+
+    def on_proc_data_change(self, data:dict[str, ProcData]):
+        print("proc data change")
+
+    def on_main_data_change(self, data:ExpData|ProcData):
+        print("main data change")
 
 class MainWindow(QMainWindow):
     def __init__(self, model_view: FullDataViewModel,
