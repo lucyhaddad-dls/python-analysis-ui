@@ -18,7 +18,7 @@ class FullDataViewModel(QObject):
 
     def add_raw_data(self, paths:str|list[str]):
         self._model.add_raw_data(paths)
-        self.update_main_dataset(name="Raw Data")
+        # self.update_main_dataset(name="Raw Data")
         self.rawDataChanged.result.emit(self._model.raw_data)
         self.rawDataChanged.finished.emit()
         self.broadcast_history()
@@ -26,17 +26,15 @@ class FullDataViewModel(QObject):
     def change_data_mode(self, 
                          dataset:Literal["raw", "main"],
                          mode:Literal["transmission","fluorescence"]):
+        self._model.change_mode(name=dataset, mode=mode)
         if dataset == "main":
-            mode_changer = getattr(self._model.main_dataset, "change_mode", None)
-            if callable(mode_changer):
-                self._model.main_dataset.change_mode(mode)
                 self.mainDatasetChanged.result.emit(self._model.main_dataset)
                 self.mainDatasetChanged.finished.emit()
         if dataset == "raw":
-            self._model.raw_data.change_mode(mode)
             self.rawDataChanged.result.emit(self._model.raw_data)
             self.rawDataChanged.finished.emit()
-            self.broadcast_history()
+
+        self.broadcast_history()
 
     def add_proc_data(self, results:ProcessingResult):
         self._model.add_proc_data(results)

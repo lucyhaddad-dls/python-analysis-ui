@@ -2,10 +2,11 @@
 
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout,
                                QListWidget, QLabel, QTreeWidget,
-                               QTreeWidgetItem)
+                               QTreeWidgetItem, QDialog)
 from xas_ui.model.model import ProcessingStep
+from PySide6.QtCore import Signal, QObject
 
-class HistoryView(QWidget):
+class HistoryView(QDialog):
     def __init__(self, parent=None):
         super().__init__()
         layout = QVBoxLayout()
@@ -13,11 +14,13 @@ class HistoryView(QWidget):
         self.setGeometry(2300, 250, 300, 500)
         self.setLayout(layout)
 
+
         layout.addWidget(QLabel("<h4>Processing History</h4>"))
 
         self.treeview = QTreeWidget(columnCount=2)
         self.treeview.setHeaderLabels(["Steps", "Params"])
         layout.addWidget(self.treeview)
+
 
     def update_view(self, data:None|list[ProcessingStep]):
         self.treeview.clear()
@@ -30,4 +33,3 @@ class HistoryView(QWidget):
                     step_param = QTreeWidgetItem(step_base)
                     step_param.setText(0, k)
                     step_param.setText(1, str(v))
-        
