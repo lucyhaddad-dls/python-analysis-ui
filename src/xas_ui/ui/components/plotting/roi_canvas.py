@@ -46,6 +46,7 @@ class RoiCanvas(FigureCanvasQTAgg):
         self.clear_plot()
 
         if xy_mode == "stack":
+            self.x = self.x.ravel()
             img = self.ax.imshow(self.y, aspect="auto",
                         interpolation=None, origin="upper",
                         extent=[0, len(x), 0, y.shape[0]-1],
@@ -60,7 +61,7 @@ class RoiCanvas(FigureCanvasQTAgg):
                 yticks = np.linspace(0, self.y.shape[0]-1, 20)
                 yticklabels = np.linspace(1, self.y.shape[0], 20, dtype=int)
   
-            xlabels = [round(xi, 2) for xi in np.linspace(x[0], x[-1], 5)]
+            xlabels = [np.round(xi, 2) for xi in np.linspace(x[0], x[-1], 5)]
 
         if xy_mode == "multi":
             

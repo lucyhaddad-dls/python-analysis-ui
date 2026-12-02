@@ -63,8 +63,7 @@ class MainWidget(QWidget):
         self.data_viewer.widgets["proc data"].update_view(data)
         self.main_data_select.update_view(data)
 
-    def on_main_data_change(self, data:ExpData|ProcData):
-        print("main data change")
+    def on_main_data_change(self, data:ExpData|ProcData):   
         self.data_plot.set_data(data)
 
     def on_update_history(self, steps:None|list[ProcessingStep]):
@@ -80,4 +79,3 @@ class MainWindow(QMainWindow):
         self.main_widget = MainWidget(model_view, signal_manager, self)
         self.setCentralWidget(self.main_widget)
         self.show()
-
