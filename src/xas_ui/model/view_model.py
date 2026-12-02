@@ -1,15 +1,12 @@
-from PySide6.QtCore import QObject, Signal, QRunnable, Slot
+from PySide6.QtCore import QObject
 from .model import FullDataModel
-
-class SomeSignals(QObject):
-    rawData = Signal(object)
-    procData = Signal(object)
-    finished = Signal()
+from xas_ui.misc.signal_utils import DataSignals
 
 class FullDataViewModel(QObject):
     def __init__(self, model:FullDataModel):
         super().__init__()
-        self.dataSignals = SomeSignals()
+
+        self.dataSignals = DataSignals()
         self._model = model
 
     def add_raw_data(self, paths:str|list[str]):
