@@ -8,6 +8,7 @@ from xas_ui.model.view_model import FullDataViewModel
 from xas_ui.misc.signal_utils import SignalManager
 
 from .components.dataview.stacked_data_view import StackedDataView
+from .components.dataview.main_dataset_select import MainDatasetSelect
 
 class MainWidget(QWidget):
     def __init__(self, model_view: FullDataViewModel, 
@@ -29,9 +30,13 @@ class MainWidget(QWidget):
         
         lhs_layout.addWidget(file_dialog)
 
+        self.main_data_select = MainDatasetSelect(main_data_signal=main_data_signal,
+                                                  proc_data_signal=proc_data_signal)
+        
+        lhs_layout.addWidget(self.main_data_select)
+
         self.data_viewer = StackedDataView(mode_signal=raw_data_signal.changeMode)
         lhs_layout.addWidget(self.data_viewer)
-
 
         # signals from app to data view
         raw_data_signal.readNewData.connect(self._dataViewModel.add_raw_data)
@@ -45,9 +50,11 @@ class MainWidget(QWidget):
     
     def on_raw_data_change(self, data:ExpData):
         self.data_viewer.widgets["raw data"].update_view(data)
+        self.main_data_select.update_view(data)
 
     def on_proc_data_change(self, data:dict[str, ProcData]):
-        print("proc data change")
+        self.data_viewer.widgets["proc data"].update_view(data)
+        self.main_data_select.update_view(data)
 
     def on_main_data_change(self, data:ExpData|ProcData):
         print("main data change")

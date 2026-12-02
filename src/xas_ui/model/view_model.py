@@ -39,6 +39,9 @@ class FullDataViewModel(QObject):
         self._model.add_proc_data(results)
         self.procDataChanged.result.emit(self._model.proc_data)
         self.procDataChanged.finished.emit()
+        # set main to most recent:
+        name = list(self._model.proc_data.keys())[-1]
+        self.update_main_dataset(name)
 
     def update_main_dataset(self, name:str):
         self._model.set_main_dataset(name)
