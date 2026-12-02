@@ -58,7 +58,7 @@ class FullDataModel:
             if len(list(self.proc_data.keys())) > 0:
                 # delete most recent entry and replace with this one.
                 recent = list(self.proc_data.keys())[-1]
-                self.delete_proc_data(recent)
+                self.remove_proc_data(recent)
 
         self.proc_data[name] = proc_data
         self.update_proc_history(step=info)
@@ -66,4 +66,9 @@ class FullDataModel:
         # update main data to this most recently processed one.
         self.set_main_dataset(name)
 
-        
+    def remove_proc_data(self, name:str):
+        if len(list(self.proc_data.keys())) > 0:
+            if name in self.proc_data.keys():
+                del self.proc_data[name]
+            
+            
