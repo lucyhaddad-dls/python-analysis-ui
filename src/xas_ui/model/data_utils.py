@@ -4,31 +4,35 @@ from xas_toolbox.io import XasMeasurement
 from xas_toolbox.xas.alignment import align_stack
 from xas_toolbox.xas.edges.find_e0 import compare_e0s, get_edge_symbol
 
-def get_xy_mode(x:np.ndarray|list[np.ndarray]|None, y:np.ndarray|list[np.ndarray]|None)\
+def get_xy_mode(x:np.ndarray|list[np.ndarray]|None, 
+                y:np.ndarray|list[np.ndarray]|None)\
     ->Literal["single","multi","stack"]|None:
+
     if x is None or y is None:
         return None
 
     if isinstance(x, np.ndarray):
-        if x.ndim > 1: mode = "multi"
+   
+        if x.ndim > 1:
+            if x.shape[0] > 1:
+                return "multi"
+            else: x = x.ravel()
+        if isinstance(y, np.ndarray):
+            if y.ndim > 1:
+                if y.shape[0] > 1: return "stack"
+                else: y = y.ravel(); return "single"
+    
+            if y.ndim == 1: return "single"
         else:
-            if isinstance(y, np.ndarray) and y.ndim > 1:
-                mode = "stack"
-            if isinstance(y, np.ndarray) and y.ndim == 1:
-                mode = "single"
-            if isinstance(y, list) and len(y) == len(x):
+            if len(x) == len(y):
                 y = np.array(y)
-                mode = "single"
+                return "single"
     else:
         if len(x) == 1:
             x = np.array(x)
             y = np.array(y)
-            mode = "single"
-        else:
-            mode = "multi"
-
-    return mode
-
+            return "single"
+        else: return "multi"
 
 def check_aq_mode(data:XasMeasurement)\
     ->list[Literal["transmission", "fluorescence", "reference"]]:

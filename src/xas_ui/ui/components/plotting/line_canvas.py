@@ -25,6 +25,7 @@ class LineCanvas(FigureCanvasQTAgg):
         if xy_mode == "multi":
             [self.ax.plot(x[i], y[i]) for i in range(len(x))]
         if xy_mode == "stack":
+            x = x.ravel()
             self.ax.plot(x, y.T)
 
         self.draw_idle()
@@ -44,6 +45,7 @@ class LineCanvas(FigureCanvasQTAgg):
         self.clear_plot()
 
         if isinstance(x, np.ndarray):
+            x = x.ravel()
             for i in range(len(y)):
                 if isinstance(y[i], np.ndarray) and y[i].ndim > 1:
                         self.ax.plot(x, y[i].T, label=labels[i])

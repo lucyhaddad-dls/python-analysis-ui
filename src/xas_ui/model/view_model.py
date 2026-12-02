@@ -29,12 +29,12 @@ class FullDataViewModel(QObject):
                          dataset:Literal["raw", "main"],
                          mode:Literal["transmission","fluorescence"]):
         self._model.change_mode(name=dataset, mode=mode)
-        if dataset == "main":
-                self.mainDatasetChanged.result.emit(self._model.main_dataset)
-                self.mainDatasetChanged.finished.emit()
         if dataset == "raw":
             self.rawDataChanged.result.emit(self._model.raw_data)
             self.rawDataChanged.finished.emit()
+            
+        self.mainDatasetChanged.result.emit(self._model.main_dataset)
+        self.mainDatasetChanged.finished.emit()
 
         self.broadcast_history()
 

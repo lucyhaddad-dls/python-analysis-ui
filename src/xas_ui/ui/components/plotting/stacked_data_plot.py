@@ -40,6 +40,7 @@ class StackedDataPlot(QWidget):
                   xdata:np.ndarray|list, 
                   ydata:np.ndarray|list,
                  labels:list[str]=None):
+        
         try:
             xy_mode = get_xy_mode(xdata, ydata)
         except:
