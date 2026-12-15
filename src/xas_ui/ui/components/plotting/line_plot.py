@@ -13,9 +13,9 @@ class LinePlot(FigureCanvasQTAgg):
 
     def plot_data(self, data:PlotController):
         if data._use_legend is False:
-            self.plot_labelled_data(self)
+            self.plot_unlabelled_data(data)
         else:
-            self.plot_labelled_data(self)
+            self.plot_labelled_data(data)
 
     def clear_plot(self):
         self.ax.clear()

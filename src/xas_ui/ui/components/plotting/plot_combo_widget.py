@@ -8,15 +8,14 @@ from xas_ui.model.model import ExpData, ProcData
 from xas_ui.ui.components.hidden_combo_box import HiddenComboBox
 from typing import Literal
 
-class PlotCombos(QWidget):
-    def __init__(self,
-                 parent=None,
+
+class PlotComboWidget(QWidget):
+    def __init__(self,                 
                  ymode:Literal["default", "radio"]="default",
-                 xmode:Literal["default","radio"]="radio"):
+                 xmode:Literal["default","radio"]="radio",):
         super().__init__()
 
         self.signals = WorkerSignals()
-
         layout = QHBoxLayout(); self.setLayout(layout)
 
         xlayout = QVBoxLayout(); layout.addLayout(xlayout)
@@ -41,5 +40,5 @@ class PlotCombos(QWidget):
 
     def on_selection_change(self):
         self.signals.result.emit({"xlabels": self.x_combo.checked,
-                                  "ylabels": self.y_combo.checked})
+                                "ylabels": self.y_combo.checked})
         self.signals.finished.emit()
