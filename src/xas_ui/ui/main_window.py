@@ -43,7 +43,8 @@ class MainWidget(QWidget):
         self.data_viewer = StackedDataView(mode_signal=raw_data_signal.changeMode)
         lhs_layout.addWidget(self.data_viewer)
 
-        self.preprocessing_list = PreprocessingList()
+        self.preprocessing_list = PreprocessingList(proc_data_signal=proc_data_signal,
+                                                    file_open_signal=raw_data_signal)
         lhs_layout.addWidget(self.preprocessing_list)
 
         self.data_plot = PlotWidget()

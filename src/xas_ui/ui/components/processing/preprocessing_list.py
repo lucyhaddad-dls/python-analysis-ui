@@ -2,13 +2,17 @@ from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout,
                                QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
 from xas_ui.model.data_model import ExpData, ProcData
-
+from xas_ui.misc.signal_utils import WorkerSignals
+from xas_ui.ui.components.file_dialog import FileDialogWidget
 
 class PreprocessingList(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self,
+                 proc_data_signal: WorkerSignals,
+                 file_open_signal: WorkerSignals,
+                parent=None):
         super().__init__()
 
-        # self.processing_signals = DefaultSignal()
+        self.processed_data_signals = proc_data_signal
         self._current_paths = []
 
         layout = QVBoxLayout(); self.setLayout(layout)
@@ -42,14 +46,13 @@ class PreprocessingList(QWidget):
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Read in More Data"))
-        self.read_data_button = QPushButton("Run")
-        self.read_data_button.setDisabled(True)
-        # self.read_data_button.clicked.connect(self.on_read_data)
+        self.read_data_button = FileDialogWidget(signal = file_open_signal)
+        self.read_data_button.button.setDisabled(True)
         hlayout.addWidget(self.read_data_button)
         layout.addLayout(hlayout)
 
     def update_view(self, data:ExpData|ProcData):
-        self.read_data_button.setDisabled(False)
+        self.read_data_button.button.setDisabled(False)
         self.crop_button.setDisabled(False)
         # self.ref_widget.set_data(data)
 
@@ -68,41 +71,15 @@ class PreprocessingList(QWidget):
             self.read_data_button.setDisabled(False)
 
         if isinstance(data, ProcData):
-            self._current_paths = data.metadata.path
+            paths = data.metadata["path"]
         else:
-            self._current_paths = data.data.meta.path
+            paths = data.data.meta.path
 
-    # def on_read_data(self):
-    #     # file reading comp. could be moved out...
-    #     try:
-    #         init_path = self._current_paths
-    #         filenames, _ = QFileDialog.getOpenFileNames(parent=self, caption="Select File(s)",
-    #                                                         dir="/example_data")
-    #         if isinstance(init_path, Path) or isinstance(init_path, PosixPath):
-    #                     init_path = str(init_path)
-    #         else:
-    #             init_path = [str(i) for i in init_path]
-    
-    #         if isinstance(filenames, list) and len(filenames) == 1:
-    #                 filenames = filenames[0]
+        if isinstance(paths, list): paths = [str(p) for p in paths]
+        else: paths = str(paths)
 
-    #         if isinstance(filenames, str):
-    #             if isinstance(init_path, str):
-    #                 init_path = [init_path, filenames]
-    #             else:
-    #                 init_path.append(filenames)
-    
-    #         if isinstance(filenames, list):
-    #             if isinstance(init_path, str):
-    #                 filenames.insert(0, init_path)
-    #                 init_path = filenames
-    #             else:
-    #                 init_path.extend(filenames)
-    #         if init_path is None:
-    #             self.io_signals.error.emit(IOError("File Dialog did not execute."))
-    #         self.io_signals.result.emit(init_path)
-    #     finally:
-    #         self.io_signals.finished.emit()
+        self.read_data_button._inital_paths = paths
+
 
     # def on_ref_analysis(self):
     #     self.ref_widget.show()
