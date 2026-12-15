@@ -71,7 +71,6 @@ class MainWidget(QWidget):
     def on_main_data_change(self, data:ExpData|ProcData):   
         self.data_plot.set_data(data)
         self.preprocessing_list.update_view(data)
-        # update the PreprocessingList here.
 
     def on_update_history(self, steps:None|list[ProcessingStep]):
         self.menu.update_history(steps)

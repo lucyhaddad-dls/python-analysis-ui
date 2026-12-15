@@ -4,6 +4,8 @@ from pathlib import Path, PosixPath
 from xas_ui.model.data_model import ExpData, ProcData
 from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.ui.components.file_dialog import FileDialogWidget
+from xas_ui.ui.components.plotting.crop_plot import CropDataPlot
+
 
 class PreprocessingList(QWidget):
     def __init__(self,
@@ -23,6 +25,8 @@ class PreprocessingList(QWidget):
         self.crop_button = QPushButton("Crop")
         hlayout.addWidget(self.crop_button)
         self.crop_button.setDisabled(True)
+        self.crop_widget = CropDataPlot()
+        self.crop_button.clicked.connect(self.on_crop_data)
         layout.addLayout(hlayout)
 
         hlayout = QHBoxLayout()
@@ -54,6 +58,7 @@ class PreprocessingList(QWidget):
     def update_view(self, data:ExpData|ProcData):
         self.read_data_button.button.setDisabled(False)
         self.crop_button.setDisabled(False)
+        self.crop_widget.set_data(data)
         # self.ref_widget.set_data(data)
 
         self.stack_button.setDisabled(False)
@@ -78,8 +83,13 @@ class PreprocessingList(QWidget):
         if isinstance(paths, list): paths = [str(p) for p in paths]
         else: paths = str(paths)
 
+
         self.read_data_button._inital_paths = paths
 
+    def on_crop_data(self):
+
+        self.crop_widget.plot_data()
+        self.crop_widget.show()
 
     # def on_ref_analysis(self):
     #     self.ref_widget.show()

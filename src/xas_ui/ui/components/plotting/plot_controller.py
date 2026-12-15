@@ -24,10 +24,11 @@ class PlotController:
             if not isinstance(y[0], np.ndarray): y = np.array(y, dtype=type(y[0]))
 
         self.xy_mode = get_xy_mode(x, y)
+        
         if self.xy_mode == "stack":
             x = x.ravel()
 
-        if self.xy_mode == "single":
+        elif self.xy_mode == "single":
             if isinstance(x[0], np.ndarray): x = x[0]
             if isinstance(y[0], np.ndarray): y = y[0]
 
