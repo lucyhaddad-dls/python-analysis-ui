@@ -8,10 +8,11 @@ from xas_ui.misc.__xas_toolbox import crop_xy # hack for now,
 from typing import Literal
 from .plot_controller import PlotController
 from xas_ui.model.data_model import ExpData, ProcData
+from xas_ui.ui.components.name_data_dialog import NameDataDialog
 from xas_ui.misc.signal_utils import WorkerSignals
 import numpy as np
 
-class CropDataPlot(QDialog):
+class CropDataPlot(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         # signals = ?
@@ -31,8 +32,8 @@ class CropDataPlot(QDialog):
         button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
         buttons = QDialogButtonBox(button)
         layout.addWidget(buttons)
-        buttons.rejected.connect(self.reject)
-        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.close)
+        buttons.accepted.connect(self._accept)
 
     def set_data(self, data:ExpData|ProcData):
         self.plotdata = PlotController(x=data.xdata,
@@ -51,13 +52,19 @@ class CropDataPlot(QDialog):
         self.plots[self.stackview.currentIndex()].plot_data(self.plotdata)
         self.plots[self.stackview.currentIndex()].rangeChanged.result.connect(self.on_range_changed)
 
-    # def _accept(self):
-    #     x, y = crop_xy(self.x, self.y, self.xrange, mode="index")
-    #     self.new_measurement = make_new_spectrum(x=x, y=y,
-    #                                     original_data=self.data)
-    #     self.window = NameSampleDialog(on_save=self.on_save)
-    #     self.window.show()
-    #     self.accept()
+    def _accept(self):
+        plot = self.plots[self.stackview.currentIndex()]
+        if self.xrange is not None:
+            x, y = crop_xy(plot.data.x, 
+                        plot.data.y, 
+                        self.xrange, mode="index")
+
+        win = NameDataDialog(on_save=self.on_save)
+        win.show()
+
+    def on_save(self, name:str):
+        print("naming with name: ", name)
+        self.close()
 
     def on_range_changed(self, vals:tuple[int|float, int|float]):
         self.xrange = vals
