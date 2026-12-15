@@ -18,7 +18,6 @@ class FullDataViewModel(QObject):
 
     def add_raw_data(self, paths:str|list[str]):
         self._model.add_raw_data(paths)
-        # self.update_main_dataset(name="Raw Data")
         self.rawDataChanged.result.emit(self._model.raw_data)
         self.rawDataChanged.finished.emit()
         self.mainDatasetChanged.result.emit(self._model.main_dataset)

@@ -10,6 +10,7 @@ from xas_ui.misc.signal_utils import SignalManager
 from .components.dataview.stacked_data_view import StackedDataView
 from .components.dataview.main_dataset_select import MainDatasetSelect
 from .components.plotting.plot_widget import PlotWidget
+from .components.processing.preprocessing_list import PreprocessingList
 
 from .components.menu_bar import MenuBar
 
@@ -42,6 +43,9 @@ class MainWidget(QWidget):
         self.data_viewer = StackedDataView(mode_signal=raw_data_signal.changeMode)
         lhs_layout.addWidget(self.data_viewer)
 
+        self.preprocessing_list = PreprocessingList()
+        lhs_layout.addWidget(self.preprocessing_list)
+
         self.data_plot = PlotWidget()
         layout.addWidget(self.data_plot)
 
@@ -65,6 +69,8 @@ class MainWidget(QWidget):
 
     def on_main_data_change(self, data:ExpData|ProcData):   
         self.data_plot.set_data(data)
+        self.preprocessing_list.update_view(data)
+        # update the PreprocessingList here.
 
     def on_update_history(self, steps:None|list[ProcessingStep]):
         self.menu.update_history(steps)

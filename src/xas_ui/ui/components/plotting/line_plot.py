@@ -12,16 +12,18 @@ class LinePlot(FigureCanvasQTAgg):
         super().__init__(fig)
 
     def plot_data(self, data:PlotController):
+        self.clear_plot()
         if data._use_legend is False:
             self.plot_unlabelled_data(data)
         else:
             self.plot_labelled_data(data)
 
+        self.draw_idle()
+
     def clear_plot(self):
         self.ax.clear()
 
     def plot_unlabelled_data(self, data:PlotController):
-        self.clear_plot()
         if data.xy_mode == "single":
             self.ax.plot(data.x, data.y)
         if data.xy_mode == "multi":
@@ -34,10 +36,8 @@ class LinePlot(FigureCanvasQTAgg):
             self.ax.set_xlabel(data.xlabel)
             self.ax.set_ylabel(data.ylabel)
 
-        self.draw_idle()
 
     def plot_labelled_data(self, data:PlotController):
-        self.clear_plot()
         if data.xy_mode == "single":
             self.ax.plot(data.x, data.y, label=data.line_labels)
 
@@ -56,5 +56,4 @@ class LinePlot(FigureCanvasQTAgg):
             self.ax.set_xlabel(data.xlabel)
             self.ax.set_ylabel(data.ylabel)
 
-        self.draw_idle()
     

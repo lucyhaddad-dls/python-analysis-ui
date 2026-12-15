@@ -1,8 +1,7 @@
 from xas_toolbox.io import XasMeasurement, read_data
 from typing import Literal, Any, TypedDict
 import numpy as np
-from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties,
-                                     )
+from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties)
 
 class ProcData:
     def __init__(self, xdata:np.ndarray|list[np.ndarray],
@@ -58,6 +57,7 @@ class ExpData:
 
         self.xdata = getattr(data, xlabel)
         self.ydata = getattr(data, ylabel)
+        self.xy_mode = get_xy_mode(self.xdata, self.ydata)
     
     def change_mode(self, mode:Literal["transmission","fluorescence"]):
         if mode != self.mode:

@@ -6,7 +6,7 @@ from typing import Literal, Any, TypedDict
 class FullDataModel:
     raw_data: None | ExpData = None
     proc_data: None | dict[str, ProcData] = None
-    main_dataset: str | None = None
+    main_dataset: ExpData | ProcData | None = None
     proc_history: list[ProcessingStep] = []
 
     def set_main_dataset(self, name:str):
