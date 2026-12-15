@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QHBoxLayout)
-from .line_canvas import LineCanvas
-from .roi_canvas import RoiCanvas
+from .line_plot import LinePlot
+from .roi_plot import RoiPlot
+from .plot_controller import PlotController
 
 class RoiWidget(QWidget):
     def __init__(self, parent=None):
@@ -10,36 +11,41 @@ class RoiWidget(QWidget):
         layout = QHBoxLayout()
         self.setLayout(layout)
 
-        line_plot = LineCanvas(self)
-        img_plot = RoiCanvas(self, on_roi_change=self.on_roi_change)
+        lineplot = LinePlot(self)
+        roiplot = RoiPlot(on_region_change=self.on_roi_change, parent=self)
 
-        self.plots = [img_plot, line_plot]
+        self.plots = [roiplot, lineplot]
         [layout.addWidget(w) for w in self.plots]
 
-    def plot_data(self, xdata, ydata, xy_mode=None, labels=None):
-        self._xymode = xy_mode
-        [plot.plot_data(xdata, ydata, xy_mode, labels) for plot in self.plots]
+    def plot_data(self, data:PlotController):
+        for plot in self.plots:
+            plot.plot_data(data)
+
+    def clear_plot(self):
+        for plot in self.plots:
+            plot.clear_plot()
 
     def on_roi_change(self, eclick, erelease):
 
-        x = self.plots[0].x; y = self.plots[0].y
-        
+        x = self.plots[0].data.x; y = self.plots[0].data.y
         x1, y1 = int(eclick.xdata), int(eclick.ydata)
         x2, y2 = int(erelease.xdata), int(erelease.ydata)
 
-        if y1 == y2:
-            y2 += 1
+        if y1 == y2: y2 += 1
 
-        if self._xymode  == "stack":
+        if self.plots[0].data.xy_mode == "stack":
             x = x[x1:x2]
-            y = y[y1:y2, x1:x2]
-            
-        else:
+            y = y[y1:y2,x1:x2]
+        if self.plots[0].data.xy_mode == "multi":
+           
             x = [x[i][x1:x2] for i in range(y1, y2)]
             y = [y[i][x1:x2] for i in range(y1, y2)]
-        
-        self.plots[1].clear_plot()
-        self.plots[1].plot_data(x, y, self._xymode)
 
-    def clear_plot(self):
-        [plot.clear_plot() for plot in self.plots]
+
+        data: PlotController = self.plots[0].data
+        data = PlotController(x, y, self.plots[0].data.line_labels,
+                              self.plots[0].data.xlabel, self.plots[0].data.ylabel)
+
+        self.plots[1].clear_plot()
+        self.plots[1].plot_data(data)
+  

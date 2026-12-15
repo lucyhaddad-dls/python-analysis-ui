@@ -9,7 +9,7 @@ from xas_ui.misc.signal_utils import SignalManager
 
 from .components.dataview.stacked_data_view import StackedDataView
 from .components.dataview.main_dataset_select import MainDatasetSelect
-from .components.plotting.stacked_data_plot import StackedDataPlot
+from .components.plotting.plot_widget import PlotWidget
 
 from .components.menu_bar import MenuBar
 
@@ -42,7 +42,7 @@ class MainWidget(QWidget):
         self.data_viewer = StackedDataView(mode_signal=raw_data_signal.changeMode)
         lhs_layout.addWidget(self.data_viewer)
 
-        self.data_plot = StackedDataPlot()
+        self.data_plot = PlotWidget()
         layout.addWidget(self.data_plot)
 
         # signals from app to data view

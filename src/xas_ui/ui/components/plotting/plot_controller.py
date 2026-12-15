@@ -16,7 +16,7 @@ class PlotController:
         self.xy_mode: Literal["single", "multi", "stack"]
         self.xlabel: str | None 
         self.ylabel: str | None
-        self.line_labels: str| list[str] | None
+        self.line_labels: str| list[str] | None = None
 
 
         if isinstance(x, list):
