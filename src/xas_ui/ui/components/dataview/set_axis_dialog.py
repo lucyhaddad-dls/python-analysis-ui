@@ -12,8 +12,8 @@ from ..hidden_combo_box import HiddenComboBox
 class SetAxisDialog(QDialog):
     def __init__(self, data:ProcData|ExpData, parent=None):
         super().__init__()
-        # self.setGeometry(300, 500, 500, 500)
-        self.setGeometry(2300, 500, 500, 500)
+        self.setGeometry(300, 500, 500, 500)
+        # self.setGeometry(2300, 500, 500, 500)
         self.setWindowTitle("Change X/Y")
         self.signals = WorkerSignals()
 

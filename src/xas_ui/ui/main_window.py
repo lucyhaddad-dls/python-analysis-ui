@@ -79,7 +79,8 @@ class MainWindow(QMainWindow):
     def __init__(self, model_view: FullDataViewModel,
                  signal_manager: SignalManager):
         super().__init__()
-        self.setGeometry(2000, 100, 1500, 1000)
+        # self.setGeometry(2000, 100, 1500, 1000)
+        self.setGeometry(150, 100, 1500, 1000)
         self.setWindowTitle("XAS UI")
 
         self.main_widget = MainWidget(model_view, signal_manager, self)
