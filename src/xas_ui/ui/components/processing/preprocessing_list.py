@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, 
                                QPushButton, QFileDialog)
 from pathlib import Path, PosixPath
-from xas_ui.model.data_model import ExpData, ProcData
+from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult
 from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.ui.components.file_dialog import FileDialogWidget
 from xas_ui.ui.components.plotting.crop_plot import CropDataPlot
@@ -90,9 +90,13 @@ class PreprocessingList(QWidget):
 
         self.crop_widget.plot_data()
         self.crop_widget.show()
+        self.crop_widget.signals.result.connect(self.on_data_processed)
 
     # def on_ref_analysis(self):
     #     self.ref_widget.show()
 
     # def on_stack_data(self):
     #     self.stack_widget.show()
+
+    def on_data_processed(self, result:ProcessingResult):
+        self.processed_data_signals.result.emit(result)

@@ -53,7 +53,7 @@ class MainWidget(QWidget):
         # signals from app to data view
         raw_data_signal.readNewData.connect(self._dataViewModel.add_raw_data)
         raw_data_signal.changeMode.connect(partial(self._dataViewModel.change_data_mode, "raw"))
-
+        proc_data_signal.result.connect(self._dataViewModel.add_proc_data)
         # signals from data view to app
         self._dataViewModel.rawDataChanged.result.connect(self.on_raw_data_change)
         self._dataViewModel.procDataChanged.result.connect(self.on_proc_data_change)
