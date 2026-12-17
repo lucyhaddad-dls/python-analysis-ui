@@ -50,7 +50,6 @@ class MainDatasetSelect(QWidget):
                 self.dataset_combo.addItem(k)
             idx = len(data.keys())
             self.dataset_combo.setCurrentIndex(idx)
-        # self.on_change_dataset()
         self.set_xy_data(data)
 
     def on_change_dataset(self, signal:Signal):

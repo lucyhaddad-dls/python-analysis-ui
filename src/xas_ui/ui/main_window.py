@@ -52,6 +52,7 @@ class MainWidget(QWidget):
 
         # signals from app to data view
         raw_data_signal.readNewData.connect(self._dataViewModel.add_raw_data)
+        main_data_signal.result.connect(self._dataViewModel.update_main_dataset)
         raw_data_signal.changeMode.connect(partial(self._dataViewModel.change_data_mode, "raw"))
         proc_data_signal.result.connect(self._dataViewModel.add_proc_data)
         # signals from data view to app
@@ -68,7 +69,7 @@ class MainWidget(QWidget):
         self.data_viewer.widgets["proc data"].update_view(data)
         self.main_data_select.update_view(data)
 
-    def on_main_data_change(self, data:ExpData|ProcData):   
+    def on_main_data_change(self, data:ExpData|ProcData):  
         self.data_plot.set_data(data)
         self.preprocessing_list.update_view(data)
 
