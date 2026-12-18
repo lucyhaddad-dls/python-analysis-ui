@@ -1,10 +1,12 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, 
                                QPushButton, QFileDialog)
-from pathlib import Path, PosixPath
+
 from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult
+from xas_ui.model.data_utils import check_aq_mode
 from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.ui.components.file_dialog import FileDialogWidget
 from xas_ui.ui.components.plotting.crop_plot import CropDataPlot
+from .reference_analysis_widget import RefAnalysisWidget
 
 
 class PreprocessingList(QWidget):
@@ -31,11 +33,11 @@ class PreprocessingList(QWidget):
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Reference Dataset Analysis"))
-        # self.ref_widget = RefAnalysisWidget()
+        self.ref_widget = RefAnalysisWidget()
 
         self.ref_button = QPushButton("Run")
         self.ref_button.setDisabled(True)
-        # self.ref_button.clicked.connect(self.on_ref_analysis)
+        self.ref_button.clicked.connect(self.on_ref_analysis)
         hlayout.addWidget(self.ref_button)
         layout.addLayout(hlayout)
 
@@ -59,14 +61,14 @@ class PreprocessingList(QWidget):
         self.read_data_button.button.setDisabled(False)
         self.crop_button.setDisabled(False)
         self.crop_widget.set_data(data)
-        # self.ref_widget.set_data(data)
+        self.ref_widget.set_data(data)
 
         self.stack_button.setDisabled(False)
         self.ref_button.setDisabled(True)
 
         if isinstance(data, ExpData):
-            props = data.get_xy_options()
-            if "reference" in props.keys():
+            props = check_aq_mode(data.data)
+            if "reference" in props:
                 self.ref_button.setDisabled(False)
 
         if data.xy_mode == "stack" or data.xy_mode == "single":
@@ -83,7 +85,6 @@ class PreprocessingList(QWidget):
         if isinstance(paths, list): paths = [str(p) for p in paths]
         else: paths = str(paths)
 
-
         self.read_data_button._inital_paths = paths
 
     def on_crop_data(self):
@@ -92,9 +93,10 @@ class PreprocessingList(QWidget):
         self.crop_widget.show()
         self.crop_widget.signals.result.connect(self.on_data_processed)
 
-    # def on_ref_analysis(self):
-    #     self.ref_widget.show()
-
+    def on_ref_analysis(self):
+        self.ref_widget.show()
+        # self.ref_widget.signals.result.connect(self.on_data_processed)
+        
     # def on_stack_data(self):
     #     self.stack_widget.show()
 

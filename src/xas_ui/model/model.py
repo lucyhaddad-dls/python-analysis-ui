@@ -22,10 +22,8 @@ class FullDataModel:
         self.update_proc_history(step)
 
     def add_raw_data(self, paths:str|list[str]):
-
         data = read_data(paths)
         self.raw_data = ExpData(data, xlabel="energy", ylabel="mu")
-
         self.proc_history = []
         self.proc_data = {}
         step: ProcessingStep = {"name": "read data", "parameters":{
@@ -33,7 +31,6 @@ class FullDataModel:
                                 }}
         
         self.update_proc_history(step)
-        self.set_main_dataset("Raw Data")
 
     def update_proc_history(self, step:ProcessingStep):
         self.proc_history.append(step)

@@ -20,9 +20,7 @@ class FullDataViewModel(QObject):
         self._model.add_raw_data(paths)
         self.rawDataChanged.result.emit(self._model.raw_data)
         self.rawDataChanged.finished.emit()
-        self.mainDatasetChanged.result.emit(self._model.main_dataset)
-        self.mainDatasetChanged.finished.emit()
-        self.broadcast_history()
+        self.update_main_dataset("Raw Data")
 
     def change_data_mode(self, 
                          dataset:Literal["raw", "main"],
