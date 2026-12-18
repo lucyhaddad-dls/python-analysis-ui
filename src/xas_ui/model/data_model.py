@@ -18,6 +18,8 @@ class ProcData:
 
         if meta is not None:
             self.metadata = meta
+        else:
+            self.metadata = {}
         
     def set_xy_data(self, xdata, ydata):
         self.xdata = xdata
@@ -58,6 +60,13 @@ class ExpData:
         self.xdata = getattr(data, xlabel)
         self.ydata = getattr(data, ylabel)
         self.xy_mode = get_xy_mode(self.xdata, self.ydata)
+
+        meta = {}
+        for k in data.meta.__dict__.keys():
+            if k[0] == "_":
+                meta[k[1:]] = getattr(data.meta, k)
+        self.metadata = meta
+
     
     def change_mode(self, mode:Literal["transmission","fluorescence"]):
         if mode != self.mode:

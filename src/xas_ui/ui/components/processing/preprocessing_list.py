@@ -77,10 +77,7 @@ class PreprocessingList(QWidget):
             self.stack_button.setDisabled(False)
             self.read_data_button.setDisabled(False)
 
-        if isinstance(data, ProcData):
-            paths = data.metadata["path"]
-        else:
-            paths = data.data.meta.path
+        paths = data.metadata["path"]
 
         if isinstance(paths, list): paths = [str(p) for p in paths]
         else: paths = str(paths)
@@ -95,8 +92,8 @@ class PreprocessingList(QWidget):
 
     def on_ref_analysis(self):
         self.ref_widget.show()
-        # self.ref_widget.signals.result.connect(self.on_data_processed)
-        
+        self.ref_widget.signals.result.connect(self.on_data_processed)
+
     # def on_stack_data(self):
     #     self.stack_widget.show()
 

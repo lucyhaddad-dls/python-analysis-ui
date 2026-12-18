@@ -10,6 +10,8 @@ from xas_ui.ui.components.plotting.reference_analysis_plot import ReferenceAnala
 from xas_ui.misc.__xas_toolbox import shift_to_iref
 from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult, ProcessingStep
 from xas_ui.ui.components.plotting.plot_controller import PlotController
+from xas_ui.ui.components.name_data_dialog import NameDataDialog
+from functools import partial
 
 class RefAnalysisWidget(QWidget):
     def __init__(self, parent=None):
@@ -73,7 +75,8 @@ class RefAnalysisWidget(QWidget):
 
     
     def set_data(self, data:ExpData|ProcData):
-        
+        self._Eshifts = None
+        self._meta = data.metadata
         plotdata = PlotController(data.xdata, data.ydata,)
         self.plotdata = plotdata
         self.plot.plot_data(plotdata)
@@ -122,7 +125,7 @@ class RefAnalysisWidget(QWidget):
         else:
             self.edge_label.setText(f"Edge info:<br/>pred: {e0_pred}<br/>calc:{e0_calc}")
 
-        if self.xy_mode == "single":
+        if self.plotdata.xy_mode == "single":
             self.Eshifts = e0_pred - e0_calc
         else:
             self.Eshifts = np.array(e0_pred) - np.array(e0_calc)
@@ -139,7 +142,32 @@ class RefAnalysisWidget(QWidget):
                                e0_pred, e0_calc, self.Eshifts)
 
     def on_shift_data(self):
-        ...
+        self.plotdata.x = shift_to_iref(self.plotdata.x, self.Eshifts)
+        self.save_button.setDisabled(False)
+
+        if self._Eshifts is None:
+            self._Eshifts = self.Eshifts
+
+        self.plot.plot_data(self.plotdata)
+        self.update_e0_info()
+  
 
     def on_save_data(self):
-        ...
+        self._meta["ref edge"] = self.ref_edge
+        self._meta["ref symbol"] = self.ref_symbol
+        result: ProcessingResult = {
+            "data":  {"xdata": self.plotdata.x, "ydata":self.plotdata.y},
+            "info": {"name": "shift to Iref", 
+                     "parameters": {"Eshift":self._Eshifts}},
+            "meta": self._meta,
+            "name": None,
+            "overwrite":False
+        }
+        self.win = NameDataDialog(on_save=partial(self.on_save, result))
+        self.win.show()
+
+    def on_save(self, result:ProcessingResult, name:str):
+        result["name"] = name
+        self.signals.result.emit(result)
+        self.close()
+
