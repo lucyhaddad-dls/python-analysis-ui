@@ -4,7 +4,7 @@ from xas_ui.misc.signal_utils import SignalManager, WorkerSignals
 from typing import Literal
 from .data_model import (ProcData, ExpData, ProcessingResult, 
                          ProcessingStep, ProcessingParameters)
-from xas_ui.misc.__xas_toolbox import crop_xy # hack for now,
+
 
 class FullDataViewModel(QObject):
     def __init__(self, model:FullDataModel):
@@ -36,14 +36,15 @@ class FullDataViewModel(QObject):
 
         self.broadcast_history()
 
-    def add_proc_data(self, results:ProcessingResult):
-        self._model.add_proc_data(results)
+
+    def add_proc_data(self):
         self.procDataChanged.result.emit(self._model.proc_data)
         self.procDataChanged.finished.emit()
         # set main to most recent:
         name = list(self._model.proc_data.keys())[-1]
         self.update_main_dataset(name)
         self.broadcast_history()
+
 
     def update_main_dataset(self, name:str):
         self._model.set_main_dataset(name)
@@ -65,24 +66,6 @@ class FullDataViewModel(QObject):
         name = args["name"]
 
         if fn_name == "crop data":
-            self.crop_data(name, **args["params"])
+            self._model.crop_data(name, **args["params"])
 
-    def crop_data(self, name:str,
-                  xrange:tuple[int, int]|tuple[tuple,tuple]|None):
-        if xrange is not None:
-            x, y = crop_xy(self._model.main_dataset.xdata,
-                        self._model.main_dataset.ydata,
-                        bounds = xrange,
-                        mode="index")
-            
-        result: ProcessingResult = {"data":{"xdata":x, "ydata":y},
-                            "info":{"name":"Crop Data", 
-                                    "parameters":{"xrange":xrange}},
-                            "meta": self._model.main_dataset.metadata,
-                            "name": name,
-                            "overwrite": False
-                        }
-        self.add_proc_data(result)
-        
-
-        
+        self.add_proc_data()

@@ -2,6 +2,7 @@ from .data_model import ExpData, ProcData, ProcessingStep, XYData, ProcessingRes
 from xas_toolbox.io import XasMeasurement, read_data
 import numpy as np
 from typing import Literal, Any, TypedDict
+from xas_ui.misc.__xas_toolbox import crop_xy # hack for now,
 
 class FullDataModel:
     raw_data: None | ExpData = None
@@ -98,5 +99,22 @@ class FullDataModel:
         
         self.update_proc_history(step)
 
+    def crop_data(self, name:str,
+                  xrange:tuple[int, int]|tuple[tuple,tuple]|None):
+        if xrange is not None:
+            x, y = crop_xy(self.main_dataset.xdata,
+                        self.main_dataset.ydata,
+                        bounds = xrange,
+                        mode="index")
             
+        result: ProcessingResult = {"data":{"xdata":x, "ydata":y},
+                            "info":{"name":"Crop Data", 
+                                    "parameters":{"xrange":xrange}},
+                            "meta": self.main_dataset.metadata,
+                            "name": name,
+                            "overwrite": False
+                        }
+        self.add_proc_data(result)
+
+        
             
