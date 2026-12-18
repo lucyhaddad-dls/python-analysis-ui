@@ -1,4 +1,4 @@
-from xas_toolbox.io import XasMeasurement, read_data
+from xas_toolbox.io import XasMeasurement
 from typing import Literal, Any, TypedDict
 import numpy as np
 from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties)

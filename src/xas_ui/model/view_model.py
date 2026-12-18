@@ -1,9 +1,8 @@
 from PySide6.QtCore import QObject
 from .model import FullDataModel
-from xas_ui.misc.signal_utils import SignalManager, WorkerSignals
+from xas_ui.misc.signal_utils import WorkerSignals
 from typing import Literal
-from .data_model import (ProcData, ExpData, ProcessingResult, 
-                         ProcessingStep, ProcessingParameters)
+from .data_model import (ProcessingParameters)
 
 
 class FullDataViewModel(QObject):
