@@ -112,3 +112,8 @@ class ProcessingResult(TypedDict):
     info: ProcessingStep
     name: None | str
     overwrite: bool
+
+class ProcessingParameters(TypedDict):
+    name: str
+    params: dict[str, Any]
+    fn_name: str

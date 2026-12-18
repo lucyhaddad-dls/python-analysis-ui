@@ -3,7 +3,8 @@ from .model import FullDataModel
 from xas_ui.misc.signal_utils import SignalManager, WorkerSignals
 from typing import Literal
 from .data_model import (ProcData, ExpData, ProcessingResult, 
-                         ProcessingStep)
+                         ProcessingStep, ProcessingParameters)
+from xas_ui.misc.__xas_toolbox import crop_xy # hack for now,
 
 class FullDataViewModel(QObject):
     def __init__(self, model:FullDataModel):
@@ -58,3 +59,30 @@ class FullDataViewModel(QObject):
     def broadcast_history(self):
         history = self._model.proc_history
         self.historyUpdate.result.emit(history)
+
+    def process_data(self, args:ProcessingParameters):
+        fn_name = args["fn_name"]
+        name = args["name"]
+
+        if fn_name == "crop data":
+            self.crop_data(name, **args["params"])
+
+    def crop_data(self, name:str,
+                  xrange:tuple[int, int]|tuple[tuple,tuple]|None):
+        if xrange is not None:
+            x, y = crop_xy(self._model.main_dataset.xdata,
+                        self._model.main_dataset.ydata,
+                        bounds = xrange,
+                        mode="index")
+            
+        result: ProcessingResult = {"data":{"xdata":x, "ydata":y},
+                            "info":{"name":"Crop Data", 
+                                    "parameters":{"xrange":xrange}},
+                            "meta": self._model.main_dataset.metadata,
+                            "name": name,
+                            "overwrite": False
+                        }
+        self.add_proc_data(result)
+        
+
+        

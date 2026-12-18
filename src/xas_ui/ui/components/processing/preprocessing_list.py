@@ -7,7 +7,7 @@ from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.ui.components.file_dialog import FileDialogWidget
 from xas_ui.ui.components.plotting.crop_plot import CropDataPlot
 from .reference_analysis_widget import RefAnalysisWidget
-
+from .stack_data_widget import StackDataDialog
 
 class PreprocessingList(QWidget):
     def __init__(self,
@@ -15,8 +15,7 @@ class PreprocessingList(QWidget):
                  file_open_signal: WorkerSignals,
                 parent=None):
         super().__init__()
-
-        self.processed_data_signals = proc_data_signal
+        
         self._current_paths = []
 
         layout = QVBoxLayout(); self.setLayout(layout)
@@ -27,7 +26,7 @@ class PreprocessingList(QWidget):
         self.crop_button = QPushButton("Crop")
         hlayout.addWidget(self.crop_button)
         self.crop_button.setDisabled(True)
-        self.crop_widget = CropDataPlot()
+        self.crop_widget = CropDataPlot(process_data_signal=proc_data_signal)
         self.crop_button.clicked.connect(self.on_crop_data)
         layout.addLayout(hlayout)
 
@@ -44,9 +43,8 @@ class PreprocessingList(QWidget):
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Stack to One Energy Axis"))
         self.stack_button = QPushButton("Run")
-        # self.stack_widget = StackDataDialog()
         self.stack_button.setDisabled(True)
-        # self.stack_button.clicked.connect(self.on_stack_data)
+        self.stack_button.clicked.connect(self.on_stack_data)
         hlayout.addWidget(self.stack_button)
         layout.addLayout(hlayout)
 
@@ -85,17 +83,13 @@ class PreprocessingList(QWidget):
         self.read_data_button._inital_paths = paths
 
     def on_crop_data(self):
-
         self.crop_widget.plot_data()
         self.crop_widget.show()
-        self.crop_widget.signals.result.connect(self.on_data_processed)
 
     def on_ref_analysis(self):
         self.ref_widget.show()
-        self.ref_widget.signals.result.connect(self.on_data_processed)
 
-    # def on_stack_data(self):
-    #     self.stack_widget.show()
-
-    def on_data_processed(self, result:ProcessingResult):
-        self.processed_data_signals.result.emit(result)
+    def on_stack_data(self):
+        self.stack_dialog = StackDataDialog()
+        self.stack_dialog.show()
+       

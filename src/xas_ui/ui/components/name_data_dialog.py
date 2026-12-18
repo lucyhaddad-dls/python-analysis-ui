@@ -1,18 +1,19 @@
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QTextEdit,
                                QDialogButtonBox)
+from xas_ui.misc.signal_utils import WorkerSignals
 
 class NameDataDialog(QDialog):
-    def __init__(self, on_save):
+    def __init__(self):
         super().__init__()
         self.setGeometry(350, 500, 400, 70)
         self.setWindowTitle("Save Data")
+        self.signals = WorkerSignals()
 
         layout = QVBoxLayout()
         self.setLayout(layout)
         layout.addWidget(QLabel("Name: "))
         self.text = QTextEdit("Processed Data")
         layout.addWidget(self.text)
-        self.on_save = on_save
 
         button = ( QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel )
         buttons = QDialogButtonBox(button)
@@ -22,5 +23,5 @@ class NameDataDialog(QDialog):
 
     def _accept(self):
         name = self.text.toPlainText()
-        self.on_save(name)
+        self.signals.result.emit(name)
         self.accept()

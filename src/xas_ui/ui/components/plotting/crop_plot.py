@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QComboBox,
 from .line_plot import LinePlot
 from .roi_plot import RoiPlot
 from matplotlib.widgets import SpanSelector
-from xas_ui.misc.__xas_toolbox import crop_xy # hack for now,
+
 from typing import Literal
 from .plot_controller import PlotController
 from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult
@@ -14,8 +14,11 @@ from functools import partial
 
 class CropDataPlot(QWidget):
     def __init__(self,
+                 process_data_signal:WorkerSignals,
                  parent=None):
         super().__init__()
+
+        self.process_data_signal = process_data_signal
         self.signals = WorkerSignals()
 
         self.setGeometry(300, 500, 500, 500)
@@ -63,34 +66,18 @@ class CropDataPlot(QWidget):
         self.plots[self.stackview.currentIndex()].rangeChanged.result.connect(self.on_range_changed)
 
     def _accept(self):
-        plot = self.plots[self.stackview.currentIndex()]
-        if self.xrange is not None:
-            x, y = crop_xy(plot.data.x, 
-                        plot.data.y, 
-                        self.xrange, mode="index")
-        else:
-            x = plot.data.x; y = plot.data.y
-
-        # make a ProcessingResult object.
-        result: ProcessingResult = {"data":{"xdata":x, "ydata":y},
-                                    "info":{"name":"Crop Data", 
-                                            "parameters":{"xrange":self.xrange}},
-                                    "meta": self._meta,
-                                    "name": None,
-                                    "overwrite": False
-                                }
-
-        self.win = NameDataDialog(on_save=partial(self.on_save, result))
+        self.win = NameDataDialog()
         self.win.show()
+        self.win.signals.result.connect(self.send_processing_signal)
 
-    def on_save(self, result:ProcessingResult, name:str):
-        result["name"] = name
-        self.signals.result.emit(result)
+    def send_processing_signal(self, name:str):
+        self.process_data_signal.result.emit({"name": name, 
+                                              "params": {"xrange":self.xrange}, 
+                                              "fn_name": "crop data"})
         self.close()
 
     def on_range_changed(self, vals:tuple[int|float, int|float]):
         self.xrange = vals
-
 
 class CropPlotSingle(QWidget):
     def __init__(self, parent=None):
