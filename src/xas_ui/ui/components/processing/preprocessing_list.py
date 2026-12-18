@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, 
-                               QPushButton, QFileDialog)
+                               QPushButton,)
 
-from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult
+from xas_ui.model.data_model import ExpData, ProcData
 from xas_ui.model.data_utils import check_aq_mode
 from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.ui.components.file_dialog import FileDialogWidget
@@ -19,7 +19,7 @@ class PreprocessingList(QWidget):
         self._current_paths = []
 
         layout = QVBoxLayout(); self.setLayout(layout)
-        layout.addWidget(QLabel("Preprocessing Options"))
+        layout.addWidget(QLabel("<h4>Preprocessing Options</h4>"))
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Crop Data"))
@@ -45,7 +45,7 @@ class PreprocessingList(QWidget):
         self.stack_button = QPushButton("Run")
 
         self.stack_dialog = StackDataDialog(proc_data_signal)
-        
+
         self.stack_button.setDisabled(True)
         self.stack_button.clicked.connect(self.on_stack_data)
         hlayout.addWidget(self.stack_button)

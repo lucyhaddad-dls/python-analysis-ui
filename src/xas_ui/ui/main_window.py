@@ -11,7 +11,9 @@ from .components.dataview.stacked_data_view import StackedDataView
 from .components.dataview.main_dataset_select import MainDatasetSelect
 from .components.plotting.plot_widget import PlotWidget
 from .components.processing.preprocessing_list import PreprocessingList
-
+from .components.processing.corrections_list import CorrectionsList
+from .components.processing.fitting_list import FittingList
+from .components.processing.transforms_list import TransformsList
 from .components.menu_bar import MenuBar
 
 class MainWidget(QWidget):
@@ -47,6 +49,14 @@ class MainWidget(QWidget):
                                                     file_open_signal=raw_data_signal)
         lhs_layout.addWidget(self.preprocessing_list)
 
+        self.corrections_list = CorrectionsList(proc_data_signal=proc_data_signal)
+        lhs_layout.addWidget(self.corrections_list)
+
+        self.fitting_list = FittingList(proc_data_signal=proc_data_signal)
+        lhs_layout.addWidget(self.fitting_list)
+
+        self.transforms_list = TransformsList(proc_data_signal=proc_data_signal)
+
         self.data_plot = PlotWidget()
         layout.addWidget(self.data_plot)
 
@@ -68,6 +78,9 @@ class MainWidget(QWidget):
     def on_main_data_change(self, data:ExpData|ProcData):  
         self.data_plot.set_data(data)
         self.preprocessing_list.update_view(data)
+        self.corrections_list.update_view(data)
+        self.fitting_list.update_view(data)
+        self.transforms_list.update_view(data)
 
     def on_update_history(self, steps:None|list[ProcessingStep]):
         self.menu.update_history(steps)
