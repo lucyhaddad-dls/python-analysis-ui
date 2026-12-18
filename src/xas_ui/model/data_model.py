@@ -1,8 +1,7 @@
-from xas_toolbox.io import XasMeasurement, read_data
+from xas_toolbox.io import XasMeasurement
 from typing import Literal, Any, TypedDict
 import numpy as np
-from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties,
-                                     )
+from xas_ui.model.data_utils import (get_xy_mode, get_exp_properties)
 
 class ProcData:
     def __init__(self, xdata:np.ndarray|list[np.ndarray],
@@ -19,6 +18,8 @@ class ProcData:
 
         if meta is not None:
             self.metadata = meta
+        else:
+            self.metadata = {}
         
     def set_xy_data(self, xdata, ydata):
         self.xdata = xdata
@@ -58,6 +59,14 @@ class ExpData:
 
         self.xdata = getattr(data, xlabel)
         self.ydata = getattr(data, ylabel)
+        self.xy_mode = get_xy_mode(self.xdata, self.ydata)
+
+        meta = {}
+        for k in data.meta.__dict__.keys():
+            if k[0] == "_":
+                meta[k[1:]] = getattr(data.meta, k)
+        self.metadata = meta
+
     
     def change_mode(self, mode:Literal["transmission","fluorescence"]):
         if mode != self.mode:
@@ -103,3 +112,8 @@ class ProcessingResult(TypedDict):
     info: ProcessingStep
     name: None | str
     overwrite: bool
+
+class ProcessingParameters(TypedDict):
+    name: str
+    params: dict[str, Any]
+    fn_name: str

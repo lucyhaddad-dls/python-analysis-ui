@@ -1,9 +1,9 @@
 from PySide6.QtCore import QObject
 from .model import FullDataModel
-from xas_ui.misc.signal_utils import SignalManager, WorkerSignals
+from xas_ui.misc.signal_utils import WorkerSignals
 from typing import Literal
-from .data_model import (ProcData, ExpData, ProcessingResult, 
-                         ProcessingStep)
+from .data_model import (ProcessingParameters)
+
 
 class FullDataViewModel(QObject):
     def __init__(self, model:FullDataModel):
@@ -18,12 +18,9 @@ class FullDataViewModel(QObject):
 
     def add_raw_data(self, paths:str|list[str]):
         self._model.add_raw_data(paths)
-        # self.update_main_dataset(name="Raw Data")
         self.rawDataChanged.result.emit(self._model.raw_data)
         self.rawDataChanged.finished.emit()
-        self.mainDatasetChanged.result.emit(self._model.main_dataset)
-        self.mainDatasetChanged.finished.emit()
-        self.broadcast_history()
+        self.update_main_dataset("Raw Data")
 
     def change_data_mode(self, 
                          dataset:Literal["raw", "main"],
@@ -38,14 +35,15 @@ class FullDataViewModel(QObject):
 
         self.broadcast_history()
 
-    def add_proc_data(self, results:ProcessingResult):
-        self._model.add_proc_data(results)
+
+    def add_proc_data(self):
         self.procDataChanged.result.emit(self._model.proc_data)
         self.procDataChanged.finished.emit()
         # set main to most recent:
         name = list(self._model.proc_data.keys())[-1]
         self.update_main_dataset(name)
         self.broadcast_history()
+
 
     def update_main_dataset(self, name:str):
         self._model.set_main_dataset(name)
@@ -61,3 +59,20 @@ class FullDataViewModel(QObject):
     def broadcast_history(self):
         history = self._model.proc_history
         self.historyUpdate.result.emit(history)
+
+    def process_data(self, args:ProcessingParameters):
+        fn_name = args["fn_name"]
+        name = args["name"]
+
+        if name is None or name == "":
+            name = self._model.main_dataset.name
+        if name == "Raw Data":
+            name = "Processed Data"
+
+        if fn_name.lower() == "crop data":
+            self._model.crop_data(name, **args["params"])
+        if fn_name.lower() == "shift to iref":
+            self._model.shift_data(name, **args["params"])
+        if fn_name.lower() == "stack data":
+            self._model.stack_data(name)
+        self.add_proc_data()
