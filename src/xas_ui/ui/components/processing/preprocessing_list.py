@@ -43,6 +43,9 @@ class PreprocessingList(QWidget):
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Stack to One Energy Axis"))
         self.stack_button = QPushButton("Run")
+
+        self.stack_dialog = StackDataDialog(proc_data_signal)
+        
         self.stack_button.setDisabled(True)
         self.stack_button.clicked.connect(self.on_stack_data)
         hlayout.addWidget(self.stack_button)
@@ -90,6 +93,5 @@ class PreprocessingList(QWidget):
         self.ref_widget.show()
 
     def on_stack_data(self):
-        self.stack_dialog = StackDataDialog()
+        
         self.stack_dialog.show()
-       

@@ -3,6 +3,7 @@ from xas_toolbox.io import XasMeasurement, read_data
 import numpy as np
 from typing import Literal, Any, TypedDict
 from xas_ui.misc.__xas_toolbox import crop_xy, shift_to_iref # hack for now,
+from xas_toolbox.xas.alignment.align_stack import get_target_energy, interp_stack
 
 class FullDataModel:
     raw_data: None | ExpData = None
@@ -130,6 +131,21 @@ class FullDataModel:
                      },
             "meta": meta,
             "name": name,
+            "overwrite":False
+        }
+        self.add_proc_data(result)
+
+    def stack_data(self, name:str):
+        energy_out = get_target_energy(self.main_dataset.xdata)
+        mu_out = interp_stack(self.main_dataset.xdata,
+                              self.main_dataset.ydata,
+                              energy_out)
+
+        result: ProcessingResult = {
+            "data":{"xdata":energy_out, "ydata":mu_out},
+            "info":{"name":"stack data", "parameters":{}},
+            "name": name,
+            "meta":self.main_dataset.metadata,
             "overwrite":False
         }
         self.add_proc_data(result)
