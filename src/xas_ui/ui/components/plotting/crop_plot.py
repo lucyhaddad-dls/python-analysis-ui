@@ -6,11 +6,10 @@ from matplotlib.widgets import SpanSelector
 
 from typing import Literal
 from .plot_controller import PlotController
-from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult
+from xas_ui.model.data_model import ExpData, ProcData
 from xas_ui.ui.components.name_data_dialog import NameDataDialog
 from xas_ui.misc.signal_utils import WorkerSignals
 import numpy as np
-from functools import partial
 
 class CropDataPlot(QWidget):
     def __init__(self,

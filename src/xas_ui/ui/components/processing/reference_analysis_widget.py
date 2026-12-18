@@ -8,23 +8,24 @@ from xas_ui.model.data_utils import guess_edge_meta, get_e0_shifts
 from xas_ui.misc.signal_utils import WorkerSignals
 from xas_ui.ui.components.plotting.reference_analysis_plot import ReferenceAnalalysisPlot
 from xas_ui.misc.__xas_toolbox import shift_to_iref
-from xas_ui.model.data_model import ExpData, ProcData, ProcessingResult, ProcessingStep
+from xas_ui.model.data_model import ExpData, ProcData, ProcessingParameters
 from xas_ui.ui.components.plotting.plot_controller import PlotController
 from xas_ui.ui.components.name_data_dialog import NameDataDialog
-from functools import partial
+from xas_ui.misc.signal_utils import WorkerSignals
 
 class RefAnalysisWidget(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, 
+                 proc_data_signal:WorkerSignals,
+                 parent=None):
         super().__init__()
         self.setGeometry(500, 100, 600, 600)
         self.setMaximumWidth(1000); self.setMinimumWidth(500)
         self.setWindowTitle("Reference Dataset Analysis")
 
-        self.signals = WorkerSignals()
+        self.proc_data_signal = proc_data_signal
 
         layout = QVBoxLayout(); self.setLayout(layout)
         layout.addWidget(QLabel("<h2>Reference Dataset Analysis</h2>"))
-        
 
         tmp_layout = QHBoxLayout()
         label = QLabel("Set Absorbing Atom:"); label.setMaximumWidth(150)
@@ -76,7 +77,6 @@ class RefAnalysisWidget(QWidget):
     
     def set_data(self, data:ExpData|ProcData):
         self._Eshifts = None
-        self._meta = data.metadata
         plotdata = PlotController(data.xdata, data.ydata,)
         self.plotdata = plotdata
         self.plot.plot_data(plotdata)
@@ -87,8 +87,6 @@ class RefAnalysisWidget(QWidget):
             self.Eshifts = np.zeros(len(data.xdata))
         if plotdata.xy_mode == "stack":
             self.Eshifts = np.zeros(data.ydata.shape[0])
-
-        # get scan meta and plot e0 info!
 
     def get_scan_meta(self, ):
         atsym = self.absorber_input.text()
@@ -150,24 +148,18 @@ class RefAnalysisWidget(QWidget):
 
         self.plot.plot_data(self.plotdata)
         self.update_e0_info()
-  
 
     def on_save_data(self):
-        self._meta["ref edge"] = self.ref_edge
-        self._meta["ref symbol"] = self.ref_symbol
-        result: ProcessingResult = {
-            "data":  {"xdata": self.plotdata.x, "ydata":self.plotdata.y},
-            "info": {"name": "shift to Iref", 
-                     "parameters": {"Eshift":self._Eshifts}},
-            "meta": self._meta,
-            "name": None,
-            "overwrite":False
-        }
-        self.win = NameDataDialog(on_save=partial(self.on_save, result))
+        self.win = NameDataDialog()
         self.win.show()
+        self.win.signals.result.connect(self.send_processing_signal)
 
-    def on_save(self, result:ProcessingResult, name:str):
-        result["name"] = name
-        self.signals.result.emit(result)
+    def send_processing_signal(self, name:str):
+        params: ProcessingParameters = {"name":name, "fn_name":"shift to iref",
+                                        "params":{"xdata":self.plotdata.x,
+                                                  "ref_edge":self.ref_edge,
+                                                  "ref_symbol":self.ref_symbol,
+                                                  "Eshifts":self.Eshifts}}
+        self.proc_data_signal.result.emit(params)
         self.close()
 

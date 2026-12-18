@@ -2,7 +2,7 @@ from .data_model import ExpData, ProcData, ProcessingStep, XYData, ProcessingRes
 from xas_toolbox.io import XasMeasurement, read_data
 import numpy as np
 from typing import Literal, Any, TypedDict
-from xas_ui.misc.__xas_toolbox import crop_xy # hack for now,
+from xas_ui.misc.__xas_toolbox import crop_xy, shift_to_iref # hack for now,
 
 class FullDataModel:
     raw_data: None | ExpData = None
@@ -116,5 +116,20 @@ class FullDataModel:
                         }
         self.add_proc_data(result)
 
-        
-            
+    def shift_data(self, name:str, xdata, ref_edge:str, ref_symbol:str,
+                   Eshifts: int | np.ndarray | Any ):
+        x = shift_to_iref(xdata, Eshifts)
+
+        meta = self.main_dataset.metadata
+        meta["ref edge"] = ref_edge
+        meta["ref symbol"] = ref_symbol
+        result:ProcessingResult = {
+            "data": {"xdata":x, "ydata":self.main_dataset.ydata},
+            "info": {"name": "shift to Iref",
+                     "parameters":{"delta_e":Eshifts}
+                     },
+            "meta": meta,
+            "name": name,
+            "overwrite":False
+        }
+        self.add_proc_data(result)

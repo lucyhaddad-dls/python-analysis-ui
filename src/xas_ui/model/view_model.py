@@ -65,7 +65,8 @@ class FullDataViewModel(QObject):
         fn_name = args["fn_name"]
         name = args["name"]
 
-        if fn_name == "crop data":
+        if fn_name.lower() == "crop data":
             self._model.crop_data(name, **args["params"])
-
+        if fn_name.lower() == "shift to iref":
+            self._model.shift_data(name, **args["params"])
         self.add_proc_data()

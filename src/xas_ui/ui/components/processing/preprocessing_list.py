@@ -32,7 +32,7 @@ class PreprocessingList(QWidget):
 
         hlayout = QHBoxLayout()
         hlayout.addWidget(QLabel("Reference Dataset Analysis"))
-        self.ref_widget = RefAnalysisWidget()
+        self.ref_widget = RefAnalysisWidget(proc_data_signal=proc_data_signal)
 
         self.ref_button = QPushButton("Run")
         self.ref_button.setDisabled(True)
